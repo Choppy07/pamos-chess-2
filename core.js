@@ -9,6 +9,13 @@
   const maxStars = (window.PAMOS_LESSONS || []).length * 3;
   const topNeed = Math.max(...PA.KINGDOM.map(k => k.need));
   if (maxStars && maxStars < topNeed) PA.KINGDOM.forEach(k => { k.need = Math.round(k.need * maxStars / topNeed); });
+  /* Khóa dài hơn: giai đoạn 1 ứng với 16 buổi đầu (48 sao), giống hệt trước khi thêm buổi, nên học viên không mất món đã mở.
+     Giai đoạn 2 chia đều số sao còn lại cho các món mới; món cuối cần đủ sao của cả khóa. */
+  const PHASE1 = 48;
+  if (maxStars > topNeed && PA.KINGDOM2) {
+    PA.KINGDOM.forEach(k => { k.need = Math.round(k.need * PHASE1 / topNeed); });
+    PA.KINGDOM2.forEach((k, i, all) => { k.need = Math.round(PHASE1 + (maxStars - PHASE1) * (i + 1) / all.length); PA.KINGDOM.push(k); });
+  }
 
   const el = (tag, cls, html) => { const x = document.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; };
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));

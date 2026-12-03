@@ -97,6 +97,28 @@
     { need: 42, name: "Cầu vồng", draw: () => `<g class="rainbow">` + ["#FF6B6B", "#FFA94D", "#FFE066", "#8CE99A", "#74C0FC", "#B197FC"].map((f, i) => `<path d="M ${170 + i * 11} 250 A ${230 - i * 11} ${190 - i * 11} 0 0 1 ${630 - i * 11} 250" fill="none" stroke="${f}" stroke-width="11" opacity=".75"/>`).join("") + `</g>`, back: true },
     { need: 51, name: "Vua và Hậu ghé thăm", draw: () => at(385, 292, piece("K", 70), "hop d1", "Đức Vua") + at(455, 296, piece("Q", 70), "hop d3", "Hoàng Hậu") }
   ];
+  /* Giai đoạn 2, chỉ dùng cho khóa dài hơn 17 buổi. Mốc sao do core.js chia đều từ sau 16 buổi đầu tới hết khóa. */
+  const STK = 'stroke="#7A3E2B" stroke-width="3" stroke-linejoin="round"';
+  const burst = (cols) => Array.from({ length: 12 }, (_, i) => {
+    const a = i * Math.PI / 6, x1 = (30 + 9 * Math.cos(a)).toFixed(1), y1 = (30 + 9 * Math.sin(a)).toFixed(1), x2 = (30 + 27 * Math.cos(a)).toFixed(1), y2 = (30 + 27 * Math.sin(a)).toFixed(1);
+    return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${cols[i % cols.length]}" stroke-width="4" stroke-linecap="round"/>` + c(x2, y2, 3, cols[(i + 1) % cols.length]);
+  }).join("") + c(30, 30, 5, "#FFF3B0");
+  PA.KINGDOM2 = [
+    { name: "Cánh diều", draw: () => at(55, 28, pa("M30 70 Q14 140 -40 210", "none", 'stroke="#7A4A2B" stroke-width="1.5"') + pa("M30 0 L56 30 L30 70 L4 30 Z", "#FF7EB6", STK) +
+        pa("M30 0 V70 M4 30 H56", "none", 'stroke="#7A3E2B" stroke-width="2"') + pa("M30 70 q9 10 0 20 q-9 10 0 20", "none", 'stroke="#FFD34D" stroke-width="3"') +
+        pa("M24 82 l12 -4 l-2 8 z M24 100 l12 -4 l-2 8 z", "#74C0FC"), "sway", "Cánh diều") },
+    { name: "Cây thông", draw: () => at(648, 300, pa("M26 100 h12 v20 h-12 z", "#8D5A34") + pa("M32 0 L58 40 L6 40 Z", "#2E8B57", STK) +
+        pa("M32 20 L64 70 L0 70 Z", "#2E8B57", STK) + pa("M32 45 L68 100 L-4 100 Z", "#3BA265", STK) + c(22, 60, 4, "#F2545B") + c(44, 85, 4, "#FFD34D") + c(36, 32, 4, "#74C0FC"), "sway d1", "Cây thông") },
+    { name: "Bạn Mã nhanh nhẹn", draw: () => at(12, 360, piece("N", 70), "hop d1", "Bạn Mã nhanh nhẹn") },
+    { name: "Khinh khí cầu", draw: () => at(240, 18, e(30, 34, 30, 34, "#FF8A65", STK) + pa("M30 0 Q12 34 30 68 Q48 34 30 0 Z", "#FFD34D") +
+        pa("M10 58 L20 84 M50 58 L40 84", "none", 'stroke="#7A4A2B" stroke-width="2"') + pa("M18 84 h24 v14 h-24 z", "#8D5A34", STK), "bob", "Khinh khí cầu") },
+    { name: "Bạn Tượng thông thái", draw: () => at(585, 362, piece("b", 58), "hop d3", "Bạn Tượng thông thái") },
+    { name: "Đàn chim", draw: () => at(420, 30, [[0, 0], [34, 16], [66, -2]].map(([x, y]) => pa(`M${x} ${y + 10} q8 -10 16 0 q8 -10 16 0`, "none", `stroke="${INK}" stroke-width="3" stroke-linecap="round"`)).join(""), "bob d1", "Đàn chim") },
+    { name: "Pháo hoa", draw: () => at(140, 45, burst(["#FF6B6B", "#FFD34D", "#B197FC"]), "twinkle", "Pháo hoa") + at(515, 80, burst(["#74C0FC", "#8CE99A", "#FF7EB6"]), "twinkle d3", "Pháo hoa") },
+    { name: "Vương miện nhà vô địch", draw: () => at(398, 86, pa("M0 50 L4 12 L20 30 L35 2 L50 30 L66 12 L70 50 Z", "#FFD34D", 'stroke="#B8860B" stroke-width="4" stroke-linejoin="round"') +
+        pa("M0 50 h70 v12 h-70 z", "#F5B700", 'stroke="#B8860B" stroke-width="4" stroke-linejoin="round"') + c(4, 12, 5, "#FFD34D") + c(35, 2, 5, "#FFD34D") + c(66, 12, 5, "#FFD34D") +
+        c(35, 56, 5, "#F2545B") + c(15, 56, 4, "#74C0FC") + c(55, 56, 4, "#8CE99A"), "bob", "Vương miện nhà vô địch") }
+  ];
   PA.kingdomSVG = function (stars, avatar) {
     const open = PA.KINGDOM.filter(k => stars >= k.need);
     const cloud = (y, d, s) => `<g transform="translate(0 ${y})"><g class="cloud" style="animation-duration:${d}s;animation-delay:-${d * s}s"><ellipse cx="0" cy="0" rx="42" ry="17" fill="#fff"/><circle cx="-12" cy="-10" r="17" fill="#fff"/><circle cx="16" cy="-6" r="13" fill="#fff"/></g></g>`;

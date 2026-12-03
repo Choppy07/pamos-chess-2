@@ -222,6 +222,8 @@ body.has-tabs #mascot { bottom: 84px; }
 .thing { cursor: pointer; transform-box: fill-box; transform-origin: 50% 100%; animation: grow .7s cubic-bezier(.3,1.7,.5,1) both; }
 .thing.sway { animation: sway 4s ease-in-out infinite; } .thing.hop { animation: hop 2.6s ease-in-out infinite; }
 .thing.d1 { animation-delay: -.5s; } .thing.d3 { animation-delay: -1.4s; } .thing.d72 { animation-delay: -1s; } .thing.d144 { animation-delay: -2s; }
+.thing.bob { animation: float 3.2s ease-in-out infinite; }
+.thing.twinkle { transform-origin: center; animation: sunpulse 1.8s ease-in-out infinite; }
 .thing.boing { animation: jump .8s ease; }
 .spin { transform-box: fill-box; transform-origin: center; animation: spin 9s linear infinite; }
 .cloud { animation: drift linear infinite; }
