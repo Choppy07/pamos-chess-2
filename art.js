@@ -97,35 +97,56 @@
     { need: 42, name: "Cầu vồng", draw: () => `<g class="rainbow">` + ["#FF6B6B", "#FFA94D", "#FFE066", "#8CE99A", "#74C0FC", "#B197FC"].map((f, i) => `<path d="M ${170 + i * 11} 250 A ${230 - i * 11} ${190 - i * 11} 0 0 1 ${630 - i * 11} 250" fill="none" stroke="${f}" stroke-width="11" opacity=".75"/>`).join("") + `</g>`, back: true },
     { need: 51, name: "Vua và Hậu ghé thăm", draw: () => at(385, 292, piece("K", 70), "hop d1", "Đức Vua") + at(455, 296, piece("Q", 70), "hop d3", "Hoàng Hậu") }
   ];
-  /* Giai đoạn 2, chỉ dùng cho khóa dài hơn 17 buổi. Mốc sao do core.js chia đều từ sau 16 buổi đầu tới hết khóa. */
-  const STK = 'stroke="#7A3E2B" stroke-width="3" stroke-linejoin="round"';
-  const burst = (cols) => Array.from({ length: 12 }, (_, i) => {
-    const a = i * Math.PI / 6, x1 = (30 + 9 * Math.cos(a)).toFixed(1), y1 = (30 + 9 * Math.sin(a)).toFixed(1), x2 = (30 + 27 * Math.cos(a)).toFixed(1), y2 = (30 + 27 * Math.sin(a)).toFixed(1);
-    return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${cols[i % cols.length]}" stroke-width="4" stroke-linecap="round"/>` + c(x2, y2, 3, cols[(i + 1) % cols.length]);
-  }).join("") + c(30, 30, 5, "#FFF3B0");
-  PA.KINGDOM2 = [
-    { name: "Cánh diều", draw: () => at(55, 28, pa("M30 70 Q14 140 -40 210", "none", 'stroke="#7A4A2B" stroke-width="1.5"') + pa("M30 0 L56 30 L30 70 L4 30 Z", "#FF7EB6", STK) +
-        pa("M30 0 V70 M4 30 H56", "none", 'stroke="#7A3E2B" stroke-width="2"') + pa("M30 70 q9 10 0 20 q-9 10 0 20", "none", 'stroke="#FFD34D" stroke-width="3"') +
-        pa("M24 82 l12 -4 l-2 8 z M24 100 l12 -4 l-2 8 z", "#74C0FC"), "sway", "Cánh diều") },
-    { name: "Cây thông", draw: () => at(648, 300, pa("M26 100 h12 v20 h-12 z", "#8D5A34") + pa("M32 0 L58 40 L6 40 Z", "#2E8B57", STK) +
-        pa("M32 20 L64 70 L0 70 Z", "#2E8B57", STK) + pa("M32 45 L68 100 L-4 100 Z", "#3BA265", STK) + c(22, 60, 4, "#F2545B") + c(44, 85, 4, "#FFD34D") + c(36, 32, 4, "#74C0FC"), "sway d1", "Cây thông") },
-    { name: "Bạn Mã nhanh nhẹn", draw: () => at(12, 360, piece("N", 70), "hop d1", "Bạn Mã nhanh nhẹn") },
-    { name: "Khinh khí cầu", draw: () => at(240, 18, e(30, 34, 30, 34, "#FF8A65", STK) + pa("M30 0 Q12 34 30 68 Q48 34 30 0 Z", "#FFD34D") +
-        pa("M10 58 L20 84 M50 58 L40 84", "none", 'stroke="#7A4A2B" stroke-width="2"') + pa("M18 84 h24 v14 h-24 z", "#8D5A34", STK), "bob", "Khinh khí cầu") },
-    { name: "Bạn Tượng thông thái", draw: () => at(585, 362, piece("b", 58), "hop d3", "Bạn Tượng thông thái") },
-    { name: "Đàn chim", draw: () => at(420, 30, [[0, 0], [34, 16], [66, -2]].map(([x, y]) => pa(`M${x} ${y + 10} q8 -10 16 0 q8 -10 16 0`, "none", `stroke="${INK}" stroke-width="3" stroke-linecap="round"`)).join(""), "bob d1", "Đàn chim") },
-    { name: "Pháo hoa", draw: () => at(140, 45, burst(["#FF6B6B", "#FFD34D", "#B197FC"]), "twinkle", "Pháo hoa") + at(515, 80, burst(["#74C0FC", "#8CE99A", "#FF7EB6"]), "twinkle d3", "Pháo hoa") },
-    { name: "Vương miện nhà vô địch", draw: () => at(398, 86, pa("M0 50 L4 12 L20 30 L35 2 L50 30 L66 12 L70 50 Z", "#FFD34D", 'stroke="#B8860B" stroke-width="4" stroke-linejoin="round"') +
-        pa("M0 50 h70 v12 h-70 z", "#F5B700", 'stroke="#B8860B" stroke-width="4" stroke-linejoin="round"') + c(4, 12, 5, "#FFD34D") + c(35, 2, 5, "#FFD34D") + c(66, 12, 5, "#FFD34D") +
-        c(35, 56, 5, "#F2545B") + c(15, 56, 4, "#74C0FC") + c(55, 56, 4, "#8CE99A"), "bob", "Vương miện nhà vô địch") }
-  ];
+  /* ---------- Căn cứ quân sự (PAMOS CHESS II): đồ chơi quân đội kiểu hoạt hình, mốc sao tính cho 32 buổi = 96 sao ---------- */
+  const STK = 'stroke="#3B2A20" stroke-width="3" stroke-linejoin="round"';
+  const OL = "#6B8E23", OL2 = "#556B2F", OL3 = "#4B5320", STEEL = "#3A3A3A";
+  const star = (cx, cy, R, f, ex) => pa(Array.from({ length: 10 }, (_, i) => {
+    const r = i % 2 ? R * 0.45 : R, a = -Math.PI / 2 + i * Math.PI / 5;
+    return (i ? "L" : "M") + (cx + r * Math.cos(a)).toFixed(1) + " " + (cy + r * Math.sin(a)).toFixed(1);
+  }).join(" ") + " Z", f, ex);
+  const soldier = () => pa("M14 62 h8 v18 h-8 z M28 62 h8 v18 h-8 z", "#3E4A2A") + pa("M8 34 h34 v30 h-34 z", OL, STK) + pa("M8 50 h34 v5 h-34 z", "#3E2A1A") +
+    c(25, 22, 13, "#FFD7B0", STK) + pa("M9 21 Q25 -2 41 21 Z", OL2, STK) + c(20, 25, 2.2, INK) + c(30, 25, 2.2, INK) +
+    pa("M21 29 Q25 33 29 29", "none", `stroke="${INK}" stroke-width="2" stroke-linecap="round"`) + e(16, 30, 3, 2, "#FF8FA3", 'opacity=".7"') + e(34, 30, 3, 2, "#FF8FA3", 'opacity=".7"') +
+    star(25, 44, 5, "#FFD34D");
+  PA.ARMY = {
+    scene: { title: "Căn cứ", icon: "🎖️", hills: ["#B9CF8A", "#9DB872"], done: "Bạn đã mở toàn bộ căn cứ! 🎖️" },
+    items: [
+      { need: 0, name: "Lều chỉ huy", draw: () => at(85, 300, pa("M0 70 L55 0 L110 70 Z", OL, STK) + pa("M40 70 L55 34 L70 70 Z", "#2F3518") + pa("M55 0 v-18", "none", 'stroke="#3B2A20" stroke-width="3"') + pa("M55 -18 h16 l-4 5 l4 5 h-16 z", "#F2545B"), "", "Lều chỉ huy") },
+      { need: 8, name: "Bao cát", draw: () => at(560, 372, [0, 1, 2, 3, 4].map(i => e(12 + i * 24, 24, 13, 8, "#D2B48C", STK)).join("") + [0, 1, 2, 3].map(i => e(24 + i * 24, 12, 13, 8, "#E0C49C", STK)).join(""), "", "Bao cát") },
+      { need: 16, name: "Cờ đội PAMOS", draw: () => at(28, 215, pa("M4 0 v150", "none", 'stroke="#7A4A2B" stroke-width="5" stroke-linecap="round"') + pa("M6 4 h70 l-10 20 l10 20 h-70 z", "#F2545B", STK) + `<g transform="translate(18 5) scale(.36)">${PIECES.n(SKIN.w)}</g>`, "sway", "Cờ đội PAMOS") },
+      { need: 24, name: "Chú lính nhỏ", draw: () => at(300, 335, soldier(), "hop", "Chú lính nhỏ") },
+      { need: 32, name: "Xe jeep", draw: () => at(418, 358, pa("M20 30 l10 -22 h45 l10 22 z", "#7A9A3A", STK) + pa("M34 27 l6 -14 h30 l5 14 z", "#BDE7FF") + pa("M0 30 h110 v22 h-110 z", OL, STK) + star(55, 41, 7, "#FFF3B0") +
+          c(25, 54, 12, "#2F2F2F", STK) + c(88, 54, 12, "#2F2F2F", STK) + c(25, 54, 4, "#BDBDBD") + c(88, 54, 4, "#BDBDBD") + c(106, 36, 4, "#FFE066"), "", "Xe jeep") },
+      { need: 40, name: "Tháp canh", draw: () => at(612, 170, pa("M12 150 L25 52 M78 150 L65 52 M17 112 L73 112 M21 82 L69 82", "none", 'stroke="#7A4A2B" stroke-width="6" stroke-linecap="round"') +
+          pa("M15 30 h60 v25 h-60 z", "#C9A26B", STK) + pa("M28 36 h34 v12 h-34 z", "#3E2A1A") + pa("M5 30 L45 0 L85 30 Z", OL2, STK) + c(45, 42, 4, "#FFE066"), "", "Tháp canh") },
+      { need: 48, name: "Súng máy", draw: () => at(592, 340, pa("M14 24 L4 40 M14 24 L26 40", "none", `stroke="${STEEL}" stroke-width="4" stroke-linecap="round"`) + pa("M24 9 h52 v8 h-52 z", STEEL, STK) +
+          pa("M0 3 h30 v20 h-30 z", OL3, STK) + pa("M6 23 h14 v9 h-14 z", "#8D6E3F", STK) + c(78, 13, 3, "#FFB547"), "", "Súng máy") },
+      { need: 56, name: "Khẩu pháo", draw: () => at(214, 300, `<g transform="rotate(-24 30 36)">${pa("M24 28 h72 v14 h-72 z", OL3, STK)}${pa("M92 26 h8 v18 h-8 z", STEEL, STK)}</g>` +
+          pa("M8 52 L60 40 L62 50 L10 62 Z", OL, STK) + c(30, 48, 17, "#8D5A34", STK) + pa("M30 31 v34 M13 48 h34", "none", 'stroke="#5A3A20" stroke-width="3"') + c(30, 48, 5, "#5A3A20"), "", "Khẩu pháo") },
+      { need: 64, name: "Xe tăng", draw: () => at(318, 232, pa("M10 52 h120 q12 0 12 11 q0 11 -12 11 h-120 q-12 0 -12 -11 q0 -11 12 -11 z", OL3, STK) +
+          [12, 36, 60, 84, 108, 130].map(x => c(x, 63, 7, "#2F3518")).join("") + pa("M4 34 h126 l10 18 h-144 z", OL, STK) +
+          pa("M92 18 h56 v8 h-56 z", OL3, STK) + pa("M38 34 q0 -24 32 -24 q32 0 32 24 z", "#7A9A3A", STK) + c(70, 10, 5, OL2, STK) +
+          `<g class="eyes">${c(60, 24, 3, INK)}${c(80, 24, 3, INK)}</g>` + star(22, 43, 6, "#FFD34D"), "", "Xe tăng") },
+      { need: 72, name: "Trực thăng", draw: () => at(60, 34, pa("M96 30 h46 v8 h-46 z", OL, STK) + pa("M136 22 v24", "none", `stroke="${STEEL}" stroke-width="4" stroke-linecap="round"`) +
+          e(60, 36, 42, 21, OL, STK) + pa("M30 34 q0 -16 22 -16 v16 z", "#BDE7FF", STK) + star(72, 40, 6, "#FFD34D") +
+          pa("M32 66 h56 M44 57 v9 M76 57 v9", "none", `stroke="${STEEL}" stroke-width="4" stroke-linecap="round"`) + pa("M58 15 h4 v-8 h-4 z", STEEL) +
+          `<g class="rotor">${pa("M2 3 h116 v5 h-116 z", STEEL)}</g>`, "bob", "Trực thăng") },
+      { need: 80, name: "Đội lính", draw: () => [0, 1, 2].map(i => at(448 + i * 44, 282 + (i % 2) * 6, soldier(), "hop d" + (i * 72), "Đội lính")).join("") },
+      { need: 88, name: "Máy bay chiến đấu", draw: () => at(420, 44, pa("M55 25 L80 -6 L93 -6 L82 25 Z M55 25 L80 56 L93 56 L82 25 Z", "#7D8E9B", STK) +
+          pa("M0 25 Q10 14 40 14 H112 L134 25 L112 36 H40 Q10 36 0 25 Z", "#9AABB8", STK) + pa("M10 21 L0 4 L13 4 L24 18 Z", "#7D8E9B", STK) +
+          e(100, 21, 13, 5, "#BDE7FF", STK) + star(48, 25, 6, "#F2545B") + pa("M-30 18 h18 M-38 26 h22 M-30 34 h18", "none", 'stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"'), "bob d1", "Máy bay chiến đấu") },
+      { need: 96, name: "Huân chương chiến thắng", draw: () => at(296, 24, pa("M18 0 L35 42 L52 0 Z", "#F2545B", STK) + pa("M30 0 L35 14 L40 0 Z", "#FFD34D") +
+          c(35, 64, 26, "#FFD34D", 'stroke="#B8860B" stroke-width="4"') + star(35, 64, 15, "#F5B700", 'stroke="#B8860B" stroke-width="2.5" stroke-linejoin="round"'), "bob", "Huân chương chiến thắng") }
+    ]
+  };
+  PA.SCENE = { title: "Vương quốc", icon: "🏰", hills: ["#A5DB7F", "#8ACB66"], done: "Bạn đã mở toàn bộ vương quốc! 👑" };
   PA.kingdomSVG = function (stars, avatar) {
-    const open = PA.KINGDOM.filter(k => stars >= k.need);
+    const open = PA.KINGDOM.filter(k => stars >= k.need), S = PA.SCENE;
     const cloud = (y, d, s) => `<g transform="translate(0 ${y})"><g class="cloud" style="animation-duration:${d}s;animation-delay:-${d * s}s"><ellipse cx="0" cy="0" rx="42" ry="17" fill="#fff"/><circle cx="-12" cy="-10" r="17" fill="#fff"/><circle cx="16" cy="-6" r="13" fill="#fff"/></g></g>`;
-    return `<svg class="kingdom" viewBox="0 0 720 440" role="group" aria-label="Vương quốc cờ của bạn">` +
+    return `<svg class="kingdom" viewBox="0 0 720 440" role="group" aria-label="${S.title} của bạn">` +
       `<rect width="720" height="440" fill="#BDE7FF"/>` + `<g class="sun">${c(640, 70, 34, "#FFD93D")}</g>` + cloud(70, 55, 0.2) + cloud(130, 80, 0.7) + cloud(45, 95, 0.45) +
       open.filter(k => k.back).map(k => k.draw()).join("") +
-      pa("M0 270 Q150 190 310 262 T720 238 V440 H0 Z", "#A5DB7F") + pa("M0 345 Q200 285 390 345 T720 330 V440 H0 Z", "#8ACB66") +
+      pa("M0 270 Q150 190 310 262 T720 238 V440 H0 Z", S.hills[0]) + pa("M0 345 Q200 285 390 345 T720 330 V440 H0 Z", S.hills[1]) +
       open.filter(k => !k.back).map(k => k.draw()).join("") +
       (avatar ? `<g transform="translate(150 345)"><g class="thing hop me" tabindex="0" role="img" aria-label="Bạn">${PA.avatarSVG(avatar.animal, avatar.color).replace("<svg ", '<svg width="64" height="64" ')}</g></g>` : "") +
       `</svg>`;

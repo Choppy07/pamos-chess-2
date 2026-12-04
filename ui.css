@@ -224,6 +224,8 @@ body.has-tabs #mascot { bottom: 84px; }
 .thing.d1 { animation-delay: -.5s; } .thing.d3 { animation-delay: -1.4s; } .thing.d72 { animation-delay: -1s; } .thing.d144 { animation-delay: -2s; }
 .thing.bob { animation: float 3.2s ease-in-out infinite; }
 .thing.twinkle { transform-origin: center; animation: sunpulse 1.8s ease-in-out infinite; }
+.rotor { transform-box: fill-box; transform-origin: center; animation: rotor .18s linear infinite alternate; }
+@keyframes rotor { to { transform: scaleX(.15); } }
 .thing.boing { animation: jump .8s ease; }
 .spin { transform-box: fill-box; transform-origin: center; animation: spin 9s linear infinite; }
 .cloud { animation: drift linear infinite; }

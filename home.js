@@ -4,7 +4,7 @@
   const PA = window.PA, el = PA.el, esc = PA.esc, LESSONS = window.PAMOS_LESSONS;
   const FILES = "abcdefgh";
   const app = document.getElementById("app"), tabbar = document.getElementById("tabbar");
-  const BASE_TABS = [["hoc", "📚", "Học"], ["on", "🔁", "Ôn lại"], ["diem", "📊", "Đánh giá"], ["vuong-quoc", "🏰", "Vương quốc"]];
+  const BASE_TABS = [["hoc", "📚", "Học"], ["on", "🔁", "Ôn lại"], ["diem", "📊", "Đánh giá"], ["vuong-quoc", PA.SCENE.icon, PA.SCENE.title]];
   const cloud = PA.cloud && PA.cloud.enabled ? PA.cloud : null;
   const tabs = () => (cloud ? BASE_TABS.concat([["lop", "🏆", "Lớp"]]) : BASE_TABS);
 
@@ -420,9 +420,9 @@
 
   function viewKingdom(s) {
     const stars = PA.totalStars(s), box = el("section", "stack wide");
-    box.appendChild(el("h2", null, "🏰 Vương quốc của " + esc(s.name)));
+    box.appendChild(el("h2", null, PA.SCENE.icon + " " + PA.SCENE.title + " của " + esc(s.name)));
     const next = PA.KINGDOM.find(k => stars < k.need);
-    box.appendChild(el("p", null, "Mỗi buổi học xong được tối đa 3 sao. Bạn đang có <b>⭐ " + stars + "</b>." + (next ? " Thêm <b>" + (next.need - stars) + " sao</b> nữa để mở <b>" + next.name + "</b>." : " Bạn đã mở toàn bộ vương quốc! 👑")));
+    box.appendChild(el("p", null, "Mỗi buổi học xong được tối đa 3 sao. Bạn đang có <b>⭐ " + stars + "</b>." + (next ? " Thêm <b>" + (next.need - stars) + " sao</b> nữa để mở <b>" + next.name + "</b>." : " " + PA.SCENE.done)));
     const scene = el("div", "scene", PA.kingdomSVG(stars, s));
     scene.addEventListener("click", e => {
       const t = e.target.closest(".thing"); if (!t) return;

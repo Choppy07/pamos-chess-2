@@ -5,17 +5,13 @@
   /* Mỗi khóa lưu riêng, vì các web trên cùng một tài khoản GitHub dùng chung kho của trình duyệt. */
   const COURSE = (PA.course = window.PAMOS_COURSE || { id: "k1", name: "PAMOS CHESS" });
   const KEY = "pamos-app-v1" + (COURSE.id === "k1" ? "" : "-" + COURSE.id);
-  /* Khóa ít buổi hơn thì hạ mốc sao, để vẫn mở được toàn bộ Vương quốc. */
+  /* PAMOS CHESS II dùng Căn cứ quân sự thay cho Vương quốc nông trại. */
+  if (COURSE.id === "k2" && PA.ARMY) { PA.KINGDOM = PA.ARMY.items; PA.SCENE = PA.ARMY.scene; }
+  /* Mốc sao co giãn theo số buổi của khóa, để món cuối cần đúng số sao tối đa (3 sao mỗi buổi). */
   const maxStars = (window.PAMOS_LESSONS || []).length * 3;
   const topNeed = Math.max(...PA.KINGDOM.map(k => k.need));
-  if (maxStars && maxStars < topNeed) PA.KINGDOM.forEach(k => { k.need = Math.round(k.need * maxStars / topNeed); });
-  /* Khóa dài hơn: giai đoạn 1 ứng với 16 buổi đầu (48 sao), giống hệt trước khi thêm buổi, nên học viên không mất món đã mở.
-     Giai đoạn 2 chia đều số sao còn lại cho các món mới; món cuối cần đủ sao của cả khóa. */
-  const PHASE1 = 48;
-  if (maxStars > topNeed && PA.KINGDOM2) {
-    PA.KINGDOM.forEach(k => { k.need = Math.round(k.need * PHASE1 / topNeed); });
-    PA.KINGDOM2.forEach((k, i, all) => { k.need = Math.round(PHASE1 + (maxStars - PHASE1) * (i + 1) / all.length); PA.KINGDOM.push(k); });
-  }
+  if (maxStars && maxStars !== topNeed && (maxStars < topNeed || PA.KINGDOM === (PA.ARMY || {}).items))
+    PA.KINGDOM.forEach(k => { k.need = Math.round(k.need * maxStars / topNeed); });
 
   const el = (tag, cls, html) => { const x = document.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; };
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
