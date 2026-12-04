@@ -298,12 +298,12 @@
         body.innerHTML = "";
         if (!list.length) { body.appendChild(el("p", null, "Chưa có học viên nào tạo hồ sơ.")); return; }
         const w = el("div", "table-wrap panel"), t = el("table", "class-table");
-        t.innerHTML = "<thead><tr><th>Học viên</th><th>Bài</th><th>Đúng lần đầu</th><th>Sao</th><th>🔥</th><th>Hôm nay</th><th>Cập nhật</th></tr></thead>";
+        t.innerHTML = "<thead><tr><th>Học viên</th><th>Bài</th><th>Đúng lần đầu</th><th>Sao</th>" + (PA.LEVEL1 ? "<th>Cấp 1</th>" : "") + "<th>🔥</th><th>Hôm nay</th><th>Cập nhật</th></tr></thead>";
         const tb = el("tbody");
         list.forEach(s => {
           const m = summary(s), tr = el("tr");
           const when = s.updatedAt ? new Date(s.updatedAt) : null;
-          tr.innerHTML = "<td></td><td>" + m.done + "/" + m.total + "</td><td>" + (m.done ? Math.round(m.first / m.done * 100) + "%" : "–") + "</td><td>⭐ " + PA.totalStars(s) + "</td><td>" + PA.streak(s) + "</td><td>" + PA.todayCount(s) + "/" + s.goal + "</td><td>" + (when && !isNaN(when) ? esc(when.toLocaleDateString("vi-VN")) : "–") + "</td>";
+          tr.innerHTML = "<td></td><td>" + m.done + "/" + m.total + "</td><td>" + (m.done ? Math.round(m.first / m.done * 100) + "%" : "–") + "</td><td>⭐ " + PA.totalStars(s) + "</td>" + (PA.LEVEL1 ? "<td>⭐ " + PA.level1Stars(s) + "/" + PA.LEVEL1.max + "</td>" : "") + "<td>" + PA.streak(s) + "</td><td>" + PA.todayCount(s) + "/" + s.goal + "</td><td>" + (when && !isNaN(when) ? esc(when.toLocaleDateString("vi-VN")) : "–") + "</td>";
           const b = el("button", "student", '<span class="ava">' + PA.avatarOf(s) + "</span><b>" + esc(s.name) + (s.mine ? " (bạn)" : "") + "</b>"); b.type = "button";
           b.addEventListener("click", () => studentDetail(s));
           tr.firstElementChild.appendChild(b); tb.appendChild(tr);
@@ -359,7 +359,7 @@
 
   function viewReview(s) {
     const box = el("section", "stack");
-    const items = Object.entries(s.ans).filter(([, a]) => !a.last).sort((a, b) => b[1].t - a[1].t);
+    const items = Object.entries(s.ans).filter(([id, a]) => !a.last && LESSONS.some(l => l.so === a.so && l.ids.includes(id))).sort((a, b) => b[1].t - a[1].t);
     box.appendChild(el("h2", null, "🔁 Câu cần ôn lại (" + items.length + ")"));
     if (!items.length) { box.appendChild(el("div", "panel soft", "<p>🌈 Chưa có câu nào cần ôn. Làm thêm bài trong mục <b>Học</b> nhé!</p>")); return box; }
     box.appendChild(el("p", null, "Bấm vào một câu để làm lại. Làm đúng thì câu đó rời khỏi danh sách."));
@@ -374,7 +374,7 @@
 
   function viewReport(s) {
     const box = el("section", "stack");
-    const all = Object.values(s.ans), n = all.length, first = all.filter(a => a.first).length;
+    const all = PA.currentAns(s), n = all.length, first = all.filter(a => a.first).length;
     box.appendChild(el("h2", null, "📊 Đánh giá của " + esc(s.name)));
     const total = LESSONS.reduce((a, l) => a + l.ids.length, 0);
     const done = LESSONS.filter(l => PA.lessonStats(s, l).complete).length;
@@ -418,19 +418,50 @@
     return box;
   }
 
-  function viewKingdom(s) {
-    const stars = PA.totalStars(s), box = el("section", "stack wide");
-    box.appendChild(el("h2", null, PA.SCENE.icon + " " + PA.SCENE.title + " của " + esc(s.name)));
-    const next = PA.KINGDOM.find(k => stars < k.need);
-    box.appendChild(el("p", null, "Mỗi buổi học xong được tối đa 3 sao. Bạn đang có <b>⭐ " + stars + "</b>." + (next ? " Thêm <b>" + (next.need - stars) + " sao</b> nữa để mở <b>" + next.name + "</b>." : " " + PA.SCENE.done)));
-    const scene = el("div", "scene", PA.kingdomSVG(stars, s));
+  /* Khóa có Cấp 1 cũ: chọn xem Căn cứ (Cấp 2, đang học) hay Vương quốc (Cấp 1, giữ làm thành tích). */
+  let kingdomLevel = 2;
+  function levelSwitch(s) {
+    const L1 = PA.LEVEL1, row = el("div", "ctl level-switch");
+    row.setAttribute("role", "group"); row.setAttribute("aria-label", "Chọn cấp");
+    [[2, PA.SCENE.icon + " Cấp 2 · " + PA.SCENE.title], [1, L1.scene.icon + " Cấp 1 · " + L1.scene.title + " ⭐ " + PA.level1Stars(s)]].forEach(([lv, label]) => {
+      const b = el("button", "pill small" + (kingdomLevel === lv ? " primary" : ""), label); b.type = "button";
+      b.setAttribute("aria-pressed", String(kingdomLevel === lv));
+      b.addEventListener("click", () => { kingdomLevel = lv; route(); });
+      row.appendChild(b);
+    });
+    return row;
+  }
+  function viewLevel1(s, box) {
+    const L1 = PA.LEVEL1, stars = PA.level1Stars(s), set = { items: L1.items, scene: L1.scene };
+    const stats = L1.lessons.map(l => ({ l, st: PA.lessonStats(s, l) })), done = stats.filter(x => x.st.complete).length;
+    box.appendChild(el("h2", null, L1.scene.icon + " " + L1.scene.title + " của " + esc(s.name) + " · Cấp 1"));
+    const finished = done === L1.lessons.length;
+    box.appendChild(el("div", "panel soft level-badge", "<p><b>" + (finished ? "🏅 Đã hoàn thành Cấp 1" : "📜 Kết quả Cấp 1") + "</b>: ⭐ <b>" + stars + "/" + L1.max + "</b> sao, xong <b>" + done + "/" + L1.lessons.length + "</b> buổi.</p>" +
+      "<p class='src'>Vương quốc này được giữ lại làm thành tích của Cấp 1. Sao Cấp 1 không cộng vào Căn cứ và bảng xếp hạng Cấp 2.</p>"));
+    box.appendChild(sceneBlock(stars, s, set));
+    const started = stats.filter(x => x.st.done);
+    if (started.length) box.appendChild(lessonTable(started));
+  }
+  function sceneBlock(stars, s, set) {
+    const wrap = el("div", "stack");
+    const scene = el("div", "scene", PA.kingdomSVG(stars, s, set));
     scene.addEventListener("click", e => {
       const t = e.target.closest(".thing"); if (!t) return;
       t.classList.remove("boing"); void t.getBoundingClientRect(); t.classList.add("boing");
       PA.sound("ok"); PA.say(t.getAttribute("aria-label") + " ✨", "happy");
     });
-    box.appendChild(scene);
-    box.appendChild(el("div", "unlocks", PA.KINGDOM.map(k => "<span class='" + (stars >= k.need ? "got" : "") + "'>" + (stars >= k.need ? "✅ " : "🔒 ") + k.name + " <small>" + k.need + "⭐</small></span>").join("")));
+    wrap.appendChild(scene);
+    wrap.appendChild(el("div", "unlocks", (set ? set.items : PA.KINGDOM).map(k => "<span class='" + (stars >= k.need ? "got" : "") + "'>" + (stars >= k.need ? "✅ " : "🔒 ") + k.name + " <small>" + k.need + "⭐</small></span>").join("")));
+    return wrap;
+  }
+  function viewKingdom(s) {
+    const stars = PA.totalStars(s), box = el("section", "stack wide");
+    if (PA.LEVEL1) box.appendChild(levelSwitch(s));
+    if (PA.LEVEL1 && kingdomLevel === 1) { viewLevel1(s, box); return box; }
+    box.appendChild(el("h2", null, PA.SCENE.icon + " " + PA.SCENE.title + " của " + esc(s.name) + (PA.LEVEL1 ? " · Cấp 2" : "")));
+    const next = PA.KINGDOM.find(k => stars < k.need);
+    box.appendChild(el("p", null, "Mỗi buổi học xong được tối đa 3 sao. Bạn đang có <b>⭐ " + stars + "</b>." + (next ? " Thêm <b>" + (next.need - stars) + " sao</b> nữa để mở <b>" + next.name + "</b>." : " " + PA.SCENE.done)));
+    box.appendChild(sceneBlock(stars, s));
     return box;
   }
 
@@ -450,7 +481,7 @@
     app.innerHTML = "";
     if (tab === "hoc") app.appendChild(greeting(s));
     app.appendChild({ hoc: viewLearn, on: viewReview, diem: viewReport, "vuong-quoc": viewKingdom, lop: viewClass }[tab](s));
-    const wrong = Object.values(s.ans).filter(a => !a.last).length;
+    const wrong = PA.currentAns(s).filter(a => !a.last).length;
     tabbar.hidden = false;
     tabbar.innerHTML = TABS.map(t => "<a href='#" + t[0] + "' class='" + (t[0] === tab ? "on" : "") + "'" + (t[0] === tab ? " aria-current='page'" : "") + "><i>" + t[1] + "</i>" + t[2] + (t[0] === "on" && wrong ? "<em>" + wrong + "</em>" : "") + "</a>").join("");
   }

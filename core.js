@@ -5,8 +5,16 @@
   /* Mỗi khóa lưu riêng, vì các web trên cùng một tài khoản GitHub dùng chung kho của trình duyệt. */
   const COURSE = (PA.course = window.PAMOS_COURSE || { id: "k1", name: "PAMOS CHESS" });
   const KEY = "pamos-app-v1" + (COURSE.id === "k1" ? "" : "-" + COURSE.id);
-  /* PAMOS CHESS II dùng Căn cứ quân sự thay cho Vương quốc nông trại. */
-  if (COURSE.id === "k2" && PA.ARMY) { PA.KINGDOM = PA.ARMY.items; PA.SCENE = PA.ARMY.scene; }
+  /* PAMOS CHESS II dùng Căn cứ quân sự thay cho Vương quốc nông trại.
+     Vương quốc cũ được giữ làm "Cấp 1": tính sao theo mã bài của các buổi cũ, mốc sao co theo số buổi cũ. */
+  const LV1 = window.PAMOS_LEVEL1 || [];
+  if (COURSE.id === "k2" && PA.ARMY) {
+    if (LV1.length) {
+      const farm = PA.KINGDOM, max1 = LV1.length * 3, top1 = Math.max(...farm.map(k => k.need));
+      PA.LEVEL1 = { lessons: LV1, scene: PA.SCENE, items: farm.map(k => Object.assign({}, k, { need: max1 < top1 ? Math.round(k.need * max1 / top1) : k.need })), max: max1 };
+    }
+    PA.KINGDOM = PA.ARMY.items; PA.SCENE = PA.ARMY.scene;
+  }
   /* Mốc sao co giãn theo số buổi của khóa, để món cuối cần đúng số sao tối đa (3 sao mỗi buổi). */
   const maxStars = (window.PAMOS_LESSONS || []).length * 3;
   const topNeed = Math.max(...PA.KINGDOM.map(k => k.need));
@@ -96,6 +104,9 @@
     return { done, total, first, last, complete, stars, firstPct: done ? first / done : 0 };
   };
   PA.totalStars = s => (window.PAMOS_LESSONS || []).reduce((a, l) => a + PA.lessonStats(s, l).stars, 0);
+  PA.level1Stars = s => (PA.LEVEL1 ? PA.LEVEL1.lessons.reduce((a, l) => a + PA.lessonStats(s, l).stars, 0) : 0);
+  /* Chỉ đếm câu thuộc các buổi đang có (bỏ câu của Cấp 1 cũ). */
+  PA.currentAns = s => { const out = []; (window.PAMOS_LESSONS || []).forEach(l => l.ids.forEach(id => { if (s.ans[id]) out.push(s.ans[id]); })); return out; };
   PA.grade = pct => pct >= 0.9 ? { name: "Xuất sắc", icon: "🏆", tip: "Bạn tính rất chắc. Hãy sang buổi tiếp theo." }
     : pct >= 0.75 ? { name: "Tốt", icon: "🌟", tip: "Nền tảng ổn. Xem lại các câu sai rồi đi tiếp." }
     : pct >= 0.55 ? { name: "Khá", icon: "👍", tip: "Nên ôn các câu sai và tính hết biến trước khi chọn." }

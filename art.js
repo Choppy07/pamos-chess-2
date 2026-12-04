@@ -140,8 +140,8 @@
     ]
   };
   PA.SCENE = { title: "Vương quốc", icon: "🏰", hills: ["#A5DB7F", "#8ACB66"], done: "Bạn đã mở toàn bộ vương quốc! 👑" };
-  PA.kingdomSVG = function (stars, avatar) {
-    const open = PA.KINGDOM.filter(k => stars >= k.need), S = PA.SCENE;
+  PA.kingdomSVG = function (stars, avatar, set) {
+    const open = ((set || {}).items || PA.KINGDOM).filter(k => stars >= k.need), S = (set || {}).scene || PA.SCENE;
     const cloud = (y, d, s) => `<g transform="translate(0 ${y})"><g class="cloud" style="animation-duration:${d}s;animation-delay:-${d * s}s"><ellipse cx="0" cy="0" rx="42" ry="17" fill="#fff"/><circle cx="-12" cy="-10" r="17" fill="#fff"/><circle cx="16" cy="-6" r="13" fill="#fff"/></g></g>`;
     return `<svg class="kingdom" viewBox="0 0 720 440" role="group" aria-label="${S.title} của bạn">` +
       `<rect width="720" height="440" fill="#BDE7FF"/>` + `<g class="sun">${c(640, 70, 34, "#FFD93D")}</g>` + cloud(70, 55, 0.2) + cloud(130, 80, 0.7) + cloud(45, 95, 0.45) +
