@@ -108,46 +108,129 @@
     c(25, 22, 13, "#FFD7B0", STK) + pa("M9 21 Q25 -2 41 21 Z", OL2, STK) + c(20, 25, 2.2, INK) + c(30, 25, 2.2, INK) +
     pa("M21 29 Q25 33 29 29", "none", `stroke="${INK}" stroke-width="2" stroke-linecap="round"`) + e(16, 30, 3, 2, "#FF8FA3", 'opacity=".7"') + e(34, 30, 3, 2, "#FF8FA3", 'opacity=".7"') +
     star(25, 44, 5, "#FFD34D");
+  /* ---------- Hình nổi khối (bộ "máy gắp"): viền đậm, tô chuyển màu, có vệt sáng ---------- */
+  const IGR = {
+    o: ["#B4D85B", "#5F8A2C"], d: ["#789C3A", "#41621F"], s: ["#E3EBF1", "#8794A0"], k: ["#7C8A99", "#3C4855"],
+    g: ["#FFE98A", "#F0A81C"], r: ["#FF8A6B", "#CC3B22"], w: ["#D9A064", "#8D5A2B"], b: ["#9BE7FF", "#2E86C9"],
+    c: ["#7DBBFF", "#2A5FC7"], n: ["#5C6874", "#1D2630"]
+  };
+  const IDK = "#1B2A1F";
+  const ISTAR = "M32 19 L35.53 28.15 L45.31 28.67 L37.71 34.85 L40.23 44.33 L32 39 L23.77 44.33 L26.29 34.85 L18.69 28.67 L28.47 28.15 Z";
+  const istar = (cx, cy, sc, fill, sw) => '<path class="ln" style="stroke-width:' + sw + '" transform="translate(' + cx + " " + cy + ") scale(" + sc + ') translate(-32 -33)" fill="{' + fill + '}" d="' + ISTAR + '"/>';
+  const ICO = {
+    mu: '<clipPath id="pi-mu-c"><path d="M9 40 C9 20 21 11 32 11 C43 11 55 20 55 40 Z"/></clipPath>' +
+      '<path class="ln" d="M9 40 C9 20 21 11 32 11 C43 11 55 20 55 40 Z" fill="{o}"/>' +
+      '<g clip-path="url(#pi-mu-c)" fill="#41621F" opacity=".75"><path d="M8 26 Q20 20 25 30 Q17 37 8 34 Z"/><path d="M38 14 Q54 15 57 29 Q45 29 37 22 Z"/><path d="M27 39 Q35 30 46 35 L44 41 Z"/><path d="M22 14 Q30 10 34 16 Q28 20 22 18 Z"/></g>' +
+      '<path class="ln" fill="none" d="M9 40 C9 20 21 11 32 11 C43 11 55 20 55 40"/>' +
+      '<path d="M32 12 V38" stroke="' + IDK + '" stroke-opacity=".22" stroke-width="2"/>' +
+      '<rect class="ln" x="5" y="38" width="54" height="11" rx="5.5" fill="{d}"/>' +
+      '<circle cx="12" cy="43.5" r="1.3" fill="' + IDK + '" opacity=".5"/><circle cx="52" cy="43.5" r="1.3" fill="' + IDK + '" opacity=".5"/>' +
+      '<path class="hl" d="M16 31 C18 22 25 17 32 17"/>' + istar(32, 27, .4, "g", 6),
+    ongnhom: '<rect class="ln" x="24" y="29" width="16" height="12" rx="3" fill="{k}"/>' +
+      '<path class="ln" d="M7 20 V50 Q7 58 16 58 Q25 58 25 50 V20 Z" fill="{o}"/>' +
+      '<path class="ln" d="M39 20 V50 Q39 58 48 58 Q57 58 57 50 V20 Z" fill="{o}"/>' +
+      '<rect class="ln" x="5.5" y="27" width="21" height="7" rx="3" fill="{k}" style="stroke-width:2.4"/><rect class="ln" x="37.5" y="27" width="21" height="7" rx="3" fill="{k}" style="stroke-width:2.4"/>' +
+      '<path d="M7 44 H25 M39 44 H57" stroke="' + IDK + '" stroke-opacity=".3" stroke-width="2"/>' +
+      '<circle class="ln" cx="32" cy="35" r="5" fill="{g}" style="stroke-width:2.2"/><path d="M32 32 V38" stroke="' + IDK + '" stroke-opacity=".5" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<ellipse class="ln" cx="16" cy="20" rx="9" ry="5" fill="{k}"/><ellipse cx="16" cy="20" rx="6" ry="3.2" fill="{b}" stroke="' + IDK + '" stroke-width="1.8"/><path d="M12.5 19.2 Q15 17.6 18 18" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<ellipse class="ln" cx="48" cy="20" rx="9" ry="5" fill="{k}"/><ellipse cx="48" cy="20" rx="6" ry="3.2" fill="{b}" stroke="' + IDK + '" stroke-width="1.8"/><path d="M44.5 19.2 Q47 17.6 50 18" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path class="hl" d="M11 38 V52 M43 38 V52" style="stroke-width:2.5"/>',
+    jeep: '<rect class="ln" x="31" y="17" width="4.5" height="6" fill="{k}"/><rect class="ln" x="29" y="12" width="19" height="5" rx="2.5" fill="{k}"/>' +
+      '<path class="ln" d="M5 37 H17 L22 22 H42 L47 37 H59 V48 H5 Z" fill="{o}"/>' +
+      '<path class="ln" d="M24 35 L27 25 H39 L42 35 Z" fill="{b}"/><path d="M29.5 32 L31.5 27.5" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>' +
+      '<path d="M6 40 H58" stroke="' + IDK + '" stroke-opacity=".3" stroke-width="2"/>' +
+      '<rect class="ln" x="3" y="43" width="58" height="7" rx="3.5" fill="{d}"/>' +
+      '<rect class="ln" x="52" y="37" width="7" height="6" rx="1.5" fill="{k}" style="stroke-width:2"/><path d="M54.5 38 V42 M57 38 V42" stroke="' + IDK + '" stroke-width="1.2"/>' +
+      '<circle class="ln" cx="50" cy="39.5" r="2.6" fill="{g}" style="stroke-width:1.8"/>' + istar(30, 41, .36, "g", 5.5) +
+      '<path d="M6 50 A11 11 0 0 1 28 50 Z" fill="' + IDK + '"/><path d="M36 50 A11 11 0 0 1 58 50 Z" fill="' + IDK + '"/>' +
+      '<circle class="ln" cx="17" cy="50" r="9" fill="{n}"/><circle cx="17" cy="50" r="4.4" fill="#D5DEE5" stroke="' + IDK + '" stroke-width="2"/><circle cx="17" cy="50" r="1.3" fill="' + IDK + '"/>' +
+      '<circle class="ln" cx="47" cy="50" r="9" fill="{n}"/><circle cx="47" cy="50" r="4.4" fill="#D5DEE5" stroke="' + IDK + '" stroke-width="2"/><circle cx="47" cy="50" r="1.3" fill="' + IDK + '"/>',
+    phao: '<g transform="rotate(-18 30 32)">' +
+      '<rect class="ln" x="14" y="21" width="40" height="16" rx="8" fill="{k}"/>' +
+      '<rect class="ln" x="50" y="18" width="9" height="22" rx="3" fill="{s}"/>' +
+      '<circle class="ln" cx="14" cy="29" r="6.5" fill="{s}"/>' +
+      '<path class="hl" d="M20 25.5 H45" style="stroke-width:3"/></g>' +
+      '<path class="ln" d="M12 43 H42 L38 52 H16 Z" fill="{w}"/>' +
+      '<circle class="ln" cx="28" cy="50" r="11" fill="{w}"/><circle cx="28" cy="50" r="3" fill="{k}" stroke="' + IDK + '" stroke-width="2"/>' +
+      '<path d="M28 40 V60 M18 50 H38 M21 43 L35 57 M35 43 L21 57" stroke="' + IDK + '" stroke-width="2" stroke-linecap="round"/>' +
+      '<circle class="ln" cx="53" cy="55" r="6" fill="{n}"/>',
+    huychuong: '<path class="ln" d="M48 4 H34 L26 31 H40 Z" fill="{c}"/><path class="ln" d="M16 4 H30 L38 31 H24 Z" fill="{r}"/>' +
+      '<circle class="ln" cx="32" cy="43" r="17" fill="{g}"/>' +
+      '<circle cx="32" cy="43" r="12" fill="none" stroke="#B87812" stroke-width="2.5"/>' +
+      istar(32, 43.5, .6, "r", 5) + '<path class="hl" d="M20 37 C22 31 27 28 32 27"/>',
+    xetang: '<rect class="ln" x="4" y="40" width="56" height="18" rx="9" fill="{n}"/>' +
+      '<path d="M12 41.5 V56.5 M20 41.5 V56.5 M28 41.5 V56.5 M36 41.5 V56.5 M44 41.5 V56.5 M52 41.5 V56.5" stroke="#000" stroke-opacity=".38" stroke-width="1.6"/>' +
+      [13, 22.5, 32, 41.5, 51].map(x => '<circle cx="' + x + '" cy="49" r="4.3" fill="#D5DEE5" stroke="' + IDK + '" stroke-width="2"/>').join("") +
+      '<path class="ln" d="M9 42 L14 29 H50 L56 42 Z" fill="{o}"/>' +
+      '<path d="M15 36 H49" stroke="' + IDK + '" stroke-opacity=".3" stroke-width="2"/>' +
+      '<path d="M40 16 L44 3" stroke="' + IDK + '" stroke-width="2" stroke-linecap="round"/><circle cx="44.3" cy="2.8" r="1.8" fill="#FF5A36" stroke="' + IDK + '" stroke-width="1.2"/>' +
+      '<rect class="ln" x="42" y="19.5" width="17" height="7" rx="3.5" fill="{k}"/><rect class="ln" x="56" y="17.5" width="6" height="11" rx="2" fill="{k}"/>' +
+      '<path class="ln" d="M19 30 L21 19 Q22 15 26 15 H40 Q44 15 45 19 L47 30 Z" fill="{d}"/>' +
+      '<ellipse class="ln" cx="30" cy="14" rx="5.5" ry="3.2" fill="{o}" style="stroke-width:2.2"/><path d="M27 14 H33" stroke="' + IDK + '" stroke-width="1.6" stroke-linecap="round"/>' +
+      istar(32, 36.5, .32, "g", 6.5) + '<path class="hl" d="M24 21 H36" style="stroke-width:3"/><path class="hl" d="M15 33 H24" style="stroke-width:2.5"/>',
+    maybay: '<g transform="translate(32 32) scale(.9) rotate(35) translate(-32 -32)">' +
+      '<path class="ln" d="M32 46 L44 58 V61 L32 57 L20 61 V58 Z" fill="{d}"/>' +
+      '<path class="ln" d="M32 22 L60 44 V51 L32 43 L4 51 V44 Z" fill="{d}"/>' +
+      '<rect class="ln" x="9" y="47" width="4" height="9" rx="2" fill="{s}" style="stroke-width:2"/><rect class="ln" x="51" y="47" width="4" height="9" rx="2" fill="{s}" style="stroke-width:2"/>' +
+      '<path d="M14 47 L24 41 M50 47 L40 41" stroke="' + IDK + '" stroke-opacity=".35" stroke-width="2"/>' +
+      '<path class="ln" d="M32 3 C38 12 39 38 36 57 H28 C25 38 26 12 32 3 Z" fill="{o}"/>' +
+      '<path d="M32 4 C34 7 35 10 35.4 14 H28.6 C29 10 30 7 32 4 Z" fill="{k}" stroke="' + IDK + '" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<path d="M32 34 V54" stroke="' + IDK + '" stroke-opacity=".3" stroke-width="2"/>' +
+      '<rect class="ln" x="28.5" y="54" width="7" height="5" rx="2" fill="{k}" style="stroke-width:2"/>' +
+      '<ellipse class="ln" cx="32" cy="21" rx="3.6" ry="7" fill="{b}" style="stroke-width:2.2"/><path d="M31 17 V21" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<circle cx="48" cy="45" r="3" fill="{r}" stroke="' + IDK + '" stroke-width="1.6"/><circle cx="16" cy="45" r="3" fill="{r}" stroke="' + IDK + '" stroke-width="1.6"/></g>'
+  };
+  /* Vẽ một hình nổi khối: sc = tỉ lệ phóng (hình gốc 64x64). Màu chuyển sắc được khai báo ngay trong hình. */
+  const ico = (id, sc) => {
+    const body = ICO[id].replace(/class="ln"/g, 'class="iln"').replace(/class="hl"/g, 'class="ihl"');
+    const defs = [...new Set(body.match(/\{(\w)\}/g).map(m => m[1]))].map(k =>
+      `<linearGradient id="pi-${id}-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${IGR[k][0]}"/><stop offset="1" stop-color="${IGR[k][1]}"/></linearGradient>`).join("");
+    return `<g transform="scale(${sc})"><defs>${defs}</defs><g filter="url(#pa-bev)">${body.replace(/\{(\w)\}/g, (m, k) => `url(#pi-${id}-${k})`)}</g></g>`;
+  };
+  const BEV = '<defs><filter id="pa-bev" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">' +
+    '<feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="blur"/>' +
+    '<feDiffuseLighting in="blur" surfaceScale="3" diffuseConstant="1" lighting-color="#ffffff" result="diff"><feDistantLight azimuth="225" elevation="58"/></feDiffuseLighting>' +
+    '<feComposite in="SourceGraphic" in2="diff" operator="arithmetic" k1="1.12" k2="0" k3="0" k4="0" result="lit"/>' +
+    '<feSpecularLighting in="blur" surfaceScale="3" specularConstant=".28" specularExponent="22" lighting-color="#ffffff" result="spec"><feDistantLight azimuth="225" elevation="45"/></feSpecularLighting>' +
+    '<feComposite in="spec" in2="lit" operator="in" result="specIn"/>' +
+    '<feComposite in="lit" in2="specIn" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="out"/>' +
+    '<feComposite in="out" in2="SourceAlpha" operator="in"/></filter></defs>';
   PA.ARMY = {
-    scene: { title: "Căn cứ", icon: "🎖️", hills: ["#B9CF8A", "#9DB872"], done: "Bạn đã mở toàn bộ căn cứ! 🎖️" },
+    scene: { title: "Căn cứ", icon: "🎖️", hills: ["#B9CF8A", "#9DB872"], done: "Bạn đã mở toàn bộ căn cứ! 🎖️", claw: true },
     items: [
       { need: 0, name: "Lều chỉ huy", draw: () => at(85, 300, pa("M0 70 L55 0 L110 70 Z", OL, STK) + pa("M40 70 L55 34 L70 70 Z", "#2F3518") + pa("M55 0 v-18", "none", 'stroke="#3B2A20" stroke-width="3"') + pa("M55 -18 h16 l-4 5 l4 5 h-16 z", "#F2545B"), "", "Lều chỉ huy") },
+      { need: 4, name: "Ống nhòm", draw: () => at(20, 372, ico("ongnhom", 1.0), "bob", "Ống nhòm") },
       { need: 8, name: "Bao cát", draw: () => at(560, 372, [0, 1, 2, 3, 4].map(i => e(12 + i * 24, 24, 13, 8, "#D2B48C", STK)).join("") + [0, 1, 2, 3].map(i => e(24 + i * 24, 12, 13, 8, "#E0C49C", STK)).join(""), "", "Bao cát") },
+      { need: 12, name: "Mũ sắt", draw: () => at(222, 372, ico("mu", 1.1), "", "Mũ sắt") },
       { need: 16, name: "Cờ đội PAMOS", draw: () => at(28, 215, pa("M4 0 v150", "none", 'stroke="#7A4A2B" stroke-width="5" stroke-linecap="round"') + pa("M6 4 h70 l-10 20 l10 20 h-70 z", "#F2545B", STK) + `<g transform="translate(18 5) scale(.36)">${PIECES.n(SKIN.w)}</g>`, "sway", "Cờ đội PAMOS") },
       { need: 24, name: "Chú lính nhỏ", draw: () => at(300, 335, soldier(), "hop", "Chú lính nhỏ") },
-      { need: 32, name: "Xe jeep", draw: () => at(418, 358, pa("M20 30 l10 -22 h45 l10 22 z", "#7A9A3A", STK) + pa("M34 27 l6 -14 h30 l5 14 z", "#BDE7FF") + pa("M0 30 h110 v22 h-110 z", OL, STK) + star(55, 41, 7, "#FFF3B0") +
-          c(25, 54, 12, "#2F2F2F", STK) + c(88, 54, 12, "#2F2F2F", STK) + c(25, 54, 4, "#BDBDBD") + c(88, 54, 4, "#BDBDBD") + c(106, 36, 4, "#FFE066"), "", "Xe jeep") },
+      { need: 32, name: "Xe jeep", draw: () => at(419, 324, ico("jeep", 1.7), "rumble", "Xe jeep") },
       { need: 40, name: "Tháp canh", draw: () => at(612, 170, pa("M12 150 L25 52 M78 150 L65 52 M17 112 L73 112 M21 82 L69 82", "none", 'stroke="#7A4A2B" stroke-width="6" stroke-linecap="round"') +
-          pa("M15 30 h60 v25 h-60 z", "#C9A26B", STK) + pa("M28 36 h34 v12 h-34 z", "#3E2A1A") + pa("M5 30 L45 0 L85 30 Z", OL2, STK) + c(45, 42, 4, "#FFE066"), "", "Tháp canh") },
+          pa("M15 30 h60 v25 h-60 z", "#C9A26B", STK) + pa("M28 36 h34 v12 h-34 z", "#3E2A1A") + pa("M5 30 L45 0 L85 30 Z", OL2, STK) + c(45, 42, 4, "#FFE066", 'class="blink"'), "", "Tháp canh") },
       { need: 48, name: "Súng máy", draw: () => at(592, 340, pa("M14 24 L4 40 M14 24 L26 40", "none", `stroke="${STEEL}" stroke-width="4" stroke-linecap="round"`) + pa("M24 9 h52 v8 h-52 z", STEEL, STK) +
-          pa("M0 3 h30 v20 h-30 z", OL3, STK) + pa("M6 23 h14 v9 h-14 z", "#8D6E3F", STK) + c(78, 13, 3, "#FFB547"), "", "Súng máy") },
-      { need: 56, name: "Khẩu pháo", draw: () => at(214, 300, `<g transform="rotate(-24 30 36)">${pa("M24 28 h72 v14 h-72 z", OL3, STK)}${pa("M92 26 h8 v18 h-8 z", STEEL, STK)}</g>` +
-          pa("M8 52 L60 40 L62 50 L10 62 Z", OL, STK) + c(30, 48, 17, "#8D5A34", STK) + pa("M30 31 v34 M13 48 h34", "none", 'stroke="#5A3A20" stroke-width="3"') + c(30, 48, 5, "#5A3A20"), "", "Khẩu pháo") },
-      { need: 64, name: "Xe tăng", draw: () => at(318, 232, pa("M10 52 h120 q12 0 12 11 q0 11 -12 11 h-120 q-12 0 -12 -11 q0 -11 12 -11 z", OL3, STK) +
-          [12, 36, 60, 84, 108, 130].map(x => c(x, 63, 7, "#2F3518")).join("") + pa("M4 34 h126 l10 18 h-144 z", OL, STK) +
-          pa("M92 18 h56 v8 h-56 z", OL3, STK) + pa("M38 34 q0 -24 32 -24 q32 0 32 24 z", "#7A9A3A", STK) + c(70, 10, 5, OL2, STK) +
-          `<g class="eyes">${c(60, 24, 3, INK)}${c(80, 24, 3, INK)}</g>` + star(22, 43, 6, "#FFD34D"), "", "Xe tăng") },
+          pa("M0 3 h30 v20 h-30 z", OL3, STK) + pa("M6 23 h14 v9 h-14 z", "#8D6E3F", STK) + `<g class="muzzle">${star(90, 13, 12, "#FFD34D")}${star(90, 13, 6, "#FFF6C8")}</g>`, "gunfire", "Súng máy") },
+      { need: 56, name: "Khẩu pháo", draw: () => at(218, 264, ico("phao", 1.6) + `<g class="cpuff">${c(100, 30, 8, "#F4F4F4")}${c(112, 22, 5, "#E3E3E3")}</g>`, "recoil", "Khẩu pháo") },
+      { need: 64, name: "Xe tăng", draw: () => at(327, 196, ico("xetang", 1.9), "drive", "Xe tăng") },
       { need: 72, name: "Trực thăng", draw: () => at(60, 34, pa("M96 30 h46 v8 h-46 z", OL, STK) + pa("M136 22 v24", "none", `stroke="${STEEL}" stroke-width="4" stroke-linecap="round"`) +
           e(60, 36, 42, 21, OL, STK) + pa("M30 34 q0 -16 22 -16 v16 z", "#BDE7FF", STK) + star(72, 40, 6, "#FFD34D") +
           pa("M32 66 h56 M44 57 v9 M76 57 v9", "none", `stroke="${STEEL}" stroke-width="4" stroke-linecap="round"`) + pa("M58 15 h4 v-8 h-4 z", STEEL) +
           `<g class="rotor">${pa("M2 3 h116 v5 h-116 z", STEEL)}</g>`, "bob", "Trực thăng") },
       { need: 80, name: "Đội lính", draw: () => [0, 1, 2].map(i => at(448 + i * 44, 282 + (i % 2) * 6, soldier(), "hop d" + (i * 72), "Đội lính")).join("") },
-      { need: 88, name: "Máy bay chiến đấu", draw: () => at(420, 44, pa("M55 25 L80 -6 L93 -6 L82 25 Z M55 25 L80 56 L93 56 L82 25 Z", "#7D8E9B", STK) +
-          pa("M0 25 Q10 14 40 14 H112 L134 25 L112 36 H40 Q10 36 0 25 Z", "#9AABB8", STK) + pa("M10 21 L0 4 L13 4 L24 18 Z", "#7D8E9B", STK) +
-          e(100, 21, 13, 5, "#BDE7FF", STK) + star(48, 25, 6, "#F2545B") + pa("M-30 18 h18 M-38 26 h22 M-30 34 h18", "none", 'stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"'), "bob d1", "Máy bay chiến đấu") },
-      { need: 96, name: "Huân chương chiến thắng", draw: () => at(296, 24, pa("M18 0 L35 42 L52 0 Z", "#F2545B", STK) + pa("M30 0 L35 14 L40 0 Z", "#FFD34D") +
-          c(35, 64, 26, "#FFD34D", 'stroke="#B8860B" stroke-width="4"') + star(35, 64, 15, "#F5B700", 'stroke="#B8860B" stroke-width="2.5" stroke-linejoin="round"'), "bob", "Huân chương chiến thắng") }
+      { need: 88, name: "Máy bay chiến đấu", draw: () => at(417, 18, ico("maybay", 1.6) + pa("M-26 52 h18 M-32 62 h22 M-26 72 h18", "none", 'stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"'), "bob d1", "Máy bay chiến đấu") },
+      { need: 96, name: "Huân chương chiến thắng", draw: () => at(283, 20, ico("huychuong", 1.5), "bob", "Huân chương chiến thắng") }
     ]
   };
   PA.SCENE = { title: "Vương quốc", icon: "🏰", hills: ["#A5DB7F", "#8ACB66"], done: "Bạn đã mở toàn bộ vương quốc! 👑" };
   PA.kingdomSVG = function (stars, avatar, set) {
-    const open = ((set || {}).items || PA.KINGDOM).filter(k => stars >= k.need), S = (set || {}).scene || PA.SCENE;
+    const all = (set || {}).items || PA.KINGDOM, open = all.filter(k => stars >= k.need), S = (set || {}).scene || PA.SCENE;
+    /* Mỗi món nằm trong một nhóm riêng (data-i) để cần cẩu gắp và thả đúng chỗ. */
+    const wrap = k => `<g class="kitem" data-i="${all.indexOf(k)}">${k.draw()}</g>`;
     const cloud = (y, d, s) => `<g transform="translate(0 ${y})"><g class="cloud" style="animation-duration:${d}s;animation-delay:-${d * s}s"><ellipse cx="0" cy="0" rx="42" ry="17" fill="#fff"/><circle cx="-12" cy="-10" r="17" fill="#fff"/><circle cx="16" cy="-6" r="13" fill="#fff"/></g></g>`;
-    return `<svg class="kingdom" viewBox="0 0 720 440" role="group" aria-label="${S.title} của bạn">` +
+    return `<svg class="kingdom" viewBox="0 0 720 440" role="group" aria-label="${S.title} của bạn">` + (S.claw ? BEV : "") +
       `<rect width="720" height="440" fill="#BDE7FF"/>` + `<g class="sun">${c(640, 70, 34, "#FFD93D")}</g>` + cloud(70, 55, 0.2) + cloud(130, 80, 0.7) + cloud(45, 95, 0.45) +
-      open.filter(k => k.back).map(k => k.draw()).join("") +
+      open.filter(k => k.back).map(wrap).join("") +
       pa("M0 270 Q150 190 310 262 T720 238 V440 H0 Z", S.hills[0]) + pa("M0 345 Q200 285 390 345 T720 330 V440 H0 Z", S.hills[1]) +
-      open.filter(k => !k.back).map(k => k.draw()).join("") +
+      open.filter(k => !k.back).map(wrap).join("") +
       (avatar ? `<g transform="translate(150 345)"><g class="thing hop me" tabindex="0" role="img" aria-label="Bạn">${PA.avatarSVG(avatar.animal, avatar.color).replace("<svg ", '<svg width="64" height="64" ')}</g></g>` : "") +
       `</svg>`;
   };

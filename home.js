@@ -442,6 +442,59 @@
     const started = stats.filter(x => x.st.done);
     if (started.length) box.appendChild(lessonTable(started));
   }
+  /* ---------- Cần cẩu gắp quà mới mở khóa và thả vào Căn cứ ---------- */
+  const CLAW_SVG = '<line x1="0" y1="-700" x2="0" y2="4" stroke="#1B2A1F" stroke-width="3"/>' +
+    '<rect x="-17" y="-5" width="34" height="15" rx="6" fill="#F0B83A" stroke="#1B2A1F" stroke-width="3"/><rect x="-10" y="7" width="20" height="9" rx="3" fill="#DCE6EE" stroke="#1B2A1F" stroke-width="3"/>' +
+    '<g transform="translate(-9 14)"><g class="arm" data-s="1"><path d="M0 0 Q-17 14 -5 34" fill="none" stroke="#1B2A1F" stroke-width="8" stroke-linecap="round"/><path d="M0 0 Q-17 14 -5 34" fill="none" stroke="#DCE6EE" stroke-width="4" stroke-linecap="round"/></g></g>' +
+    '<g transform="translate(9 14)"><g class="arm" data-s="-1"><path d="M0 0 Q17 14 5 34" fill="none" stroke="#1B2A1F" stroke-width="8" stroke-linecap="round"/><path d="M0 0 Q17 14 5 34" fill="none" stroke="#DCE6EE" stroke-width="4" stroke-linecap="round"/></g></g>';
+  const ease = {
+    io: t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2,
+    out: t => 1 - Math.pow(1 - t, 3),
+    bounce: t => { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + .75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + .9375; return n * (t -= 2.625 / d) * t + .984375; }
+  };
+  function playClaw(scene, idxs) {
+    const svg = scene.querySelector("svg.kingdom");
+    if (!svg || !idxs.length || scene.dataset.busy) return Promise.resolve();
+    const nodes = idxs.map(i => svg.querySelector('.kitem[data-i="' + i + '"]'));
+    if (nodes.some(n => !n) || PA.calm() || document.hidden) return Promise.resolve();
+    scene.dataset.busy = "1";
+    nodes.forEach(n => { n.style.opacity = "0"; });
+    const claw = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    claw.setAttribute("class", "claw"); claw.innerHTML = CLAW_SVG; claw.style.opacity = "0"; svg.appendChild(claw);
+    const arms = claw.querySelectorAll(".arm");
+    const grip = deg => arms.forEach(a => { a.style.transform = "rotate(" + deg * Number(a.dataset.s) + "deg)"; });
+    const tween = (ms, fn) => new Promise(done => {
+      const t0 = performance.now();
+      const step = now => { if (!svg.isConnected) return done(); const p = Math.min(1, (now - t0) / ms); fn(p); if (p < 1) requestAnimationFrame(step); else done(); };
+      requestAnimationFrame(step);
+    });
+    const finish = () => { claw.remove(); nodes.forEach(n => { n.style.opacity = ""; n.style.transform = ""; }); delete scene.dataset.busy; };
+    const watchdog = setTimeout(finish, idxs.length * 5500 + 2500);
+    return (async () => {
+      for (let k = 0; k < nodes.length && svg.isConnected; k++) {
+        const node = nodes[k], bb = node.getBBox(), cx = bb.x + bb.width / 2, top = bb.y;
+        const hx0 = 36, hyRel = top - 48, hyCarry = Math.min(30, hyRel), hyOff = -(bb.height + 70);
+        const put = (hx, hy, rot) => {
+          claw.style.transform = "translate(" + hx + "px," + hy + "px)";
+          node.style.transform = "translate(" + hx + "px," + (hy + 26) + "px) rotate(" + (rot || 0) + "deg) translate(" + (-cx) + "px," + (-top) + "px)";
+        };
+        grip(8); claw.style.opacity = "1"; node.style.opacity = "1"; put(hx0, hyOff, 0);
+        await tween(750, p => put(hx0, hyOff + (hyCarry - hyOff) * ease.out(p), 0));
+        await tween(1150, p => put(hx0 + (cx - hx0) * ease.io(p), hyCarry, 7 * Math.sin(p * Math.PI * 3) * (1 - p)));
+        await tween(650, p => put(cx, hyCarry + (hyRel - hyCarry) * ease.io(p), 0));
+        grip(38);
+        const rise = tween(750, p => { claw.style.transform = "translate(" + cx + "px," + (hyRel - 330 * ease.io(p)) + "px)"; });
+        await tween(480, p => { node.style.transform = "translate(0px," + (-22 * (1 - ease.bounce(p))) + "px)"; });
+        node.style.transform = "";
+        const r = node.getBoundingClientRect();
+        PA.sound("goal"); PA.confetti(r.left + r.width / 2, r.top + r.height / 2, 20);
+        PA.say("Đã thả " + PA.KINGDOM[idxs[k]].name + " vào căn cứ!", "happy");
+        await rise;
+        claw.style.opacity = "0";
+      }
+      clearTimeout(watchdog); finish();
+    })();
+  }
   function sceneBlock(stars, s, set) {
     const wrap = el("div", "stack");
     const scene = el("div", "scene", PA.kingdomSVG(stars, s, set));
@@ -451,6 +504,19 @@
       PA.sound("ok"); PA.say(t.getAttribute("aria-label") + " ✨", "happy");
     });
     wrap.appendChild(scene);
+    if (!set && PA.SCENE.claw) {
+      const open = PA.KINGDOM.map((k, i) => (stars >= k.need ? i : -1)).filter(i => i >= 0);
+      const fresh = open.filter(i => i >= ((s.seen || {}).army || 0)).slice(-3);
+      /* Đợi các món vẽ xong rồi mới gắp; chỉ đánh dấu "đã thấy" khi trang còn mở, nên vẽ lại trang không làm mất màn gắp. */
+      setTimeout(() => {
+        if (!scene.isConnected) return;
+        PA.update(db => { if (db.students[s.id]) db.students[s.id].seen = Object.assign({}, db.students[s.id].seen, { army: open.length }); });
+        if (fresh.length) playClaw(scene, fresh);
+      }, 900);
+      const again = el("button", "pill small claw-btn", "🕹️ Xem cần cẩu gắp lại"); again.type = "button";
+      again.addEventListener("click", () => playClaw(scene, [open[open.length - 1]]));
+      wrap.appendChild(again);
+    }
     wrap.appendChild(el("div", "unlocks", (set ? set.items : PA.KINGDOM).map(k => "<span class='" + (stars >= k.need ? "got" : "") + "'>" + (stars >= k.need ? "✅ " : "🔒 ") + k.name + " <small>" + k.need + "⭐</small></span>").join("")));
     return wrap;
   }
@@ -483,7 +549,7 @@
     app.appendChild({ hoc: viewLearn, on: viewReview, diem: viewReport, "vuong-quoc": viewKingdom, lop: viewClass }[tab](s));
     const wrong = PA.currentAns(s).filter(a => !a.last).length;
     tabbar.hidden = false;
-    tabbar.innerHTML = TABS.map(t => "<a href='#" + t[0] + "' class='" + (t[0] === tab ? "on" : "") + "'" + (t[0] === tab ? " aria-current='page'" : "") + "><i>" + t[1] + "</i>" + t[2] + (t[0] === "on" && wrong ? "<em>" + wrong + "</em>" : "") + "</a>").join("");
+    tabbar.innerHTML = TABS.map(t => "<a href='#" + t[0] + "' class='" + (t[0] === tab ? "on" : "") + "'" + (t[0] === tab ? " aria-current='page'" : "") + "><i>" + t[1] + "</i>" + t[2] + (t[0] === "on" && wrong ? "<em>" + wrong + "</em>" : "") + (t[0] === "vuong-quoc" && tab !== "vuong-quoc" && PA.newGifts(s) ? "<em>🎁</em>" : "") + "</a>").join("");
   }
 
   PA.setupChrome();

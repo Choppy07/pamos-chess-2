@@ -226,6 +226,32 @@ body.has-tabs #mascot { bottom: 84px; }
 .thing.twinkle { transform-origin: center; animation: sunpulse 1.8s ease-in-out infinite; }
 .rotor { transform-box: fill-box; transform-origin: center; animation: rotor .18s linear infinite alternate; }
 @keyframes rotor { to { transform: scaleX(.15); } }
+/* Chuyển động riêng của các món trong Căn cứ */
+.thing.rumble { animation: rumble .32s linear infinite; }
+.thing.drive { animation: drive 5s ease-in-out infinite; }
+.thing.gunfire { animation: jitter .11s linear infinite; }
+.thing.recoil { animation: recoil 3.2s ease-out infinite; }
+.muzzle { transform-box: fill-box; transform-origin: left center; animation: muzzle .46s steps(1) infinite; }
+.cpuff { transform-box: fill-box; transform-origin: left bottom; opacity: 0; animation: cpuff 3.2s ease-out infinite; }
+.blink { animation: blinklight 1.1s steps(1) infinite; }
+@keyframes rumble { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.6px); } }
+@keyframes drive { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(14px); } }
+@keyframes jitter { 0%, 100% { transform: translate(0, 0); } 33% { transform: translate(-1.6px, .6px); } 66% { transform: translate(1px, -.6px); } }
+@keyframes recoil { 0%, 22%, 100% { transform: translateX(0); } 26% { transform: translateX(-8px); } 40% { transform: translateX(1px); } }
+@keyframes cpuff { 0%, 22% { opacity: 0; transform: scale(.2); } 26% { opacity: 1; transform: scale(.7); } 70% { opacity: 0; transform: scale(2.1); } 100% { opacity: 0; } }
+@keyframes muzzle { 0% { opacity: 1; transform: scale(1); } 30% { opacity: 0; } 55% { opacity: 1; transform: scale(.65); } 80% { opacity: 0; } }
+@keyframes blinklight { 50% { opacity: .2; } }
+/* Hình nổi khối */
+.iln { stroke: #1B2A1F; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.ihl { fill: none; stroke: #fff; stroke-opacity: .6; stroke-width: 3; stroke-linecap: round; }
+/* Cần cẩu gắp quà */
+.claw .arm { transition: none; }
+.kitem { transition: none; }
+.claw-btn { align-self: flex-start; }
+@media (prefers-reduced-motion: reduce) {
+  .thing.rumble, .thing.drive, .thing.gunfire, .thing.recoil, .muzzle, .cpuff, .blink { animation: none; }
+  .cpuff { opacity: 0; }
+}
 .thing.boing { animation: jump .8s ease; }
 .spin { transform-box: fill-box; transform-origin: center; animation: spin 9s linear infinite; }
 .cloud { animation: drift linear infinite; }

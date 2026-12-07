@@ -325,7 +325,8 @@
       const st = PA.lessonStats(s, info);
       const grade = PA.grade(st.firstPct);
       const wrong = info.ids.filter(id => s.ans[id] && !s.ans[id].last);
-      sec.innerHTML = "<h2>📊 Đánh giá buổi " + so + "</h2>" +
+      const gifts = st.complete && PA.newGifts(s) ? '<p><a class="pill small primary" href="index.html#vuong-quoc">🎁 Có quà mới! Xem cần cẩu gắp vào Căn cứ</a></p>' : "";
+      sec.innerHTML = "<h2>📊 Đánh giá buổi " + so + "</h2>" + gifts +
         '<div class="meter" role="img" aria-label="Đã làm ' + st.done + " trên " + st.total + ' bài"><i style="width:' + (st.total ? st.done / st.total * 100 : 0) + '%"></i></div>' +
         "<p>Đã làm <b>" + st.done + " / " + st.total + "</b> bài. Đúng ngay lần đầu <b>" + st.first + "</b>, hiện đang đúng <b>" + st.last + "</b>.</p>" +
         (st.complete
@@ -334,7 +335,7 @@
         (wrong.length ? "<p><b>Cần ôn lại:</b></p><div class='chips'>" + wrong.map(id => '<a class="chip warn" href="#q-' + id + '">' + esc(s.ans[id].label) + "</a>").join("") + "</div>" : "");
       if (wasComplete === false && st.complete) setTimeout(() => {
         PA.sound("goal"); PA.confetti(window.innerWidth / 2, window.innerHeight / 3, 40);
-        PA.toast("Xong buổi " + so + ": " + st.stars + " sao. Xem đánh giá ở cuối bài.");
+        PA.toast("Xong buổi " + so + ": " + st.stars + " sao." + (PA.newGifts(s) ? " 🎁 Có quà mới trong Căn cứ!" : " Xem đánh giá ở cuối bài."));
       }, 1200);
       wasComplete = st.complete;
     };

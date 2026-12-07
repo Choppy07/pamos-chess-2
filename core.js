@@ -104,7 +104,13 @@
     return { done, total, first, last, complete, stars, firstPct: done ? first / done : 0 };
   };
   PA.totalStars = s => (window.PAMOS_LESSONS || []).reduce((a, l) => a + PA.lessonStats(s, l).stars, 0);
-  PA.level1Stars = s => (PA.LEVEL1 ? PA.LEVEL1.lessons.reduce((a, l) => a + PA.lessonStats(s, l).stars, 0) : 0);
+  /* Số quà đã mở nhưng chưa được cần cẩu thả vào Căn cứ (chỉ khóa có SCENE.claw). */
+  PA.newGifts = s => {
+    if (!PA.SCENE.claw) return 0;
+    const stars = PA.totalStars(s);
+    return Math.max(0, PA.KINGDOM.filter(k => stars >= k.need).length - ((s.seen || {}).army || 0));
+  };
+  PA.level1Stars =s => (PA.LEVEL1 ? PA.LEVEL1.lessons.reduce((a, l) => a + PA.lessonStats(s, l).stars, 0) : 0);
   /* Chỉ đếm câu thuộc các buổi đang có (bỏ câu của Cấp 1 cũ). */
   PA.currentAns = s => { const out = []; (window.PAMOS_LESSONS || []).forEach(l => l.ids.forEach(id => { if (s.ans[id]) out.push(s.ans[id]); })); return out; };
   PA.grade = pct => pct >= 0.9 ? { name: "Xuất sắc", icon: "🏆", tip: "Bạn tính rất chắc. Hãy sang buổi tiếp theo." }
