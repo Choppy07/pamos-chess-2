@@ -220,6 +220,85 @@
       { need: 96, name: "Huân chương chiến thắng", draw: () => at(283, 20, ico("huychuong", 1.5), "bob", "Huân chương chiến thắng") }
     ]
   };
+  /* ---------- Căn cứ Skibidi (PAMOS CHESS III): hình tự vẽ kiểu hoạt hình, cùng cách tô nổi khối với bộ máy gắp ---------- */
+  Object.assign(IGR, { p: ["#FFFFFF", "#C3CFDB"], y: ["#FFE2BF", "#E7AC78"], u: ["#5B6D92", "#222D4B"] });
+  const ln = (d, f, ex) => '<path class="ln" d="' + d + '" fill="' + f + '" ' + (ex || "") + "/>";
+  const box = (x, y, w, h, r, f) => '<rect class="ln" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + f + '"/>';
+  const dotl = (x, y, r, f) => '<circle class="ln" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '" style="stroke-width:2"/>';
+  const stroke = (d, w, col) => '<path d="' + d + '" fill="none" stroke="' + (col || IDK) + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>';
+  /* Đầu người thò lên từ bồn cầu: mắt to, miệng cười hát */
+  const SKHEAD = dotl(32, 23, 14, "{y}") +
+    stroke("M19 18 Q22 7 32 8 Q43 7 45 18 Q38 12 32 14 Q26 11 19 18", 2.5, "#6B4528") +
+    '<circle cx="26.5" cy="20" r="4.2" fill="#fff" stroke="' + IDK + '" stroke-width="1.5"/><circle cx="37.5" cy="20" r="4.2" fill="#fff" stroke="' + IDK + '" stroke-width="1.5"/>' +
+    '<circle cx="27.3" cy="19.4" r="2" fill="' + IDK + '"/><circle cx="36.7" cy="19.4" r="2" fill="' + IDK + '"/>' +
+    '<path d="M24 27 Q32 39 40 27 Z" fill="#8E2430" stroke="' + IDK + '" stroke-width="1.8" stroke-linejoin="round"/><path d="M26 28.2 H38" stroke="#fff" stroke-width="2" stroke-linecap="round"/>';
+  const BOWL = box(8, 31, 48, 8, 4, "{p}") + ln("M12 39 H52 C52 50 44 55 40 56 V59 H24 V56 C20 55 12 50 12 39 Z", "{p}") + box(19, 58, 26, 5, 2.5, "{p}") +
+    '<path class="hl" d="M17 43 C18 48 21 51 25 52"/>';
+  const TOILET = box(15, 6, 34, 26, 5, "{p}") + box(42, 10, 5, 3, 1.5, "{s}") + SKHEAD + BOWL;
+  /* Thân người mặc vest, dùng chung cho Người Camera, Người Loa, Người TV */
+  const SUIT = box(11, 36, 8, 18, 4, "{u}") + box(45, 36, 8, 18, 4, "{u}") + dotl(15, 55, 3.5, "{y}") + dotl(49, 55, 3.5, "{y}") +
+    box(22, 52, 8, 11, 3, "{u}") + box(34, 52, 8, 11, 3, "{u}") + ln("M19 54 V39 Q19 33 26 33 H38 Q45 33 45 39 V54 Z", "{u}") +
+    ln("M27 33 L32 45 L37 33 Z", "{p}", 'style="stroke-width:1.8"') + ln("M30.5 36 H33.5 L35 45 L32 48 L29 45 Z", "{r}", 'style="stroke-width:1.6"');
+  const CAMHEAD = box(36, 2, 11, 6, 2, "{s}") + box(13, 6, 38, 26, 5, "{k}") + dotl(30, 19, 10, "{n}") + dotl(30, 19, 5.5, "{b}") +
+    '<circle cx="28" cy="17" r="1.8" fill="#fff"/>' + dotl(45, 11, 2.4, "{r}") + '<path class="hl" d="M17 11 H25"/>';
+  const SPKHEAD = box(15, 1, 34, 32, 6, "{k}") + dotl(32, 22, 9, "{n}") + dotl(32, 22, 4.5, "{k}") + '<circle cx="32" cy="22" r="1.8" fill="#E3EBF1"/>' +
+    dotl(32, 7.5, 3.5, "{s}") + stroke("M9 12 Q5 18 9 24", 2.5) + stroke("M55 12 Q59 18 55 24", 2.5);
+  const TVHEAD = stroke("M26 8 L19 1 M38 8 L45 1", 2.5) + box(11, 7, 42, 27, 6, "{k}") + box(15, 11, 30, 19, 3, "{b}") +
+    '<ellipse cx="23" cy="18" rx="2.2" ry="3" fill="' + IDK + '"/><ellipse cx="37" cy="18" rx="2.2" ry="3" fill="' + IDK + '"/>' + stroke("M24 24 Q30 29 36 24", 2) +
+    dotl(49, 15, 1.8, "{g}") + dotl(49, 22, 1.8, "{r}") + '<path class="hl" d="M18 15 H24"/>';
+  /* Thân máy to của ba "Đại" nhân vật */
+  const MECH = box(2, 34, 11, 22, 5, "{k}") + box(51, 34, 11, 22, 5, "{k}") + box(0, 52, 15, 10, 4, "{s}") + box(49, 52, 15, 10, 4, "{s}") +
+    box(18, 52, 11, 12, 3, "{n}") + box(35, 52, 11, 12, 3, "{n}") + ln("M10 33 H54 L48 55 H16 Z", "{u}") + dotl(32, 43, 6.5, "{g}") + istar(32, 43, .2, "r", 6) +
+    box(8, 30, 14, 9, 4, "{s}") + box(42, 30, 14, 9, 4, "{s}");
+  const PROP = (x, y) => '<ellipse class="ln" cx="' + x + '" cy="' + y + '" rx="10" ry="2.8" fill="{s}" style="stroke-width:1.8"/>' + dotl(x, y + 1, 2, "{k}");
+  Object.assign(ICO, {
+    toilet: TOILET,
+    giay: ln("M18 46 C6 46 6 60 18 60 H46 V46 Z", "{p}") + stroke("M22 53 H42", 1.4, "#9AA9B8") + box(13, 14, 38, 34, 7, "{p}") +
+      '<ellipse class="ln" cx="32" cy="14" rx="19" ry="7" fill="{p}"/><ellipse class="ln" cx="32" cy="14" rx="7" ry="2.8" fill="{w}" style="stroke-width:2"/>' +
+      stroke("M17 28 H47 M17 36 H47", 1.4, "#9AA9B8"),
+    thut: box(28, 2, 8, 38, 4, "{w}") + box(25, 34, 14, 8, 3, "{k}") + ln("M10 56 C10 42 20 38 32 38 C44 38 54 42 54 56 Z", "{r}") + box(5, 53, 54, 8, 4, "{r}") +
+      '<path class="hl" d="M17 51 C18 46 22 43 27 43"/>',
+    not: ln("M22 12 L52 5 V14 L22 21 Z", "{c}") + box(21, 14, 5, 34, 2, "{c}") + box(48, 8, 5, 32, 2, "{c}") +
+      '<ellipse class="ln" cx="17" cy="49" rx="10" ry="7.5" fill="{c}" transform="rotate(-20 17 49)"/><ellipse class="ln" cx="44" cy="41" rx="10" ry="7.5" fill="{c}" transform="rotate(-20 44 41)"/>' +
+      dotl(56, 56, 5, "{g}") + box(59, 40, 3.5, 17, 1.5, "{g}") + '<path class="hl" d="M11 47 Q13 44 17 44"/>',
+    camera: SUIT + CAMHEAD,
+    loa: SUIT + SPKHEAD,
+    tivi: SUIT + TVHEAD,
+    bay: ln("M13 32 C2 28 1 40 5 46 C9 44 12 42 14 42 Z", "{s}") + ln("M51 32 C62 28 63 40 59 46 C55 44 52 42 50 42 Z", "{s}") +
+      '<g transform="translate(6 12) scale(.8)">' + TOILET + "</g>" + box(30, 6, 4, 12, 2, "{k}") + PROP(23, 6) + PROP(41, 6),
+    dcamera: MECH + '<g transform="translate(32 18) scale(1.08) translate(-32 -19)">' + CAMHEAD + "</g>",
+    dloa: MECH + '<g transform="translate(32 17) scale(1.05) translate(-32 -18)">' + SPKHEAD + "</g>",
+    drone: stroke("M20 30 L8 21 M44 30 L56 21 M20 40 L9 50 M44 40 L55 50", 4, "#3C4855") + PROP(9, 19) + PROP(55, 19) + box(16, 23, 32, 23, 8, "{k}") +
+      dotl(32, 35, 8, "{n}") + dotl(32, 35, 4.5, "{b}") + '<circle cx="30.5" cy="33.5" r="1.4" fill="#fff"/>' + dotl(43, 28, 2, "{r}"),
+    tenlua: '<g transform="translate(32 30) rotate(38) scale(.82) translate(-32 -34)">' +
+      ln("M21 60 Q32 92 43 60 Z", "{g}") + ln("M26 60 Q32 78 38 60 Z", "{r}") +
+      ln("M14 42 L2 62 L22 56 Z", "{r}") + ln("M50 42 L62 62 L42 56 Z", "{r}") + TOILET + "</g>",
+    cup: box(15, 56, 34, 7, 2.5, "{w}") + box(27, 46, 10, 11, 2, "{g}") + stroke("M12 18 C2 18 2 34 16 34 M52 18 C62 18 62 34 48 34", 4, "#C98A12") +
+      ln("M10 12 H54 C54 33 46 48 32 48 C18 48 10 33 10 12 Z", "{g}") + box(7, 7, 50, 9, 4.5, "{g}") + istar(32, 29, .5, "r", 5) +
+      '<path class="hl" d="M16 21 C17 30 20 36 25 40"/>'
+  });
+  const put = (x, y, id, sc, cls, name) => at(x, y, ico(id, sc), cls, name);
+  PA.SKIBIDI = {
+    scene: { title: "Căn cứ Skibidi", icon: "🚽", hills: ["#BFE6D8", "#9AD3BE"], done: "Bạn đã mở toàn bộ Căn cứ Skibidi! 🚽", claw: true },
+    items: [
+      { need: 0, name: "Bồn cầu Skibidi", draw: () => put(92, 232, "toilet", 2.05, "bob", "Bồn cầu Skibidi") },
+      { need: 4, name: "Cuộn giấy vệ sinh", draw: () => put(18, 368, "giay", 1.0, "", "Cuộn giấy vệ sinh") },
+      { need: 8, name: "Cái thụt bồn cầu", draw: () => put(562, 362, "thut", 1.1, "sway", "Cái thụt bồn cầu") },
+      { need: 12, name: "Nhạc dop dop", draw: () => put(222, 372, "not", 1.0, "bob d1", "Nhạc dop dop") },
+      { need: 16, name: "Cờ Skibidi", draw: () => at(28, 215, pa("M4 0 v150", "none", 'stroke="#7A4A2B" stroke-width="5" stroke-linecap="round"') + pa("M6 4 h70 l-10 22 l10 22 h-70 z", "#7C5CD6", STK) +
+          '<g transform="translate(18 6)">' + ico("toilet", .6) + "</g>", "sway", "Cờ Skibidi") },
+      { need: 24, name: "Người Camera", draw: () => put(292, 322, "camera", 1.45, "hop", "Người Camera") },
+      { need: 32, name: "Người Loa", draw: () => put(428, 312, "loa", 1.6, "rumble", "Người Loa") },
+      { need: 40, name: "Người TV", draw: () => put(596, 212, "tivi", 1.75, "bob", "Người TV") },
+      { need: 48, name: "Bồn cầu bay", draw: () => put(536, 108, "bay", 1.3, "bob d1", "Bồn cầu bay") },
+      { need: 56, name: "Đại Camera", draw: () => put(205, 214, "dcamera", 1.9, "recoil", "Đại Camera") },
+      { need: 64, name: "Đại Loa", draw: () => put(338, 176, "dloa", 2.0, "rumble", "Đại Loa") },
+      { need: 72, name: "Camera bay", draw: () => put(66, 38, "drone", 1.55, "bob", "Camera bay") },
+      { need: 80, name: "Đội Skibidi", draw: () => [0, 1, 2].map(i => put(466 + i * 44, 268 + (i % 2) * 14, "toilet", .8, "hop d" + (i * 72), "Đội Skibidi")).join("") },
+      { need: 88, name: "Bồn cầu tên lửa", draw: () => put(420, 18, "tenlua", 1.55, "bob d1", "Bồn cầu tên lửa") },
+      { need: 96, name: "Cúp Skibidi vàng", draw: () => put(283, 18, "cup", 1.5, "bob", "Cúp Skibidi vàng") }
+    ]
+  };
   PA.SCENE = { title: "Vương quốc", icon: "🏰", hills: ["#A5DB7F", "#8ACB66"], done: "Bạn đã mở toàn bộ vương quốc! 👑" };
   PA.kingdomSVG = function (stars, avatar, set) {
     const all = (set || {}).items || PA.KINGDOM, open = all.filter(k => stars >= k.need), S = (set || {}).scene || PA.SCENE;

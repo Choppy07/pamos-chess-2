@@ -15,11 +15,22 @@
     }
     PA.KINGDOM = PA.ARMY.items; PA.SCENE = PA.ARMY.scene;
   }
-  /* Mốc sao co giãn theo số buổi của khóa, để món cuối cần đúng số sao tối đa (3 sao mỗi buổi). */
-  const maxStars = (window.PAMOS_LESSONS || []).length * 3;
-  const topNeed = Math.max(...PA.KINGDOM.map(k => k.need));
-  if (maxStars && maxStars !== topNeed && (maxStars < topNeed || PA.KINGDOM === (PA.ARMY || {}).items))
-    PA.KINGDOM.forEach(k => { k.need = Math.round(k.need * maxStars / topNeed); });
+  /* Khóa II từ buổi 33 có thêm Căn cứ Skibidi. Mỗi căn cứ chỉ tính sao của các buổi thuộc nó, nên căn cứ cũ không đổi. */
+  const ALL = window.PAMOS_LESSONS || [], SPLIT = 32;
+  const extra = COURSE.id === "k2" && PA.SKIBIDI ? ALL.filter(l => l.so > SPLIT) : [];
+  const main = extra.length ? ALL.filter(l => l.so <= SPLIT) : ALL;
+  /* Mốc sao co giãn theo số buổi, để món cuối cần đúng số sao tối đa (3 sao mỗi buổi). */
+  const fit = (items, count) => {
+    const max = count * 3, top = Math.max(...items.map(k => k.need));
+    const own = items === (PA.ARMY || {}).items || items === (PA.SKIBIDI || {}).items;
+    if (max && max !== top && (max < top || own)) items.forEach(k => { k.need = Math.round(k.need * max / top); });
+  };
+  fit(PA.KINGDOM, main.length);
+  PA.BASES = [{ key: "army", level: PA.LEVEL1 ? 2 : 1, scene: PA.SCENE, items: PA.KINGDOM, lessons: main }];
+  if (extra.length) {
+    fit(PA.SKIBIDI.items, extra.length);
+    PA.BASES.push({ key: "skibidi", level: PA.BASES[0].level + 1, scene: PA.SKIBIDI.scene, items: PA.SKIBIDI.items, lessons: extra });
+  }
 
   const el = (tag, cls, html) => { const x = document.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; };
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -104,12 +115,14 @@
     return { done, total, first, last, complete, stars, firstPct: done ? first / done : 0 };
   };
   PA.totalStars = s => (window.PAMOS_LESSONS || []).reduce((a, l) => a + PA.lessonStats(s, l).stars, 0);
-  /* Số quà đã mở nhưng chưa được cần cẩu thả vào Căn cứ (chỉ khóa có SCENE.claw). */
-  PA.newGifts = s => {
-    if (!PA.SCENE.claw) return 0;
-    const stars = PA.totalStars(s);
-    return Math.max(0, PA.KINGDOM.filter(k => stars >= k.need).length - ((s.seen || {}).army || 0));
+  PA.baseStars = (s, b) => b.lessons.reduce((a, l) => a + PA.lessonStats(s, l).stars, 0);
+  /* Số quà đã mở nhưng chưa được cần cẩu thả vào căn cứ (chỉ căn cứ có scene.claw). */
+  PA.gifts = (s, b) => {
+    if (!b.scene.claw) return 0;
+    const stars = PA.baseStars(s, b);
+    return Math.max(0, b.items.filter(k => stars >= k.need).length - ((s.seen || {})[b.key] || 0));
   };
+  PA.newGifts = s => PA.BASES.reduce((a, b) => a + PA.gifts(s, b), 0);
   PA.level1Stars =s => (PA.LEVEL1 ? PA.LEVEL1.lessons.reduce((a, l) => a + PA.lessonStats(s, l).stars, 0) : 0);
   /* Chỉ đếm câu thuộc các buổi đang có (bỏ câu của Cấp 1 cũ). */
   PA.currentAns = s => { const out = []; (window.PAMOS_LESSONS || []).forEach(l => l.ids.forEach(id => { if (s.ans[id]) out.push(s.ans[id]); })); return out; };

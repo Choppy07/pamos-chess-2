@@ -243,6 +243,7 @@ body.has-tabs #mascot { bottom: 84px; }
 @keyframes blinklight { 50% { opacity: .2; } }
 /* Hình nổi khối */
 .iln { stroke: #1B2A1F; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.level-head { margin: 8px 0 0; font-size: 1.15rem; }
 .ihl { fill: none; stroke: #fff; stroke-opacity: .6; stroke-width: 3; stroke-linecap: round; }
 /* Cần cẩu gắp quà */
 .claw .arm { transition: none; }

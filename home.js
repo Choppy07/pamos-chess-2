@@ -344,6 +344,8 @@
     let nextFound = false;
     const list = el("div", "path");
     LESSONS.forEach(l => {
+      const base = PA.BASES.length > 1 && PA.BASES.find(b => b.lessons[0].so === l.so);
+      if (base) list.appendChild(el("h2", "level-head", base.scene.icon + " Cấp " + base.level + " · " + rangeOf(base) + " · thưởng " + base.scene.title));
       const st = PA.lessonStats(s, l);
       const isNext = !nextFound && !st.complete; if (isNext) nextFound = true;
       const card = el("a", "card" + (st.complete ? " done" : "") + (isNext ? " next" : ""));
@@ -418,12 +420,22 @@
     return box;
   }
 
-  /* Khóa có Cấp 1 cũ: chọn xem Căn cứ (Cấp 2, đang học) hay Vương quốc (Cấp 1, giữ làm thành tích). */
-  let kingdomLevel = 2;
+  /* Chọn xem căn cứ nào: các căn cứ đang học và, nếu có, Vương quốc Cấp 1 giữ làm thành tích. */
+  let kingdomLevel = 0;   // 0: tự chọn lần đầu
+  const rangeOf = b => "Buổi " + b.lessons[0].so + "–" + b.lessons[b.lessons.length - 1].so;
+  function autoLevel(s) {
+    const gift = PA.BASES.slice().reverse().find(b => PA.gifts(s, b));
+    if (gift) return gift.level;
+    const first = PA.BASES[0], later = PA.BASES[1];
+    if (later && (PA.baseStars(s, later) > 0 || PA.baseStars(s, first) >= first.lessons.length * 3)) return later.level;
+    return first.level;
+  }
   function levelSwitch(s) {
     const L1 = PA.LEVEL1, row = el("div", "ctl level-switch");
     row.setAttribute("role", "group"); row.setAttribute("aria-label", "Chọn cấp");
-    [[2, PA.SCENE.icon + " Cấp 2 · " + PA.SCENE.title], [1, L1.scene.icon + " Cấp 1 · " + L1.scene.title + " ⭐ " + PA.level1Stars(s)]].forEach(([lv, label]) => {
+    const list = PA.BASES.slice().reverse().map(b => [b.level, b.scene.icon + " Cấp " + b.level + " · " + b.scene.title + " ⭐ " + PA.baseStars(s, b) + (PA.gifts(s, b) ? " 🎁" : "")]);
+    if (L1) list.push([1, L1.scene.icon + " Cấp 1 · " + L1.scene.title + " ⭐ " + PA.level1Stars(s)]);
+    list.forEach(([lv, label]) => {
       const b = el("button", "pill small" + (kingdomLevel === lv ? " primary" : ""), label); b.type = "button";
       b.setAttribute("aria-pressed", String(kingdomLevel === lv));
       b.addEventListener("click", () => { kingdomLevel = lv; route(); });
@@ -437,7 +449,7 @@
     box.appendChild(el("h2", null, L1.scene.icon + " " + L1.scene.title + " của " + esc(s.name) + " · Cấp 1"));
     const finished = done === L1.lessons.length;
     box.appendChild(el("div", "panel soft level-badge", "<p><b>" + (finished ? "🏅 Đã hoàn thành Cấp 1" : "📜 Kết quả Cấp 1") + "</b>: ⭐ <b>" + stars + "/" + L1.max + "</b> sao, xong <b>" + done + "/" + L1.lessons.length + "</b> buổi.</p>" +
-      "<p class='src'>Vương quốc này được giữ lại làm thành tích của Cấp 1. Sao Cấp 1 không cộng vào Căn cứ và bảng xếp hạng Cấp 2.</p>"));
+      "<p class='src'>Vương quốc này được giữ lại làm thành tích của Cấp 1. Sao Cấp 1 không cộng vào Căn cứ và bảng xếp hạng đang học.</p>"));
     box.appendChild(sceneBlock(stars, s, set));
     const started = stats.filter(x => x.st.done);
     if (started.length) box.appendChild(lessonTable(started));
@@ -452,7 +464,7 @@
     out: t => 1 - Math.pow(1 - t, 3),
     bounce: t => { const n = 7.5625, d = 2.75; if (t < 1 / d) return n * t * t; if (t < 2 / d) return n * (t -= 1.5 / d) * t + .75; if (t < 2.5 / d) return n * (t -= 2.25 / d) * t + .9375; return n * (t -= 2.625 / d) * t + .984375; }
   };
-  function playClaw(scene, idxs) {
+  function playClaw(scene, idxs, items) {
     const svg = scene.querySelector("svg.kingdom");
     if (!svg || !idxs.length || scene.dataset.busy) return Promise.resolve();
     const nodes = idxs.map(i => svg.querySelector('.kitem[data-i="' + i + '"]'));
@@ -488,14 +500,14 @@
         node.style.transform = "";
         const r = node.getBoundingClientRect();
         PA.sound("goal"); PA.confetti(r.left + r.width / 2, r.top + r.height / 2, 20);
-        PA.say("Đã thả " + PA.KINGDOM[idxs[k]].name + " vào căn cứ!", "happy");
+        PA.say("Đã thả " + items[idxs[k]].name + " vào căn cứ!", "happy");
         await rise;
         claw.style.opacity = "0";
       }
       clearTimeout(watchdog); finish();
     })();
   }
-  function sceneBlock(stars, s, set) {
+  function sceneBlock(stars, s, set, key) {
     const wrap = el("div", "stack");
     const scene = el("div", "scene", PA.kingdomSVG(stars, s, set));
     scene.addEventListener("click", e => {
@@ -504,30 +516,34 @@
       PA.sound("ok"); PA.say(t.getAttribute("aria-label") + " ✨", "happy");
     });
     wrap.appendChild(scene);
-    if (!set && PA.SCENE.claw) {
-      const open = PA.KINGDOM.map((k, i) => (stars >= k.need ? i : -1)).filter(i => i >= 0);
-      const fresh = open.filter(i => i >= ((s.seen || {}).army || 0)).slice(-3);
+    /* key: tên căn cứ đang học (để nhớ món nào đã gắp); Vương quốc Cấp 1 không có key nên không gắp. */
+    if (key && set.scene.claw) {
+      const open = set.items.map((k, i) => (stars >= k.need ? i : -1)).filter(i => i >= 0);
+      const fresh = open.filter(i => i >= ((s.seen || {})[key] || 0)).slice(-3);
       /* Đợi các món vẽ xong rồi mới gắp; chỉ đánh dấu "đã thấy" khi trang còn mở, nên vẽ lại trang không làm mất màn gắp. */
       setTimeout(() => {
         if (!scene.isConnected) return;
-        PA.update(db => { if (db.students[s.id]) db.students[s.id].seen = Object.assign({}, db.students[s.id].seen, { army: open.length }); });
-        if (fresh.length) playClaw(scene, fresh);
+        PA.update(db => { if (db.students[s.id]) db.students[s.id].seen = Object.assign({}, db.students[s.id].seen, { [key]: open.length }); });
+        if (fresh.length) playClaw(scene, fresh, set.items);
       }, 900);
       const again = el("button", "pill small claw-btn", "🕹️ Xem cần cẩu gắp lại"); again.type = "button";
-      again.addEventListener("click", () => playClaw(scene, [open[open.length - 1]]));
+      again.addEventListener("click", () => playClaw(scene, [open[open.length - 1]], set.items));
       wrap.appendChild(again);
     }
-    wrap.appendChild(el("div", "unlocks", (set ? set.items : PA.KINGDOM).map(k => "<span class='" + (stars >= k.need ? "got" : "") + "'>" + (stars >= k.need ? "✅ " : "🔒 ") + k.name + " <small>" + k.need + "⭐</small></span>").join("")));
+    wrap.appendChild(el("div", "unlocks", set.items.map(k => "<span class='" + (stars >= k.need ? "got" : "") + "'>" + (stars >= k.need ? "✅ " : "🔒 ") + k.name + " <small>" + k.need + "⭐</small></span>").join("")));
     return wrap;
   }
   function viewKingdom(s) {
-    const stars = PA.totalStars(s), box = el("section", "stack wide");
-    if (PA.LEVEL1) box.appendChild(levelSwitch(s));
+    const box = el("section", "stack wide");
+    if (!kingdomLevel) kingdomLevel = autoLevel(s);
+    if (PA.LEVEL1 || PA.BASES.length > 1) box.appendChild(levelSwitch(s));
     if (PA.LEVEL1 && kingdomLevel === 1) { viewLevel1(s, box); return box; }
-    box.appendChild(el("h2", null, PA.SCENE.icon + " " + PA.SCENE.title + " của " + esc(s.name) + (PA.LEVEL1 ? " · Cấp 2" : "")));
-    const next = PA.KINGDOM.find(k => stars < k.need);
-    box.appendChild(el("p", null, "Mỗi buổi học xong được tối đa 3 sao. Bạn đang có <b>⭐ " + stars + "</b>." + (next ? " Thêm <b>" + (next.need - stars) + " sao</b> nữa để mở <b>" + next.name + "</b>." : " " + PA.SCENE.done)));
-    box.appendChild(sceneBlock(stars, s));
+    const base = PA.BASES.find(b => b.level === kingdomLevel) || PA.BASES[0];
+    const stars = PA.baseStars(s, base), many = PA.BASES.length > 1;
+    box.appendChild(el("h2", null, base.scene.icon + " " + base.scene.title + " của " + esc(s.name) + (many || PA.LEVEL1 ? " · Cấp " + base.level : "")));
+    const next = base.items.find(k => stars < k.need);
+    box.appendChild(el("p", null, "Mỗi buổi học xong được tối đa 3 sao. " + (many ? rangeOf(base) + ": bạn" : "Bạn") + " đang có <b>⭐ " + stars + "</b>." + (next ? " Thêm <b>" + (next.need - stars) + " sao</b> nữa để mở <b>" + next.name + "</b>." : " " + base.scene.done)));
+    box.appendChild(sceneBlock(stars, s, { items: base.items, scene: base.scene }, base.key));
     return box;
   }
 
