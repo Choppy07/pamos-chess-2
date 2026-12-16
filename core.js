@@ -34,6 +34,12 @@
     PA.BASES.push({ key: x.key, level: PA.BASES[PA.BASES.length - 1].level + 1, scene: x.set.scene, items: x.set.items, lessons: x.lessons });
   });
 
+  /* Thẻ riêng "Phá King's Indian": 16 bài (buổi 97-112). Mỗi bài xong thưởng một khối Rubik.
+     Không nằm trong PA.BASES (Căn cứ) nên không lẫn với các buổi và quà cũ. */
+  PA.isKia = so => so >= 97 && so <= 112;
+  const KIAL = ALL.filter(l => PA.isKia(l.so));
+  PA.KIABASE = PA.KIA && KIAL.length ? { key: "kia", level: 0, scene: PA.KIA.scene, items: PA.KIA.items, lessons: KIAL } : null;
+
   const el = (tag, cls, html) => { const x = document.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; };
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
   PA.el = el; PA.esc = esc;

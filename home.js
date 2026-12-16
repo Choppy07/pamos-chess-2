@@ -4,7 +4,7 @@
   const PA = window.PA, el = PA.el, esc = PA.esc, LESSONS = window.PAMOS_LESSONS;
   const FILES = "abcdefgh";
   const app = document.getElementById("app"), tabbar = document.getElementById("tabbar");
-  const BASE_TABS = [["hoc", "📚", "Học"], ["on", "🔁", "Ôn lại"], ["diem", "📊", "Đánh giá"], ["vuong-quoc", PA.SCENE.icon, PA.SCENE.title]];
+  const BASE_TABS = [["hoc", "📚", "Học"], ["on", "🔁", "Ôn lại"], ["diem", "📊", "Đánh giá"], ["vuong-quoc", PA.SCENE.icon, PA.SCENE.title]].concat(PA.KIABASE ? [["ki", "♟️", "Phá King's Indian"]] : []);
   const cloud = PA.cloud && PA.cloud.enabled ? PA.cloud : null;
   const tabs = () => (cloud ? BASE_TABS.concat([["lop", "🏆", "Lớp"]]) : BASE_TABS);
 
@@ -340,59 +340,39 @@
     return card;
   }
 
-  /* Trang Học chia thành từng khu 32 buổi (mỗi khu một căn cứ), chỉ hiện khu đang chọn. */
-  const zonePick = {};   // khu đang chọn của từng học viên
-  const zoneKey = s => "pamos-zone-" + PA.course.id + "-" + s.id;
-  function startZone(s) {
-    let lv = zonePick[s.id]; if (!lv) { try { lv = Number(localStorage.getItem(zoneKey(s))); } catch (err) {} }
-    if (PA.BASES.some(b => b.level === lv)) return lv;
-    /* Chưa chọn lần nào: khu của câu trả lời gần nhất. */
-    const last = Object.values(s.ans).reduce((a, x) => (x.so && (!a || x.t > a.t) ? x : a), null);
-    const hit = last && PA.BASES.find(b => b.lessons.some(l => l.so === last.so));
-    return (hit || PA.BASES[0]).level;
-  }
-  function zoneSwitch(s, current) {
-    const row = el("div", "ctl level-switch");
-    row.setAttribute("role", "group"); row.setAttribute("aria-label", "Chọn khu bài học");
-    PA.BASES.forEach(z => {
-      const b = el("button", "pill small" + (current === z.level ? " primary" : ""), z.scene.icon + " " + rangeOf(z) + " ⭐ " + PA.baseStars(s, z) + "/" + z.lessons.length * 3); b.type = "button";
-      b.setAttribute("aria-pressed", String(current === z.level));
-      b.addEventListener("click", () => { zonePick[s.id] = z.level; try { localStorage.setItem(zoneKey(s), String(z.level)); } catch (err) {} route(); });
-      row.appendChild(b);
-    });
-    return row;
-  }
-
-  function viewLearn(s) {
+  /* Danh sách thẻ bài. heads = có tiêu đề từng cấp (khu Học); các bài Phá King's Indian nằm ở thẻ riêng. */
+  function lessonPath(s, lessons, heads) {
     let nextFound = false;
     const list = el("div", "path");
-    let shown = LESSONS, jump = null;
-    if (PA.BASES.length > 1) {
-      const lv = startZone(s);
-      const zone = PA.BASES.find(b => b.level === lv);
-      shown = zone.lessons;
-      list.appendChild(zoneSwitch(s, lv));
-      list.appendChild(el("h2", "level-head", zone.scene.icon + " Cấp " + zone.level + " · " + rangeOf(zone) + " · thưởng " + zone.scene.title));
-      jump = el("nav", "jump"); jump.setAttribute("aria-label", "Vào nhanh một buổi");
-      list.appendChild(jump);
-    }
-    shown.forEach(l => {
+    lessons.forEach(l => {
+      const kia = PA.isKia(l.so);
+      const base = heads && PA.BASES.length > 1 && PA.BASES.find(b => b.lessons[0].so === l.so);
+      if (base) list.appendChild(el("h2", "level-head", base.scene.icon + " Cấp " + base.level + " · " + rangeOf(base) + " · thưởng " + base.scene.title));
       const st = PA.lessonStats(s, l);
       const isNext = !nextFound && !st.complete; if (isNext) nextFound = true;
-      if (jump) {
-        const n = el("a", (st.complete ? "done" : "") + (isNext ? " next" : ""), String(l.so));
-        n.href = l.file; n.title = "Buổi " + l.so + ": " + l.tieuDe;
-        jump.appendChild(n);
-      }
       const card = el("a", "card" + (st.complete ? " done" : "") + (isNext ? " next" : ""));
       card.href = l.file;
-      card.innerHTML = miniBoard(l.mini) + '<div class="card-body"><div class="meta"><span class="no">Buổi ' + l.so + "</span><span>" + l.ids.length + " bài tập</span>" +
+      card.innerHTML = miniBoard(l.mini) + '<div class="card-body"><div class="meta"><span class="no">' + (kia ? "Bài " + (l.so - 96) : "Buổi " + l.so) + "</span><span>" + l.ids.length + " bài tập</span>" +
         (isNext ? '<span class="flag">Học tiếp ở đây</span>' : "") + "</div><h3>" + esc(l.tieuDe) + "</h3><p>" + esc(l.tomTat) + "</p>" +
         '<div class="chips">' + l.tuKhoa.map(k => '<span class="chip">' + esc(k) + "</span>").join("") + "</div>" +
         '<div class="prog"><div class="meter"><i style="width:' + (st.total ? st.done / st.total * 100 : 0) + '%"></i></div><span>' + st.done + "/" + st.total + "</span>" + PA.starsHTML(st.stars) + "</div></div>";
       list.appendChild(card);
     });
     return list;
+  }
+  function viewLearn(s) { return lessonPath(s, LESSONS.filter(l => !PA.isKia(l.so)), true); }
+  /* Thẻ Phá King's Indian: bộ sưu tập Rubik (cần cẩu gắp) và 16 bài. */
+  function viewKI(s) {
+    const base = PA.KIABASE, box = el("section", "stack wide");
+    const stars = PA.baseStars(s, base), done = base.lessons.filter(l => PA.lessonStats(s, l).complete).length;
+    const next = base.items.find(k => stars < k.need);
+    box.appendChild(el("h2", null, "♟️ Phá King's Indian"));
+    box.appendChild(el("p", null, "16 ván của các kỳ thủ lớn: 8 bài cầm Trắng chống King's Indian Defence, 8 bài cầm Đen chống King's Indian Attack. Mỗi bài có ván mẫu, bài tập nước đi và quiz, được 1 đến 3 sao. Cứ gom đủ 2 sao là mở thêm một khối Rubik, nên đạt từ 2 sao trở lên ở mỗi bài là bài nào xong cũng có quà mới. Bạn đang có <b>⭐ " + stars + "</b>, xong <b>" + done + "/" + base.lessons.length + "</b> bài." +
+      (next ? " Thêm <b>" + (next.need - stars) + " sao</b> nữa để mở <b>" + esc(next.name) + "</b>." : " Bạn đã mở đủ " + base.items.length + " khối Rubik! 🧊")));
+    box.appendChild(sceneBlock(stars, s, { items: base.items, scene: base.scene }, base.key));
+    box.appendChild(el("h2", "level-head", "📚 16 bài"));
+    box.appendChild(lessonPath(s, base.lessons, false));
+    return box;
   }
 
   function viewReview(s) {
@@ -598,10 +578,10 @@
     let tab = location.hash.slice(1); if (!TABS.some(t => t[0] === tab)) tab = "hoc";
     app.innerHTML = "";
     if (tab === "hoc") app.appendChild(greeting(s));
-    app.appendChild({ hoc: viewLearn, on: viewReview, diem: viewReport, "vuong-quoc": viewKingdom, lop: viewClass }[tab](s));
+    app.appendChild({ hoc: viewLearn, on: viewReview, diem: viewReport, "vuong-quoc": viewKingdom, ki: viewKI, lop: viewClass }[tab](s));
     const wrong = PA.currentAns(s).filter(a => !a.last).length;
     tabbar.hidden = false;
-    tabbar.innerHTML = TABS.map(t => "<a href='#" + t[0] + "' class='" + (t[0] === tab ? "on" : "") + "'" + (t[0] === tab ? " aria-current='page'" : "") + "><i>" + t[1] + "</i>" + t[2] + (t[0] === "on" && wrong ? "<em>" + wrong + "</em>" : "") + (t[0] === "vuong-quoc" && tab !== "vuong-quoc" && PA.newGifts(s) ? "<em>🎁</em>" : "") + "</a>").join("");
+    tabbar.innerHTML = TABS.map(t => "<a href='#" + t[0] + "' class='" + (t[0] === tab ? "on" : "") + "'" + (t[0] === tab ? " aria-current='page'" : "") + "><i>" + t[1] + "</i>" + t[2] + (t[0] === "on" && wrong ? "<em>" + wrong + "</em>" : "") + (t[0] === "vuong-quoc" && tab !== "vuong-quoc" && PA.newGifts(s) ? "<em>🎁</em>" : "") + (t[0] === "ki" && tab !== "ki" && PA.KIABASE && PA.gifts(s, PA.KIABASE) ? "<em>🎁</em>" : "") + "</a>").join("");
   }
 
   PA.setupChrome();

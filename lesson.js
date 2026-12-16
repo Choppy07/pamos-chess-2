@@ -325,8 +325,9 @@
       const st = PA.lessonStats(s, info);
       const grade = PA.grade(st.firstPct);
       const wrong = info.ids.filter(id => s.ans[id] && !s.ans[id].last);
-      const gifts = st.complete && PA.newGifts(s) ? '<p><a class="pill small primary" href="index.html#vuong-quoc">🎁 Có quà mới! Xem cần cẩu gắp vào Căn cứ</a></p>' : "";
-      sec.innerHTML = "<h2>📊 Đánh giá buổi " + so + "</h2>" + gifts +
+      const kia = PA.isKia(so) && PA.KIABASE, newG = kia ? PA.gifts(s, PA.KIABASE) : PA.newGifts(s);
+      const gifts = st.complete && newG ? (kia ? '<p><a class="pill small primary" href="index.html#ki">🎁 Có quà mới! Xem khối Rubik mới trong thẻ Phá King\'s Indian</a></p>' : '<p><a class="pill small primary" href="index.html#vuong-quoc">🎁 Có quà mới! Xem cần cẩu gắp vào Căn cứ</a></p>') : "";
+      sec.innerHTML = "<h2>📊 Đánh giá " + (PA.isKia(so) ? "bài " + (so - 96) : "buổi " + so) + "</h2>" + gifts +
         '<div class="meter" role="img" aria-label="Đã làm ' + st.done + " trên " + st.total + ' bài"><i style="width:' + (st.total ? st.done / st.total * 100 : 0) + '%"></i></div>' +
         "<p>Đã làm <b>" + st.done + " / " + st.total + "</b> bài. Đúng ngay lần đầu <b>" + st.first + "</b>, hiện đang đúng <b>" + st.last + "</b>.</p>" +
         (st.complete
@@ -335,7 +336,7 @@
         (wrong.length ? "<p><b>Cần ôn lại:</b></p><div class='chips'>" + wrong.map(id => '<a class="chip warn" href="#q-' + id + '">' + esc(s.ans[id].label) + "</a>").join("") + "</div>" : "");
       if (wasComplete === false && st.complete) setTimeout(() => {
         PA.sound("goal"); PA.confetti(window.innerWidth / 2, window.innerHeight / 3, 40);
-        PA.toast("Xong buổi " + so + ": " + st.stars + " sao." + (PA.newGifts(s) ? " 🎁 Có quà mới trong Căn cứ!" : " Xem đánh giá ở cuối bài."));
+        PA.toast("Xong " + (PA.isKia(so) ? "bài " + (so - 96) : "buổi " + so) + ": " + st.stars + " sao." + (newG ? (kia ? " 🎁 Có khối Rubik mới!" : " 🎁 Có quà mới trong Căn cứ!") : " Xem đánh giá ở cuối bài."));
       }, 1200);
       wasComplete = st.complete;
     };
@@ -393,7 +394,7 @@
     const main = document.getElementById("main");
     const banner = PA.guestBanner(); if (banner) main.appendChild(banner);
     const head = el("header", "lead");
-    head.appendChild(el("span", "kicker", PA.course.name + " · Buổi " + L.so));
+    head.appendChild(el("span", "kicker", PA.isKia(L.so) ? "Phá King's Indian · Bài " + (L.so - 96) + "/16" : PA.course.name + " · Buổi " + L.so));
     head.appendChild(el("h1", null, L.title));
     head.appendChild(el("p", null, L.lead));
     const nav = el("div", "chips"); nav.setAttribute("aria-label", "Chuyển nhanh tới mục");
@@ -419,7 +420,7 @@
     evalHost.appendChild(mkEvaluation(L.so));
 
     const end = el("div", "end");
-    end.appendChild(el("a", "back", "← Về trang chủ")).setAttribute("href", "index.html");
+    end.appendChild(el("a", "back", "← Về trang chủ")).setAttribute("href", PA.isKia(L.so) ? "index.html#ki" : "index.html");
     const r = el("div", "end-r");
     if (L.prev) r.appendChild(el("a", "back", "← " + L.prev.title)).setAttribute("href", L.prev.file);
     if (L.next) r.appendChild(el("a", "back solid", L.next.title + " →")).setAttribute("href", L.next.file);

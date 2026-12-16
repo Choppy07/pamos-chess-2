@@ -367,6 +367,66 @@
       { need: 96, name: "Siêu xe vàng", draw: () => pa("M290 112 h140 v12 h-140 z", "#C3CFDB", STK) + pa("M314 124 h92 v14 h-92 z", "#8794A0", STK) + car(302, 114, "xevang", 1.8, "bob", "Siêu xe vàng") }
     ]
   };
+  /* ---------- Phá King's Indian (bài 1-16, buổi 97-112): quà là các khối Rubik, xong mỗi bài mở một khối ---------- */
+  const RBC = { w: "#F6F6F0", y: "#FFD21F", r: "#E5322D", o: "#FF8A1F", b: "#1F63D6", g: "#1FA64A", k: "#2B2F36", p: "#FF9EC4", l: "#A9D8FF", m: "#B7F0C0", v: "#C9B6FF", c: "#FFE0A8", n: "#39FF14", f: "#FF2E93", u: "#00E5FF", s: "#DDE5EC", d: "#F2B21C", e: "#FFE98A" };
+  /* Khối Rubik nhìn chéo: n x n ô trên mỗi mặt. mode: "solved" (mỗi mặt một màu), "mix" (xáo trộn theo seed), "rows" (sọc theo hàng) */
+  const RB = (n, pal, mode, seed) => {
+    const P = (O, U, V, u, v) => [O[0] + u * U[0] + v * V[0], O[1] + u * U[1] + v * V[1]];
+    const faces = [{ O: [8, 20], U: [24, -14], V: [24, 14], sh: 0, i: 0 }, { O: [8, 20], U: [24, 14], V: [0, 28], sh: .14, i: 1 }, { O: [32, 34], U: [24, -14], V: [0, 28], sh: .26, i: 2 }];
+    let st = seed || 1; const rnd = () => (st = (st * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    let s = '<polygon class="ln" points="32,6 56,20 56,48 32,62 8,48 8,20" fill="{n}" style="stroke-width:3.4"/>';
+    faces.forEach(f => {
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const g = 0.07, a = P(f.O, f.U, f.V, (c + g) / n, (r + g) / n), b = P(f.O, f.U, f.V, (c + 1 - g) / n, (r + g) / n),
+          d = P(f.O, f.U, f.V, (c + 1 - g) / n, (r + 1 - g) / n), e = P(f.O, f.U, f.V, (c + g) / n, (r + 1 - g) / n);
+        const col = mode === "mix" ? pal[Math.floor(rnd() * pal.length)] : mode === "rows" ? pal[(r + f.i * 2) % pal.length] : pal[f.i % pal.length];
+        s += '<polygon points="' + [a, b, d, e].map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ") + '" fill="' + col + '" stroke="#1B2A1F" stroke-width="' + (n > 3 ? .5 : .8) + '" stroke-linejoin="round"/>';
+        if (f.sh) s += '<polygon points="' + [a, b, d, e].map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ") + '" fill="#0B1E12" opacity="' + f.sh + '"/>';
+      }
+    });
+    return s + '<path d="M8 20 L32 6 L56 20 L32 34 Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.2" stroke-linejoin="round"/>';
+  };
+  const mini = (inner, sc, x, y) => '<g transform="translate(' + x + " " + y + ") scale(" + sc + ')">' + inner + "</g>";
+  const SOLV = [RBC.w, RBC.b, RBC.r], CLS = [RBC.y, RBC.g, RBC.o];
+  const MIXC = [RBC.w, RBC.y, RBC.r, RBC.o, RBC.b, RBC.g];
+  Object.assign(ICO, {
+    rb2: RB(2, SOLV, "solved"),
+    rb3: RB(3, SOLV, "solved"),
+    rbmix: RB(3, MIXC, "mix", 11),
+    rbpas: RB(3, [RBC.p, RBC.l, RBC.m, RBC.v, RBC.c], "mix", 5),
+    rb4: RB(4, MIXC, "mix", 23),
+    rbcau: RB(3, [RBC.r, RBC.o, RBC.y, RBC.g, RBC.b, RBC.v], "rows"),
+    rbneon: RB(3, [RBC.n, RBC.f, RBC.u, RBC.y], "mix", 8),
+    rb5: RB(5, MIXC, "mix", 31),
+    rbden: RB(3, [RBC.k, RBC.d, RBC.k, RBC.d, RBC.s], "mix", 19),
+    rbbac: RB(3, [RBC.s, RBC.w], "mix", 3),
+    rbdoi: mini(RB(3, CLS, "solved"), .62, 0, 24) + mini(RB(3, SOLV, "solved"), .62, 24.5, 24) + mini(RB(2, MIXC, "mix", 4), .62, 12.2, 4),
+    rbvuong: mini(RB(3, MIXC, "mix", 14), .8, 6.4, 13) + ln("M12 15 L11 3 L19 9 L26 1 L33 9 L41 3 L40 15 Z", "{g}") + box(12, 13, 28, 4.5, 2, "{g}") + dotl(26, 15.2, 1.7, "{r}"),
+    rbsao: RB(3, [RBC.y, RBC.d, RBC.e], "rows") + istar(32, 34, .5, "r", 5),
+    rbvang: RB(3, [RBC.e, RBC.d, RBC.y], "mix", 2) + '<path class="hl" d="M12 22 L24 15"/>',
+    rbkhung: RB(3, [RBC.e, RBC.d, RBC.y, RBC.w], "mix", 9) + istar(52, 12, .45, "g", 6) + istar(10, 54, .35, "g", 6)
+  });
+  PA.KIA = {
+    scene: { title: "Rubik của bạn", icon: "🧊", hills: ["#CFE8B6", "#B6DB9B"], done: "Bạn đã mở toàn bộ bộ sưu tập Rubik! 🧊", claw: true },
+    items: [
+      { need: 2, name: "Rubik 2×2", draw: () => put(14, 330, "rb2", 1.5, "bob", "Rubik 2×2") },
+      { need: 4, name: "Rubik 3×3 cổ điển", draw: () => put(134, 330, "rb3", 1.5, "sway", "Rubik 3×3 cổ điển") },
+      { need: 6, name: "Rubik xáo trộn", draw: () => put(254, 330, "rbmix", 1.5, "bob d1", "Rubik xáo trộn") },
+      { need: 8, name: "Rubik pastel", draw: () => put(374, 330, "rbpas", 1.5, "rumble", "Rubik pastel") },
+      { need: 10, name: "Rubik 4×4", draw: () => put(494, 330, "rb4", 1.5, "bob", "Rubik 4×4") },
+      { need: 12, name: "Rubik cầu vồng", draw: () => put(610, 330, "rbcau", 1.5, "bob d1", "Rubik cầu vồng") },
+      { need: 14, name: "Rubik neon", draw: () => put(14, 218, "rbneon", 1.7, "sway", "Rubik neon") },
+      { need: 16, name: "Rubik 5×5", draw: () => put(152, 218, "rb5", 1.7, "rumble", "Rubik 5×5") },
+      { need: 18, name: "Rubik đen vàng", draw: () => put(292, 218, "rbden", 1.7, "bob", "Rubik đen vàng") },
+      { need: 20, name: "Rubik bạc", draw: () => put(430, 218, "rbbac", 1.7, "bob d1", "Rubik bạc") },
+      { need: 22, name: "Rubik song sinh", draw: () => put(570, 216, "rbdoi", 1.75, "sway", "Rubik song sinh") },
+      { need: 24, name: "Rubik vương miện", draw: () => put(40, 112, "rbvuong", 1.45, "bob", "Rubik vương miện") },
+      { need: 26, name: "Rubik ngôi sao", draw: () => put(190, 118, "rbsao", 1.4, "bob d1", "Rubik ngôi sao") },
+      { need: 28, name: "Rubik vàng", draw: () => put(470, 114, "rbvang", 1.45, "hop", "Rubik vàng") },
+      { need: 30, name: "Rubik vàng lấp lánh", draw: () => put(560, 112, "rbkhung", 1.3, "bob", "Rubik vàng lấp lánh") },
+      { need: 32, name: "Rubik vàng khổng lồ", draw: () => put(292, 6, "rbkhung", 1.95, "bob d1", "Rubik vàng khổng lồ") }
+    ]
+  };
   PA.SCENE = { title: "Vương quốc", icon: "🏰", hills: ["#A5DB7F", "#8ACB66"], done: "Bạn đã mở toàn bộ vương quốc! 👑" };
   PA.kingdomSVG = function (stars, avatar, set) {
     const all = (set || {}).items || PA.KINGDOM, open = all.filter(k => stars >= k.need), S = (set || {}).scene || PA.SCENE;
