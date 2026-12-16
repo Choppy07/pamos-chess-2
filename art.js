@@ -299,6 +299,74 @@
       { need: 96, name: "Cúp Skibidi vàng", draw: () => put(283, 18, "cup", 1.5, "bob", "Cúp Skibidi vàng") }
     ]
   };
+  /* ---------- Căn cứ ô tô (buổi 65-96): mỗi xe vẽ trong khung 64x64, mặt đường ở y = 58, đầu xe quay sang phải ---------- */
+  Object.assign(IGR, { a: ["#FFC07A", "#E8701A"], v: ["#C7A6FF", "#7347C9"], h: ["#FFB3CF", "#E25C8E"] });
+  const wheel = (x, r, y) => { r = r || 8; y = y || 58 - r; return '<circle class="ln" cx="' + x + '" cy="' + y + '" r="' + r + '" fill="{n}"/>' +
+    '<circle cx="' + x + '" cy="' + y + '" r="' + (r * .46).toFixed(1) + '" fill="#D5DEE5" stroke="' + IDK + '" stroke-width="1.8"/><circle cx="' + x + '" cy="' + y + '" r="1.3" fill="' + IDK + '"/>'; };
+  const win = d => ln(d, "{b}", 'style="stroke-width:2.2"');
+  const lamp = (x, y, f) => dotl(x, y, 2.4, f || "{g}");
+  const glint = d => '<path class="hl" d="' + d + '"/>';
+  const SEDAN = body => ln("M3 49 V41 Q3 35 10 34 L17 33 L24 24 Q26 21 30 21 H40 Q44 21 46 24 L52 33 Q62 34 62 42 V49 Z", body) +
+    win("M22 33 L27 25 H34 V33 Z") + win("M37 25 H42 L48 33 H37 Z") + stroke("M35.5 34 V47", 1.6);
+  const SPORT = body => ln("M2 48 Q2 41 11 39 L22 37 L31 28 Q33 26 37 26 H43 Q46 26 48 29 L53 37 L59 39 Q63 41 62 48 Z", body) +
+    win("M26 37 L33 29 H42 L47 37 Z") + ln("M3 39 L2 31 H13 L12 35 H8 L9 39 Z", body) + glint("M8 43 H20");
+  const VAN = (back, cab) => box(3, 17, 40, 32, 4, back) + ln("M43 49 V25 H53 Q55 25 56 27 L61 36 Q62 37 62 39 V49 Z", cab) + win("M46 29 H53 L58 37 H46 Z") + lamp(59, 43);
+  Object.assign(ICO, {
+    xemini: ln("M6 49 V39 Q6 35 12 34 L18 23 Q20 20 25 20 H39 Q44 20 46 24 L51 33 Q60 35 60 42 V49 Z", "{h}") +
+      win("M17 33 L22 24 H31 V33 Z") + win("M35 24 H41 L46 33 H35 Z") + lamp(57, 40) + glint("M10 39 H18") + wheel(18) + wheel(47),
+    sedan: SEDAN("{c}") + lamp(59, 40) + glint("M8 39 H18") + wheel(15) + wheel(49),
+    taxi: box(27, 13, 13, 9, 2.5, "{p}") + stroke("M30 17.5 H37", 2.4) + SEDAN("{g}") +
+      [8, 16, 24, 32, 40, 48].map((x, i) => '<rect x="' + x + '" y="' + (38 + (i % 2) * 3) + '" width="6" height="3" fill="' + IDK + '" opacity=".8"/>').join("") + lamp(59, 40, "{p}") + wheel(15) + wheel(49),
+    xekem: VAN("{p}", "{h}") + win("M10 25 H34 V37 H10 Z") + ln("M8 25 H36 L34 20 H10 Z", "{r}") + stroke("M16 21 V24 M22 21 V24 M28 21 V24", 2, "#fff") +
+      ln("M19 6 L24 18 L29 6 Z", "{w}") + dotl(21, 5, 4.5, "{h}") + dotl(27.5, 5, 4.5, "{p}") + dotl(24, 1.8, 3.2, "{r}") + stroke("M8 43 H38", 2.4, "#E25C8E") + wheel(15) + wheel(48),
+    bantai: box(7, 26, 9, 9, 1.5, "{w}") + box(17, 24, 9, 11, 1.5, "{a}") + ln("M2 49 V34 H29 V23 Q29 21 31 21 H43 Q45 21 46 23 L52 33 Q62 34 62 42 V49 Z", "{r}") +
+      win("M33 25 H42 L48 33 H33 Z") + stroke("M29 35 V47", 1.6) + lamp(59, 40) + glint("M6 39 H22") + wheel(14) + wheel(49),
+    canhsat: box(24, 15, 9, 6, 2, "{r}") + box(33, 15, 9, 6, 2, "{c}") + SEDAN("{p}") + ln("M17 34 H47 V49 H17 Z", "{u}", 'style="stroke-width:2"') + istar(32, 41.5, .3, "g", 6) +
+      lamp(59, 40) + wheel(15) + wheel(49),
+    cuuthuong: box(16, 10, 12, 7, 3, "{r}") + VAN("{p}", "{p}") + ln("M18 23 H26 V29 H32 V37 H26 V43 H18 V37 H12 V29 H18 Z", "{r}", 'style="stroke-width:2"') +
+      stroke("M36 43 H60", 3, "#CC3B22") + wheel(15) + wheel(48),
+    xebuyt: box(2, 14, 60, 35, 8, "{g}") + [7, 19, 31].map(x => win("M" + x + " 20 H" + (x + 9) + " V31 H" + x + " Z")).join("") + win("M45 20 H55 Q58 20 58 24 V36 H45 Z") +
+      stroke("M4 36 H42 M4 40 H60", 2) + lamp(59, 44, "{p}") + lamp(5, 44, "{r}") + box(22, 9, 20, 6, 3, "{a}") + wheel(14) + wheel(49),
+    cuuhoa: box(12, 12, 8, 6, 2, "{c}") + ln("M2 49 V30 H39 V49 Z", "{r}") + ln("M39 49 V20 H53 Q55 20 56 22 L61 31 Q62 33 62 35 V49 Z", "{r}") + win("M43 24 H52 L58 33 H43 Z") +
+      stroke("M3 24 H38 M3 18 H38 M7 18 V24 M13 18 V24 M19 18 V24 M25 18 V24 M31 18 V24 M36 18 V24", 2.2, "#8794A0") + stroke("M8 24 V30 M32 24 V30", 2.6) +
+      box(6, 34, 10, 9, 2, "{s}") + box(19, 34, 10, 9, 2, "{s}") + stroke("M4 46 H60", 2.4, "#FFE98A") + lamp(59, 41) + wheel(14) + wheel(49),
+    xeben: ln("M3 20 L38 24 L34 43 L8 41 Z", "{a}") + dotl(11, 19, 4.5, "{k}") + dotl(19, 17, 6, "{s}") + dotl(28, 19, 5, "{k}") + ln("M3 20 L38 24 L37.3 28 L3.6 24.5 Z", "{a}") +
+      stroke("M14 28 L15 38 M24 29 L24 39", 2.4) + box(4, 42, 37, 7, 2, "{k}") + ln("M42 49 V24 H53 Q55 24 56 26 L61 34 Q62 36 62 38 V49 Z", "{g}") + win("M45 28 H53 L58 36 H45 Z") + lamp(59, 43, "{p}") + wheel(14) + wheel(29) + wheel(51),
+    container: box(1, 13, 43, 32, 3, "{c}") + stroke("M7 17 V41 M13 17 V41 M19 17 V41 M25 17 V41 M31 17 V41 M37 17 V41", 1.8, "#2A5FC7") + box(10, 23, 25, 12, 3, "{p}") +
+      istar(22.5, 29, .24, "r", 6) + box(1, 44, 46, 5, 2, "{k}") + ln("M46 49 V21 H55 Q57 21 58 23 L62 32 V49 Z", "{r}") + win("M49 25 H55 L59 33 H49 Z") + box(46, 12, 3, 12, 1.5, "{s}") +
+      lamp(60, 43) + wheel(10, 7) + wheel(25, 7) + wheel(54, 7),
+    quaivat: ln("M8 34 V27 Q8 24 12 24 H22 L27 13 Q28 11 31 11 H42 Q45 11 46 13 L51 24 Q59 25 59 31 V34 Z", "{v}") + win("M26 24 L30 15 H36 V24 Z") + win("M39 15 H42 L47 24 H39 Z") +
+      ln("M10 27 Q20 24 30 30 Q22 29 24 33 Q17 31 10 33 Z", "{g}", 'style="stroke-width:1.6"') + lamp(56, 29) + stroke("M16 34 L24 45 M48 34 L40 45 M20 39 H44", 3.4, "#3C4855") +
+      wheel(14, 13) + wheel(50, 13),
+    sieuxe: SPORT("{r}") + lamp(59, 42) + stroke("M36 39 L33 46 M41 39 L38 46", 2) + wheel(15) + wheel(49),
+    f1: stroke("M8 34 V44 M13 34 V44", 3, "#3C4855") + box(1, 27, 19, 8, 2.5, "{r}") + stroke("M5 31 H16", 2, "#fff") +
+      ln("M8 49 L10 42 L21 40 L24 33 Q25 31 28 31 L30 38 H39 L42 40 L59 45 Q62 46 62 49 Z", "{o}") + dotl(34, 32, 6, "{p}") + stroke("M33 31 H39", 3.2, "#2A5FC7") +
+      stroke("M24 45 H42", 2.6, "#fff") + box(51, 49, 13, 5, 2, "{r}") + wheel(14, 10) + wheel(46, 9) + glint("M24 42 H36"),
+    xevang: SPORT("{g}") + ln("M28 22 L30 10 L35 17 L39 8 L43 17 L48 10 L49 22 Z", "{g}") + dotl(39, 19, 2, "{r}") + lamp(59, 42, "{p}") + wheel(15) + wheel(49) +
+      stroke("M8 16 V26 M3 21 H13 M57 20 V28 M53 24 H61", 2, "#F0A81C")
+  });
+  /* Đặt xe sao cho bánh chạm mặt đường ở độ cao "day" */
+  const car = (x, day, id, sc, cls, name) => put(x, day - 58 * sc, id, sc, cls, name);
+  PA.CARS = {
+    scene: { title: "Căn cứ Ô tô", icon: "🚗", hills: ["#CFE8B6", "#B6DB9B"], roads: [196, 290, 392], done: "Bạn đã mở toàn bộ Căn cứ Ô tô! 🏁", claw: true },
+    items: [
+      { need: 0, name: "Xe mini", draw: () => car(10, 418, "xemini", 1.7, "bob", "Xe mini") },
+      { need: 4, name: "Xe sedan", draw: () => car(226, 418, "sedan", 1.7, "rumble", "Xe sedan") },
+      { need: 8, name: "Xe taxi", draw: () => car(348, 418, "taxi", 1.7, "bob d1", "Xe taxi") },
+      { need: 12, name: "Xe bán kem", draw: () => car(472, 418, "xekem", 1.75, "sway", "Xe bán kem") },
+      { need: 16, name: "Xe bán tải", draw: () => car(598, 418, "bantai", 1.75, "rumble", "Xe bán tải") },
+      { need: 24, name: "Xe cảnh sát", draw: () => car(8, 316, "canhsat", 1.8, "bob", "Xe cảnh sát") },
+      { need: 32, name: "Xe cứu thương", draw: () => car(148, 316, "cuuthuong", 1.85, "bob d1", "Xe cứu thương") },
+      { need: 40, name: "Xe buýt", draw: () => car(285, 316, "xebuyt", 1.95, "rumble", "Xe buýt") },
+      { need: 48, name: "Xe cứu hỏa", draw: () => car(432, 316, "cuuhoa", 2.0, "rumble", "Xe cứu hỏa") },
+      { need: 56, name: "Xe ben", draw: () => car(584, 316, "xeben", 2.0, "bob", "Xe ben") },
+      { need: 64, name: "Xe container", draw: () => car(10, 222, "container", 2.1, "rumble", "Xe container") },
+      { need: 72, name: "Xe bánh khổng lồ", draw: () => car(166, 222, "quaivat", 1.95, "hop", "Xe bánh khổng lồ") },
+      { need: 80, name: "Siêu xe", draw: () => car(314, 222, "sieuxe", 1.85, "drive", "Siêu xe") },
+      { need: 88, name: "Xe đua F1", draw: () => car(458, 222, "f1", 1.9, "drive", "Xe đua F1") },
+      { need: 96, name: "Siêu xe vàng", draw: () => pa("M290 112 h140 v12 h-140 z", "#C3CFDB", STK) + pa("M314 124 h92 v14 h-92 z", "#8794A0", STK) + car(302, 114, "xevang", 1.8, "bob", "Siêu xe vàng") }
+    ]
+  };
   PA.SCENE = { title: "Vương quốc", icon: "🏰", hills: ["#A5DB7F", "#8ACB66"], done: "Bạn đã mở toàn bộ vương quốc! 👑" };
   PA.kingdomSVG = function (stars, avatar, set) {
     const all = (set || {}).items || PA.KINGDOM, open = all.filter(k => stars >= k.need), S = (set || {}).scene || PA.SCENE;
@@ -309,6 +377,8 @@
       `<rect width="720" height="440" fill="#BDE7FF"/>` + `<g class="sun">${c(640, 70, 34, "#FFD93D")}</g>` + cloud(70, 55, 0.2) + cloud(130, 80, 0.7) + cloud(45, 95, 0.45) +
       open.filter(k => k.back).map(wrap).join("") +
       pa("M0 270 Q150 190 310 262 T720 238 V440 H0 Z", S.hills[0]) + pa("M0 345 Q200 285 390 345 T720 330 V440 H0 Z", S.hills[1]) +
+      /* Căn cứ ô tô có đường nhựa cho xe đỗ */
+      (S.roads || []).map(y => `<rect x="0" y="${y}" width="720" height="34" fill="#A9B4C2"/><path d="M0 ${y + 2} H720 M0 ${y + 32} H720" stroke="#8793A3" stroke-width="3" fill="none"/><path d="M8 ${y + 17} H720" stroke="#fff" stroke-width="3" stroke-dasharray="22 18" fill="none"/>`).join("") +
       open.filter(k => !k.back).map(wrap).join("") +
       (avatar ? `<g transform="translate(150 345)"><g class="thing hop me" tabindex="0" role="img" aria-label="Bạn">${PA.avatarSVG(avatar.animal, avatar.color).replace("<svg ", '<svg width="64" height="64" ')}</g></g>` : "") +
       `</svg>`;

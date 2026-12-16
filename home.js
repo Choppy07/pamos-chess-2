@@ -426,9 +426,9 @@
   function autoLevel(s) {
     const gift = PA.BASES.slice().reverse().find(b => PA.gifts(s, b));
     if (gift) return gift.level;
-    const first = PA.BASES[0], later = PA.BASES[1];
-    if (later && (PA.baseStars(s, later) > 0 || PA.baseStars(s, first) >= first.lessons.length * 3)) return later.level;
-    return first.level;
+    /* Cấp cao nhất đã có sao, hoặc cấp tiếp theo khi cấp trước đã đủ sao. */
+    const open = PA.BASES.filter((b, i) => i === 0 || PA.baseStars(s, b) > 0 || PA.baseStars(s, PA.BASES[i - 1]) >= PA.BASES[i - 1].lessons.length * 3);
+    return open[open.length - 1].level;
   }
   function levelSwitch(s) {
     const L1 = PA.LEVEL1, row = el("div", "ctl level-switch");

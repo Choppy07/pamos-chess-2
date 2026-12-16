@@ -15,22 +15,24 @@
     }
     PA.KINGDOM = PA.ARMY.items; PA.SCENE = PA.ARMY.scene;
   }
-  /* Khóa II từ buổi 33 có thêm Căn cứ Skibidi. Mỗi căn cứ chỉ tính sao của các buổi thuộc nó, nên căn cứ cũ không đổi. */
-  const ALL = window.PAMOS_LESSONS || [], SPLIT = 32;
-  const extra = COURSE.id === "k2" && PA.SKIBIDI ? ALL.filter(l => l.so > SPLIT) : [];
-  const main = extra.length ? ALL.filter(l => l.so <= SPLIT) : ALL;
+  /* Khóa II chia theo 32 buổi: buổi 33-64 thưởng Căn cứ Skibidi, buổi 65-96 thưởng Căn cứ Ô tô.
+     Mỗi căn cứ chỉ tính sao của các buổi thuộc nó, nên căn cứ đã có không đổi. */
+  const ALL = window.PAMOS_LESSONS || [];
+  const MORE = COURSE.id === "k2" ? [["skibidi", PA.SKIBIDI, 33, 64], ["cars", PA.CARS, 65, 96]]
+    .map(([key, set, from, to]) => ({ key, set, lessons: ALL.filter(l => l.so >= from && l.so <= to) })).filter(x => x.set && x.lessons.length) : [];
+  const main = MORE.length ? ALL.filter(l => l.so <= 32) : ALL;
   /* Mốc sao co giãn theo số buổi, để món cuối cần đúng số sao tối đa (3 sao mỗi buổi). */
   const fit = (items, count) => {
     const max = count * 3, top = Math.max(...items.map(k => k.need));
-    const own = items === (PA.ARMY || {}).items || items === (PA.SKIBIDI || {}).items;
+    const own = [PA.ARMY, PA.SKIBIDI, PA.CARS].some(x => x && x.items === items);
     if (max && max !== top && (max < top || own)) items.forEach(k => { k.need = Math.round(k.need * max / top); });
   };
   fit(PA.KINGDOM, main.length);
   PA.BASES = [{ key: "army", level: PA.LEVEL1 ? 2 : 1, scene: PA.SCENE, items: PA.KINGDOM, lessons: main }];
-  if (extra.length) {
-    fit(PA.SKIBIDI.items, extra.length);
-    PA.BASES.push({ key: "skibidi", level: PA.BASES[0].level + 1, scene: PA.SKIBIDI.scene, items: PA.SKIBIDI.items, lessons: extra });
-  }
+  MORE.forEach(x => {
+    fit(x.set.items, x.lessons.length);
+    PA.BASES.push({ key: x.key, level: PA.BASES[PA.BASES.length - 1].level + 1, scene: x.set.scene, items: x.set.items, lessons: x.lessons });
+  });
 
   const el = (tag, cls, html) => { const x = document.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; };
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
