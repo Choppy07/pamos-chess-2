@@ -340,16 +340,52 @@
     return card;
   }
 
-  /* Danh sách thẻ bài. heads = có tiêu đề từng cấp (khu Học); các bài Phá King's Indian nằm ở thẻ riêng. */
-  function lessonPath(s, lessons, heads) {
+  /* Trang Học chia thành từng khu 32 buổi (mỗi khu một căn cứ), chỉ hiện khu đang chọn. */
+  const zonePick = {};   // khu đang chọn của từng học viên
+  const zoneKey = s => "pamos-zone-" + PA.course.id + "-" + s.id;
+  function startZone(s) {
+    let lv = zonePick[s.id]; if (!lv) { try { lv = Number(localStorage.getItem(zoneKey(s))); } catch (err) {} }
+    if (PA.BASES.some(b => b.level === lv)) return lv;
+    /* Chưa chọn lần nào: khu của câu trả lời gần nhất. */
+    const last = Object.values(s.ans).reduce((a, x) => (x.so && !PA.isKia(x.so) && (!a || x.t > a.t) ? x : a), null);
+    const hit = last && PA.BASES.find(b => b.lessons.some(l => l.so === last.so));
+    return (hit || PA.BASES[0]).level;
+  }
+  function zoneSwitch(s, current) {
+    const row = el("div", "ctl level-switch");
+    row.setAttribute("role", "group"); row.setAttribute("aria-label", "Chọn khu bài học");
+    PA.BASES.forEach(z => {
+      const b = el("button", "pill small" + (current === z.level ? " primary" : ""), z.scene.icon + " " + rangeOf(z) + " ⭐ " + PA.baseStars(s, z) + "/" + z.lessons.length * 3); b.type = "button";
+      b.setAttribute("aria-pressed", String(current === z.level));
+      b.addEventListener("click", () => { zonePick[s.id] = z.level; try { localStorage.setItem(zoneKey(s), String(z.level)); } catch (err) {} route(); });
+      row.appendChild(b);
+    });
+    return row;
+  }
+
+  /* Danh sách thẻ bài. zoned = trang Học (có thẻ chọn khu); các bài Phá King's Indian nằm ở thẻ riêng. */
+  function lessonPath(s, lessons, zoned) {
     let nextFound = false;
     const list = el("div", "path");
-    lessons.forEach(l => {
+    let shown = lessons, jump = null;
+    if (zoned && PA.BASES.length > 1) {
+      const lv = startZone(s);
+      const zone = PA.BASES.find(b => b.level === lv);
+      shown = zone.lessons;
+      list.appendChild(zoneSwitch(s, lv));
+      list.appendChild(el("h2", "level-head", zone.scene.icon + " Cấp " + zone.level + " · " + rangeOf(zone) + " · thưởng " + zone.scene.title));
+      jump = el("nav", "jump"); jump.setAttribute("aria-label", "Vào nhanh một buổi");
+      list.appendChild(jump);
+    }
+    shown.forEach(l => {
       const kia = PA.isKia(l.so);
-      const base = heads && PA.BASES.length > 1 && PA.BASES.find(b => b.lessons[0].so === l.so);
-      if (base) list.appendChild(el("h2", "level-head", base.scene.icon + " Cấp " + base.level + " · " + rangeOf(base) + " · thưởng " + base.scene.title));
       const st = PA.lessonStats(s, l);
       const isNext = !nextFound && !st.complete; if (isNext) nextFound = true;
+      if (jump) {
+        const n = el("a", (st.complete ? "done" : "") + (isNext ? " next" : ""), String(l.so));
+        n.href = l.file; n.title = "Buổi " + l.so + ": " + l.tieuDe;
+        jump.appendChild(n);
+      }
       const card = el("a", "card" + (st.complete ? " done" : "") + (isNext ? " next" : ""));
       card.href = l.file;
       card.innerHTML = miniBoard(l.mini) + '<div class="card-body"><div class="meta"><span class="no">' + (kia ? "Bài " + (l.so - 96) : "Buổi " + l.so) + "</span><span>" + l.ids.length + " bài tập</span>" +

@@ -244,6 +244,11 @@ body.has-tabs #mascot { bottom: 84px; }
 /* Hình nổi khối */
 .iln { stroke: #1B2A1F; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
 .level-head { margin: 8px 0 0; font-size: 1.15rem; }
+.jump { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+.jump a { font: 700 15px var(--font); color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 12px; padding: 7px 0; text-align: center; text-decoration: none; box-shadow: 0 3px 0 var(--line); }
+.jump a:hover { background: var(--accent-soft); }
+.jump a.done { background: var(--accent-soft); border-color: #4BA83F; }
+.jump a.next { background: #4BA83F; border-color: #3C8F32; color: #fff; box-shadow: 0 3px 0 #2F7227; }
 .ihl { fill: none; stroke: #fff; stroke-opacity: .6; stroke-width: 3; stroke-linecap: round; }
 /* Cần cẩu gắp quà */
 .claw .arm { transition: none; }
