@@ -367,6 +367,78 @@
       { need: 96, name: "Siêu xe vàng", draw: () => pa("M290 112 h140 v12 h-140 z", "#C3CFDB", STK) + pa("M314 124 h92 v14 h-92 z", "#8794A0", STK) + car(302, 114, "xevang", 1.8, "bob", "Siêu xe vàng") }
     ]
   };
+  /* ---------- Căn cứ Chiến đấu (buổi 113-144): xe, tàu và máy bay chiến đấu; khung 64x64, bánh/mớn nước ở y = 58, đầu quay sang phải ---------- */
+  const track = (x, y, w) => box(x, y, w, 14, 7, "{n}") +
+    Array.from({ length: Math.round(w / 12) }, (_, i) => dotl(x + 7 + i * (w - 14) / (Math.round(w / 12) - 1), y + 7, 4, "{s}")).join("");
+  const barrel = (d, w) => stroke(d, w + 2.4, IDK) + stroke(d, w, "#789C3A");
+  const flame = (x, y) => ln("M" + x + " " + (y - 4) + " L" + (x - 13) + " " + y + " L" + x + " " + (y + 4) + " Z", "{a}", 'style="stroke-width:1.4"') +
+    '<path d="M' + x + " " + (y - 2) + " L" + (x - 6) + " " + y + " L" + x + " " + (y + 2) + ' Z" fill="#FFE98A"/>';
+  const rocket = (x, y) => ln("M" + x + " " + y + " h11 l5 2.5 l-5 2.5 h-11 z", "{p}", 'style="stroke-width:1.5"') + dotl(x + 1, y + 2.5, 1.6, "{r}");
+  Object.assign(ICO, {
+    wjeep: ln("M4 49 V36 H18 L22 27 H26 V36 H40 L44 30 H47 L50 36 L61 39 V49 Z", "{o}") + stroke("M22 27 V14 H36 V36", 2.4) +
+      barrel("M27 20 L46 15", 3) + box(22, 17, 9, 8, 2, "{d}") + istar(33, 42.5, .24, "p", 6) + lamp(59, 42) + wheel(16, 9) + wheel(48, 9),
+    wboc: barrel("M36 22 H60", 3.2) + box(24, 16, 16, 11, 4, "{d}") + ln("M3 46 L6 30 L14 25 H47 L61 37 L58 46 Z", "{o}") +
+      box(12, 30, 7, 5, 1, "{b}") + box(23, 30, 7, 5, 1, "{b}") + stroke("M36 27 V44", 1.6) + lamp(56, 37) + wheel(12, 7) + wheel(26, 7) + wheel(40, 7) + wheel(53, 7),
+    wcano: stroke("M14 34 V16", 2) + ln("M14 16 H27 L23 20 L27 24 H14 Z", "{r}") + ln("M19 42 V30 H36 L42 42 Z", "{p}") + win("M23 33 H34 L37 38 H23 Z") +
+      barrel("M49 37 H62", 2.4) + dotl(49, 38, 4.5, "{k}") + ln("M2 42 H62 L53 56 H10 Z", "{s}") + stroke("M7 47 H57", 2.6, "#CC3B22") +
+      stroke("M1 58 Q8 54 15 58 M46 58 Q53 54 62 58", 2.4, "#fff"),
+    wnhe: track(6, 44, 52) + barrel("M38 30 H61", 3.6) + ln("M8 44 L13 36 H51 L57 44 Z", "{o}") + ln("M18 37 Q19 23 32 23 Q44 23 45 37 Z", "{o}") +
+      box(25, 18, 11, 6, 3, "{d}") + istar(31, 31, .26, "g", 6),
+    wphan: [0, 1, 2].map(i => '<g transform="rotate(-18 24 32)">' + rocket(20, 9 + i * 7) + "</g>").join("") + ln("M6 38 L40 26 L44 36 L10 44 Z", "{d}") +
+      box(3, 42, 40, 7, 2, "{k}") + ln("M42 49 V28 H53 Q55 28 56 30 L61 37 Q62 39 62 41 V49 Z", "{o}") + win("M45 31 H53 L58 38 H45 Z") + lamp(59, 44) +
+      wheel(12) + wheel(29) + wheel(51),
+    wtuhanh: barrel("M36 25 L62 7", 4) + box(54, 6, 8, 6, 2, "{k}") + track(3, 44, 58) + ln("M5 44 L9 37 H57 L60 44 Z", "{o}") +
+      ln("M9 37 L12 19 H38 L45 27 V37 Z", "{d}") + box(16, 23, 10, 7, 2, "{o}") + stroke("M14 19 V6", 1.6) + istar(35, 31, .22, "g", 6),
+    wheli: stroke("M30 17 V24", 3) + '<g class="rotor">' + box(1, 14, 60, 3.4, 1.7, "{k}") + "</g>" + ln("M20 32 L3 28 V22 H7 L10 26 L24 28 Z", "{d}") +
+      dotl(5, 22, 5, "{s}") + ln("M18 33 Q19 23 32 23 H42 Q56 27 60 37 Q55 44 42 44 H28 Q19 42 18 33 Z", "{o}") + win("M38 26 H43 Q52 29 55 35 H38 Z") +
+      box(24, 39, 18, 5, 2, "{d}") + rocket(27, 46) + stroke("M28 44 V54 M46 44 V54 M22 55 H54", 2.4),
+    wsub: stroke("M31 22 V10 H38", 3.2) + stroke("M26 24 V14", 2) + ln("M24 36 V22 Q24 20 26 20 H38 Q40 20 41 22 L43 36 Z", "{u}") +
+      ln("M6 45 Q6 33 22 33 H46 Q62 35 62 45 Q62 55 46 56 H22 Q10 55 6 45 Z", "{k}") + stroke("M6 45 H1 M2 38 V52", 2.6) +
+      [20, 31, 42].map(x => dotl(x, 44, 3.4, "{b}")).join("") + lamp(56, 43) + stroke("M2 60 Q10 56 18 60 M44 60 Q52 56 62 60", 2.4, "#fff"),
+    wtank: track(1, 43, 62) + box(3, 39, 58, 8, 3, "{d}") + barrel("M42 28 H63", 4.6) + box(58, 25, 6, 6, 1.5, "{k}") + ln("M7 40 L13 34 H52 L60 40 Z", "{o}") +
+      ln("M14 35 L19 20 H40 L48 27 L46 35 Z", "{o}") + [17, 25, 33].map(x => box(x, 29, 7, 5, 1, "{d}")).join("") + box(23, 15, 11, 6, 3, "{d}") +
+      stroke("M20 20 L14 5", 1.6) + istar(41, 29, .22, "g", 6),
+    wjet: flame(9, 34) + ln("M26 33 L15 17 H23 L40 31 Z", "{k}") + ln("M10 31 L7 16 H13 L21 30 Z", "{s}") +
+      ln("M8 30 H42 Q56 31 63 35 Q56 39 42 39 H8 Z", "{s}") + win("M38 30 Q46 25 53 32 H38 Z") + ln("M24 36 L13 52 H22 L42 37 Z", "{k}") +
+      rocket(24, 43) + istar(17, 34.5, .18, "r", 6),
+    wkhutruc: stroke("M29 24 V4 M22 10 H36", 2.2) + ln("M25 8 Q29 3 33 8 Z", "{p}") + ln("M16 44 V32 H24 V24 H36 V32 H44 V44 Z", "{s}") +
+      win("M26 27 H34 V31 H26 Z") + box(17, 25, 5, 8, 1, "{k}") + barrel("M50 39 H63", 2.2) + dotl(49, 40, 4.5, "{s}") + barrel("M11 39 H1", 2.2) + dotl(12, 40, 4.5, "{s}") +
+      ln("M1 44 H63 L55 56 H8 Z", "{k}") + stroke("M6 49 H59", 2.4, "#CC3B22") + [18, 28, 38, 48].map(x => dotl(x, 46.5, 1.4, "{y}")).join("") +
+      stroke("M0 59 Q8 55 16 59 M44 59 Q53 55 63 59", 2.4, "#fff"),
+    wbomber: ln("M27 31 L18 9 H27 L45 31 Z", "{d}") + ln("M10 30 L4 18 H11 L20 31 Z", "{o}") +
+      ln("M5 30 H45 Q60 31 63 37 Q58 43 45 43 H14 Q6 39 5 30 Z", "{o}") + win("M46 33 H53 L58 37 H46 Z") + [14, 23, 32].map(x => dotl(x + 3, 36, 2.4, "{b}")).join("") +
+      ln("M24 38 L12 58 H23 L44 40 Z", "{d}") + [[21, 47], [28, 42]].map(p => box(p[0], p[1], 12, 6, 3, "{k}")).join("") + istar(12, 35, .18, "r", 6) +
+      dotl(46, 53, 3.6, "{n}") + dotl(53, 60, 3.6, "{n}"),
+    wtanghinh: flame(12, 30) + flame(12, 40) + ln("M10 24 L26 26 L63 35 L26 44 L10 46 L18 35 Z", "{n}") + ln("M16 25 L8 8 L22 11 L34 29 Z", "{u}") +
+      ln("M16 45 L8 62 L22 59 L34 41 Z", "{u}") + win("M32 32 L48 35 L32 38 Z") + stroke("M20 30 L44 34 M20 40 L44 36", 1.2, "#7C8A99"),
+    wsanbay: stroke("M44 22 V8 M39 12 H49", 2) + ln("M36 34 V20 H42 V16 H50 V34 Z", "{s}") + win("M38 23 H48 V27 H38 Z") +
+      [6, 19].map(x => ln("M" + x + " 33 L" + (x + 3) + " 26 L" + (x + 6) + " 30 L" + (x + 13) + " 31 L" + (x + 12) + " 34 Z", "{c}", 'style="stroke-width:1.4"')).join("") +
+      ln("M0 34 H64 V41 H0 Z", "{k}") + stroke("M3 37.5 H61", 1.4, "#fff") + ln("M2 41 H62 L55 56 H10 Z", "{s}") + stroke("M8 50 H57", 2.2, "#CC3B22") +
+      [14, 22, 30, 38, 46].map(x => dotl(x, 45.5, 1.4, "{y}")).join("") + stroke("M0 59 Q8 55 16 59 M46 59 Q55 55 64 59", 2.4, "#fff"),
+    wvang: track(1, 43, 62) + box(3, 39, 58, 8, 3, "{g}") + barrel("M42 28 H63", 4.6) + stroke("M42 28 H62", 3.6, "#F0A81C") + box(58, 25, 6, 6, 1.5, "{g}") +
+      ln("M7 40 L13 34 H52 L60 40 Z", "{g}") + ln("M14 35 L19 20 H40 L48 27 L46 35 Z", "{g}") + ln("M21 20 L22 7 L27 13 L30.5 4 L34 13 L39 7 L40 20 Z", "{g}") +
+      dotl(30.5, 14, 2.2, "{r}") + istar(29, 28, .3, "r", 6) + stroke("M6 14 V24 M1 19 H11 M56 10 V18 M52 14 H60", 2, "#F0A81C")
+  });
+  PA.WAR = {
+    scene: { title: "Căn cứ Chiến đấu", icon: "⚔️", hills: ["#C9D9A4", "#AFC784"], sea: 352, me: [14, 196], done: "Bạn đã mở toàn bộ Căn cứ Chiến đấu! ⚔️", claw: true },
+    items: [
+      { need: 0, name: "Xe jeep trinh sát", draw: () => car(8, 344, "wjeep", 1.7, "rumble", "Xe jeep trinh sát") },
+      { need: 4, name: "Xe bọc thép", draw: () => car(142, 344, "wboc", 1.85, "bob d1", "Xe bọc thép") },
+      { need: 8, name: "Ca nô tuần tra", draw: () => car(8, 420, "wcano", 1.5, "bob", "Ca nô tuần tra") },
+      { need: 12, name: "Xe tăng hạng nhẹ", draw: () => car(292, 344, "wnhe", 1.8, "rumble", "Xe tăng hạng nhẹ") },
+      { need: 16, name: "Xe phóng tên lửa", draw: () => car(438, 344, "wphan", 1.9, "bob", "Xe phóng tên lửa") },
+      { need: 24, name: "Pháo tự hành", draw: () => car(586, 344, "wtuhanh", 2.0, "recoil", "Pháo tự hành") },
+      { need: 32, name: "Trực thăng vũ trang", draw: () => put(14, 26, "wheli", 1.9, "bob", "Trực thăng vũ trang") },
+      { need: 40, name: "Tàu ngầm", draw: () => car(122, 424, "wsub", 1.7, "bob d1", "Tàu ngầm") },
+      { need: 48, name: "Xe tăng chủ lực", draw: () => car(150, 262, "wtank", 2.2, "rumble", "Xe tăng chủ lực") },
+      { need: 56, name: "Máy bay tiêm kích", draw: () => put(178, 8, "wjet", 1.95, "drive", "Máy bay tiêm kích") },
+      { need: 64, name: "Tàu khu trục", draw: () => car(258, 428, "wkhutruc", 2.4, "bob", "Tàu khu trục") },
+      { need: 72, name: "Máy bay ném bom", draw: () => put(372, 16, "wbomber", 2.1, "bob d1", "Máy bay ném bom") },
+      { need: 80, name: "Tiêm kích tàng hình", draw: () => put(560, 14, "wtanghinh", 1.9, "drive", "Tiêm kích tàng hình") },
+      { need: 88, name: "Tàu sân bay", draw: () => car(492, 438, "wsanbay", 2.7, "bob d1", "Tàu sân bay") },
+      { need: 96, name: "Siêu tăng vàng", draw: () => car(330, 266, "wvang", 2.4, "bob", "Siêu tăng vàng") }
+    ]
+  };
   /* ---------- Phá King's Indian (bài 1-16, buổi 97-112): quà là các khối Rubik, xong mỗi bài mở một khối ---------- */
   const RBC = { w: "#F6F6F0", y: "#FFD21F", r: "#E5322D", o: "#FF8A1F", b: "#1F63D6", g: "#1FA64A", k: "#2B2F36", p: "#FF9EC4", l: "#A9D8FF", m: "#B7F0C0", v: "#C9B6FF", c: "#FFE0A8", n: "#39FF14", f: "#FF2E93", u: "#00E5FF", s: "#DDE5EC", d: "#F2B21C", e: "#FFE98A" };
   /* Khối Rubik nhìn chéo: n x n ô trên mỗi mặt. mode: "solved" (mỗi mặt một màu), "mix" (xáo trộn theo seed), "rows" (sọc theo hàng) */
@@ -439,8 +511,11 @@
       pa("M0 270 Q150 190 310 262 T720 238 V440 H0 Z", S.hills[0]) + pa("M0 345 Q200 285 390 345 T720 330 V440 H0 Z", S.hills[1]) +
       /* Căn cứ ô tô có đường nhựa cho xe đỗ */
       (S.roads || []).map(y => `<rect x="0" y="${y}" width="720" height="34" fill="#A9B4C2"/><path d="M0 ${y + 2} H720 M0 ${y + 32} H720" stroke="#8793A3" stroke-width="3" fill="none"/><path d="M8 ${y + 17} H720" stroke="#fff" stroke-width="3" stroke-dasharray="22 18" fill="none"/>`).join("") +
+      /* Căn cứ Chiến đấu có biển cho tàu */
+      (S.sea ? `<rect x="0" y="${S.sea}" width="720" height="${440 - S.sea}" fill="#4FA8DD"/>` : "") +
+      (S.sea ? [14, 44, 74].map((dy, i) => `<path d="M${-i * 17} ${S.sea + dy} ${"q14 -8 28 0 t28 0 ".repeat(14)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>`).join("") : "") +
       open.filter(k => !k.back).map(wrap).join("") +
-      (avatar ? `<g transform="translate(150 345)"><g class="thing hop me" tabindex="0" role="img" aria-label="Bạn">${PA.avatarSVG(avatar.animal, avatar.color).replace("<svg ", '<svg width="64" height="64" ')}</g></g>` : "") +
+      (avatar ? `<g transform="translate(${(S.me || [150, 345]).join(" ")})"><g class="thing hop me" tabindex="0" role="img" aria-label="Bạn">${PA.avatarSVG(avatar.animal, avatar.color).replace("<svg ", '<svg width="64" height="64" ')}</g></g>` : "") +
       `</svg>`;
   };
 })();
