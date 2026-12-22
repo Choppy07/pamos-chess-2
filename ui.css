@@ -375,3 +375,7 @@ html.locked body > :not(#gate) { visibility: hidden; }
 @keyframes cheer-jump { 0%, 100% { transform: translateY(0) rotate(0); } 35% { transform: translateY(-22px) rotate(-5deg); } 70% { transform: translateY(0) rotate(4deg) scale(1.05, .94); } }
 @keyframes cheer-paw { 0% { opacity: 0; transform: translate(0, 20px) scale(.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), -60px) scale(1.2); } }
 @media (prefers-reduced-motion: reduce) { #cheer, #cheer svg, #cheer .paw { animation: none; } }
+
+/* ---------- thẻ khu: đã xong / đang học ---------- */
+.level-switch .pill.zone-done:not(.primary), .level-switch .pill.zone-done:not(.primary):hover { background: #FFE9A8; border-color: #E0A800; box-shadow: 0 3px 0 #B98900; color: #4D3A00; }
+.level-switch .pill.zone-doing:not(.primary) { border-color: #3D8BD9; box-shadow: 0 3px 0 #2A6DB3; }

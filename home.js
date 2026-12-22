@@ -400,11 +400,20 @@
     const hit = last && PA.BASES.find(b => b.lessons.some(l => l.so === last.so));
     return (hit || PA.BASES[0]).level;
   }
+  /* Thẻ khu cho biết đã học tới đâu: xong hết (✅, vàng), đang học (viền xanh, số bài xong), chưa học (để trắng). */
+  function zoneState(s, lessons) {
+    const st = lessons.map(l => PA.lessonStats(s, l));
+    const done = st.filter(x => x.complete).length, all = lessons.length;
+    if (all && done === all) return { cls: " zone-done", mark: " ✅ Xong" };
+    if (st.some(x => x.done)) return { cls: " zone-doing", mark: " · " + done + "/" + all + " bài" };
+    return { cls: "", mark: "" };
+  }
   function zoneSwitch(s, current) {
     const row = el("div", "ctl level-switch");
     row.setAttribute("role", "group"); row.setAttribute("aria-label", "Chọn khu bài học");
     PA.BASES.forEach(z => {
-      const b = el("button", "pill small" + (current === z.level ? " primary" : ""), z.scene.icon + " " + rangeOf(z) + " ⭐ " + PA.baseStars(s, z) + "/" + z.lessons.length * 3); b.type = "button";
+      const state = zoneState(s, z.lessons);
+      const b = el("button", "pill small" + state.cls + (current === z.level ? " primary" : ""), z.scene.icon + " " + rangeOf(z) + " ⭐ " + PA.baseStars(s, z) + "/" + z.lessons.length * 3 + state.mark); b.type = "button";
       b.setAttribute("aria-pressed", String(current === z.level));
       b.addEventListener("click", () => { zonePick[s.id] = z.level; try { localStorage.setItem(zoneKey(s), String(z.level)); } catch (err) {} route(); });
       row.appendChild(b);
@@ -534,10 +543,10 @@
   function levelSwitch(s) {
     const L1 = PA.LEVEL1, row = el("div", "ctl level-switch");
     row.setAttribute("role", "group"); row.setAttribute("aria-label", "Chọn cấp");
-    const list = PA.BASES.slice().reverse().map(b => [b.level, b.scene.icon + " Cấp " + b.level + " · " + b.scene.title + " ⭐ " + PA.baseStars(s, b) + (PA.gifts(s, b) ? " 🎁" : "")]);
-    if (L1) list.push([1, L1.scene.icon + " Cấp 1 · " + L1.scene.title + " ⭐ " + PA.level1Stars(s)]);
-    list.forEach(([lv, label]) => {
-      const b = el("button", "pill small" + (kingdomLevel === lv ? " primary" : ""), label); b.type = "button";
+    const list = PA.BASES.slice().reverse().map(b => [b.level, b.scene.icon + " Cấp " + b.level + " · " + b.scene.title + " ⭐ " + PA.baseStars(s, b) + (PA.gifts(s, b) ? " 🎁" : ""), zoneState(s, b.lessons)]);
+    if (L1) list.push([1, L1.scene.icon + " Cấp 1 · " + L1.scene.title + " ⭐ " + PA.level1Stars(s), zoneState(s, L1.lessons)]);
+    list.forEach(([lv, label, state]) => {
+      const b = el("button", "pill small" + state.cls + (kingdomLevel === lv ? " primary" : ""), label + state.mark); b.type = "button";
       b.setAttribute("aria-pressed", String(kingdomLevel === lv));
       b.addEventListener("click", () => { kingdomLevel = lv; route(); });
       row.appendChild(b);
