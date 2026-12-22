@@ -439,6 +439,101 @@
       { need: 96, name: "Siêu tăng vàng", draw: () => car(330, 266, "wvang", 2.4, "bob", "Siêu tăng vàng") }
     ]
   };
+  /* ---------- Căn cứ Cún (buổi 145-176): 15 bé cún ngồi nhìn thẳng, từ đáng yêu tới dữ dằn; khung 64x64, chân ở y = 62 ---------- */
+  Object.assign(IGR, { e: ["#FFF6E4", "#EBD3A6"], f: ["#FFFFFF", "#D5E0EA"], i: ["#FFB45E", "#D9782A"], j: ["#FFD884", "#D69A34"],
+    l: ["#B9784A", "#72421F"], m: ["#5A616C", "#1F242C"], q: ["#C3CDD8", "#6C7A8C"], t: ["#E0A063", "#A4632B"], x: ["#FF9DB0", "#E2607A"], z: ["#F5D9AC", "#C69556"] });
+  const dK = k => "{" + k + "}";
+  const dFill = (d, f, ex) => '<path d="' + d + '" fill="' + f + '" ' + (ex || "") + "/>";
+  const dEye = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#15191F"/><circle cx="' + (x + r * .35) + '" cy="' + (y - r * .4) + '" r="' + (r * .38) + '" fill="#fff"/>';
+  const dog = o => {
+    const coat = dK(o.coat), light = dK(o.light || o.coat), ear = dK(o.ear || o.coat), fierce = o.face === "fierce", brave = o.face === "brave";
+    let s = o.tail === "curl" ? ln("M45 54 C60 55 63 40 54 36 C47 34 46 42 51 43 C55 45 52 49 46 48 Z", coat)
+      : o.tail === "puff" ? stroke("M45 52 L54 44", 4) + dotl(56, 41, 7, coat)
+      : ln("M44 52 C55 52 59 45 60 36 C53 39 50 44 43 46 Z", coat);
+    s += ln("M16 61 C13 45 21 35 32 35 C43 35 51 45 48 61 Z", coat);
+    s += dFill("M24 60 C21 49 26 41 32 41 C38 41 43 49 40 60 Z", light);
+    if (o.saddle) s += dFill("M17 55 Q16 43 24 38 L22 52 Z M47 55 Q48 43 40 38 L42 52 Z", dK(o.saddle));
+    s += box(19, 53, 11, 9, 4.5, light) + box(34, 53, 11, 9, 4.5, light) + stroke("M23 58 V61 M26 58 V61 M38 58 V61 M41 58 V61", 1);
+    if (o.ears === "point" || o.ears === "big") {
+      const top = o.ears === "big" ? -1 : 2;
+      s += ln("M17 20 L" + (o.ears === "big" ? 9 : 14) + " " + top + " L29 10 Z", ear) + ln("M47 20 L" + (o.ears === "big" ? 55 : 50) + " " + top + " L35 10 Z", ear);
+      s += dFill("M19 15 L" + (o.ears === "big" ? 13 : 17) + " " + (top + 4) + " L25 11 Z M45 15 L" + (o.ears === "big" ? 51 : 47) + " " + (top + 4) + " L39 11 Z", dK("x"));
+    }
+    if (o.ears === "fluffy") s += dotl(16, 24, 8, ear) + dotl(48, 24, 8, ear) + dotl(14, 31, 6, ear) + dotl(50, 31, 6, ear);
+    s += '<ellipse class="ln" cx="32" cy="23" rx="' + (o.wide ? 18 : 16.5) + '" ry="15.5" fill="' + coat + '"/>';
+    if (o.fluffTop) s += dotl(32, 8, 6.5, coat) + dotl(25, 10, 5, coat) + dotl(39, 10, 5, coat);
+    if (o.mask === "husky") s += dFill("M32 14 C28 20 19 17 18 25 C18 35 25 38 32 38 C39 38 46 35 46 25 C45 17 36 20 32 14 Z", "#fff");
+    if (o.mask === "blaze") s += dFill("M30 8 Q32 7 34 8 L36 24 Q44 27 41 34 Q37 38 32 38 Q27 38 23 34 Q20 27 28 24 Z", "#fff");
+    if (o.mask === "patch") s += dFill("M20 13 Q28 8 30 18 Q29 27 22 26 Q16 22 20 13 Z", dK(o.patch));
+    if (o.mask === "black") s += dFill("M21 26 Q32 19 43 26 Q44 37 32 38 Q20 37 21 26 Z", "#2A2E36");
+    if (o.spots) s += [[22, 11, 3], [43, 14, 2.4], [19, 29, 2], [37, 9, 1.8], [22, 47, 2.8], [43, 50, 2.4], [39, 42, 1.7]].map(p => dFill("M" + (p[0] - p[2]) + " " + p[1] + " a" + p[2] + " " + p[2] + " 0 1 0 " + 2 * p[2] + " 0 a" + p[2] + " " + p[2] + " 0 1 0 " + -2 * p[2] + " 0", "#23272E")).join("");
+    if (o.tan) s += '<ellipse cx="25" cy="15.5" rx="3.2" ry="2.2" fill="#D98F45"/><ellipse cx="39" cy="15.5" rx="3.2" ry="2.2" fill="#D98F45"/>';
+    if (o.ears === "floppy") s += ln("M19 11 C10 8 5 18 7 31 C8 36 14 36 16 31 C19 25 19 18 23 13 Z", ear) + ln("M45 11 C54 8 59 18 57 31 C56 36 50 36 48 31 C45 25 45 18 41 13 Z", ear);
+    s += '<ellipse cx="32" cy="30" rx="10" ry="7.5" fill="' + (o.muzzle ? dK(o.muzzle) : o.tan ? "#D98F45" : light) + '" stroke="' + IDK + '" stroke-opacity=".3" stroke-width="1"/>';
+    if (o.wrinkle) s += stroke("M26 12 Q32 9 38 12 M28 15.5 Q32 13.5 36 15.5", 1.3);
+    s += dEye(24.5, 21, o.bigEyes ? 4.2 : fierce ? 2.7 : 3.3) + dEye(39.5, 21, o.bigEyes ? 4.2 : fierce ? 2.7 : 3.3);
+    if (fierce) s += stroke("M19 14.5 L29 18.5 M45 14.5 L35 18.5", 2.8, "#15191F");
+    else if (brave) s += stroke("M20 16 L28 16.5 M44 16 L36 16.5", 2, "#15191F");
+    s += '<path d="M28 26 Q32 23.5 36 26 Q35.5 30 32 30.5 Q28.5 30 28 26 Z" fill="#1B1F26"/><circle cx="30.3" cy="26.3" r="1" fill="#fff" opacity=".8"/>';
+    if (fierce) s += ln("M24.5 33 Q32 31 39.5 33 Q37 38.5 32 38.5 Q27 38.5 24.5 33 Z", "#7A2430", 'style="stroke-width:1.4"') +
+      dFill("M26.5 33 L28 36.5 L29.5 32.6 Z M37.5 33 L36 36.5 L34.5 32.6 Z", "#fff");
+    else s += (o.calm ? "" : ln("M29 32.5 Q29 40 32 40 Q35 40 35 32.5 Z", dK("x"), 'style="stroke-width:1.3"')) + stroke("M32 30.5 V33 M26 32 Q29 35.5 32 33 Q35 35.5 38 32", 1.4);
+    if (!o.calm && !fierce && !brave) s += '<ellipse cx="19" cy="28" rx="3" ry="1.9" fill="#FF8FA8" opacity=".55"/><ellipse cx="45" cy="28" rx="3" ry="1.9" fill="#FF8FA8" opacity=".55"/>';
+    return s + (o.wear || "");
+  };
+  const dCollar = (col, tag) => ln("M20 37 Q32 44 44 37 L44 41 Q32 49 20 41 Z", col, 'style="stroke-width:1.4"') + (tag ? dotl(32, 46, 3.6, tag) : "");
+  const dSpikes = dCollar("#2B2F37") + [[22, 40], [27, 43], [32, 44], [37, 43], [42, 40]].map(p => ln("M" + (p[0] - 2) + " " + p[1] + " L" + p[0] + " " + (p[1] + 6) + " L" + (p[0] + 2) + " " + p[1] + " Z", "{s}", 'style="stroke-width:1"')).join("");
+  const dBow = (x, y, col) => ln("M" + x + " " + y + " l-8 -5 v10 Z M" + x + " " + y + " l8 -5 v10 Z", col, 'style="stroke-width:1.4"') + dotl(x, y, 2.4, col);
+  const dScarf = col => ln("M19 36 Q32 44 45 36 L40 42 L33 53 L27 43 Z", col, 'style="stroke-width:1.4"');
+  const dKeg = ln("M25 40 H39 Q42 46 39 52 H25 Q22 46 25 40 Z", "{l}", 'style="stroke-width:1.6"') + stroke("M29 40 V52 M35 40 V52", 1.4) + stroke("M32 43 V49 M29 46 H35", 2.4, "#E23A2A");
+  const dCap = ln("M16 11 Q20 -1 32 0 Q44 -1 48 11 Q32 6 16 11 Z", "{c}") + ln("M17 10 Q32 5 47 10 L45 14 Q32 10 19 14 Z", "{m}", 'style="stroke-width:1.2"') + istar(32, 5, .24, "g", 6);
+  const dVest = ln("M18 44 Q32 52 46 44 L48 56 Q32 61 16 56 Z", "{c}") + box(25, 48, 14, 7, 1.5, "#fff") +
+    '<text x="32" y="53.8" text-anchor="middle" font-size="6.4" font-weight="800" fill="#1F3F8F" font-family="Arial, sans-serif">K9</text>';
+  const dHelmet = ln("M15 15 Q15 -2 32 -2 Q49 -2 49 15 Q32 8 15 15 Z", "{d}") + box(20, 5, 11, 7, 3, "{b}") + box(33, 5, 11, 7, 3, "{b}") + stroke("M31 8 H33 M15 14 L20 9 M49 14 L44 9", 1.6);
+  const dVestArmy = ln("M17 43 Q32 52 47 43 L48 57 Q32 62 16 57 Z", "{d}") + box(21, 49, 8, 7, 1.5, "{o}") + box(35, 49, 8, 7, 1.5, "{o}") + istar(32, 49, .22, "g", 6);
+  Object.assign(ICO, {
+    cbong: dog({ coat: "f", ears: "fluffy", fluffTop: true, tail: "puff", bigEyes: true, wear: dBow(17, 11, "{h}") }),
+    ccorgi: dog({ coat: "i", light: "f", ears: "big", mask: "blaze", wear: dCollar("#3FA34D", "{g}") }),
+    cpug: dog({ coat: "z", ears: "floppy", ear: "m", muzzle: "m", bigEyes: true, wrinkle: true, wide: true, tail: "curl", wear: dBow(32, 40, "{r}") }),
+    cshiba: dog({ coat: "i", light: "e", ears: "point", tail: "curl", wear: dScarf("{r}") }),
+    cbeagle: dog({ coat: "f", ears: "floppy", ear: "l", mask: "patch", patch: "i", saddle: "l", wear: dCollar("#2E86C9", "{g}") }),
+    cdom: dog({ coat: "f", ears: "floppy", ear: "m", spots: true, wear: dCollar("#E23A2A", "{g}") }),
+    cpq: dog({ coat: "t", light: "j", ears: "point", tail: "curl", muzzle: "l", face: "brave", wear: dScarf("{v}") }),
+    cgold: dog({ coat: "j", light: "e", ears: "floppy", ear: "j", wear: dScarf("{c}") }),
+    chusky: dog({ coat: "q", light: "f", ears: "point", mask: "husky", tail: "curl", wear: dCollar("#E8701A", "{s}") }),
+    ccollie: dog({ coat: "m", light: "f", ears: "point", mask: "blaze", face: "brave", wear: dScarf("{a}") }),
+    cbern: dog({ coat: "l", light: "f", ears: "floppy", mask: "blaze", wide: true, wear: dKeg }),
+    cdober: dog({ coat: "m", light: "t", ears: "point", tan: true, face: "fierce", calm: true, wear: dSpikes }),
+    cbecgie: dog({ coat: "t", light: "j", ears: "big", ear: "m", mask: "black", muzzle: "m", saddle: "m", face: "brave", wear: dVest + dCap }),
+    crott: dog({ coat: "m", light: "t", ears: "floppy", tan: true, wide: true, face: "fierce", wear: dSpikes }),
+    ck9: dog({ coat: "t", light: "j", ears: "big", ear: "m", mask: "black", muzzle: "m", face: "fierce", wear: dVestArmy + dHelmet })
+  });
+  const dPup = (i, id, sc, cls, name) => put(14 + (i % 5) * 142, [318, 215, 112][Math.floor(i / 5)], id, sc, cls, name);
+  const DOGS = [[0, "cbong", "Cún bông"], [4, "ccorgi", "Corgi chân ngắn"], [8, "cpug", "Pug mặt xệ"], [12, "cshiba", "Shiba cười"], [16, "cbeagle", "Beagle tai dài"],
+    [24, "cdom", "Chó đốm"], [32, "cpq", "Chó Phú Quốc"], [40, "cgold", "Golden hiền lành"], [48, "chusky", "Husky"], [56, "ccollie", "Collie chăn cừu"],
+    [64, "cbern", "Chó cứu hộ núi tuyết"], [72, "cdober", "Doberman canh gác"], [80, "cbecgie", "Chó nghiệp vụ công an"], [88, "crott", "Rottweiler dũng mãnh"], [96, "ck9", "Đội trưởng K9 đặc nhiệm"]];
+  PA.DOGS = {
+    scene: { title: "Căn cứ Cún", icon: "🐶", hills: ["#C6E5A8", "#AEDB8C"], lawn: 165, me: [14, 24], done: "Bạn đã mở toàn bộ đội cún! 🐶", claw: true },
+    items: DOGS.map(([need, id, name], i) => ({ need, name, draw: () => dPup(i, id, 1.78, ["bob", "hop", "bob d1", "sway", "bob"][i % 5], name) }))
+  };
+  /* Cún nhảy ra chúc mừng khi trả lời đúng ở các buổi 145-176; đúng 3 câu liền thì chó nghiệp vụ ra khen. */
+  const CUTE = [["cbong", "Gâu! Giỏi quá đi!"], ["ccorgi", "Đúng rồi! Vẫy đuôi nè!"], ["cshiba", "Hay lắm bạn ơi!"], ["cpug", "Ụt ịt… chuẩn luôn!"], ["cbeagle", "Đánh hơi trúng phóc!"], ["cgold", "Tuyệt vời! Đập tay nào!"], ["cdom", "Một điểm mười đốm!"]];
+  const TOUGH = [["cbecgie", "Đúng 3 câu liền! Chó nghiệp vụ chào bạn!"], ["ck9", "Chuỗi đúng cực đỉnh! Đội K9 kính chào!"], ["crott", "Không đòn nào qua được mắt bạn!"]];
+  let cheerStreak = 0, cheerTimer = null, cheerTurn = Math.floor(Math.random() * CUTE.length);
+  PA.dogZone = so => so >= 145 && so <= 176;
+  PA.dogCheer = ok => {
+    const old = document.getElementById("cheer");
+    if (old) old.remove();
+    clearTimeout(cheerTimer);
+    if (!ok) { cheerStreak = 0; return; }
+    cheerStreak++;
+    const tough = cheerStreak % 3 === 0, pick = tough ? TOUGH[(cheerStreak / 3 - 1) % TOUGH.length] : CUTE[cheerTurn++ % CUTE.length];
+    const box = document.createElement("div"); box.id = "cheer"; box.className = tough ? "tough" : ""; box.setAttribute("aria-hidden", "true");
+    box.innerHTML = '<div class="say"></div><svg viewBox="-8 -10 80 76">' + BEV + ico(pick[0], 1) + "</svg>" + '<span class="paw p1">🐾</span><span class="paw p2">' + (tough ? "⭐" : "💖") + '</span><span class="paw p3">🦴</span>';
+    box.querySelector(".say").textContent = pick[1];
+    document.body.appendChild(box);
+    cheerTimer = setTimeout(() => box.remove(), tough ? 3200 : 2400);
+  };
   /* ---------- Phá King's Indian (bài 1-16, buổi 97-112): quà là các khối Rubik, xong mỗi bài mở một khối ---------- */
   const RBC = { w: "#F6F6F0", y: "#FFD21F", r: "#E5322D", o: "#FF8A1F", b: "#1F63D6", g: "#1FA64A", k: "#2B2F36", p: "#FF9EC4", l: "#A9D8FF", m: "#B7F0C0", v: "#C9B6FF", c: "#FFE0A8", n: "#39FF14", f: "#FF2E93", u: "#00E5FF", s: "#DDE5EC", d: "#F2B21C", e: "#FFE98A" };
   /* Khối Rubik nhìn chéo: n x n ô trên mỗi mặt. mode: "solved" (mỗi mặt một màu), "mix" (xáo trộn theo seed), "rows" (sọc theo hàng) */
@@ -511,6 +606,8 @@
       pa("M0 270 Q150 190 310 262 T720 238 V440 H0 Z", S.hills[0]) + pa("M0 345 Q200 285 390 345 T720 330 V440 H0 Z", S.hills[1]) +
       /* Căn cứ ô tô có đường nhựa cho xe đỗ */
       (S.roads || []).map(y => `<rect x="0" y="${y}" width="720" height="34" fill="#A9B4C2"/><path d="M0 ${y + 2} H720 M0 ${y + 32} H720" stroke="#8793A3" stroke-width="3" fill="none"/><path d="M8 ${y + 17} H720" stroke="#fff" stroke-width="3" stroke-dasharray="22 18" fill="none"/>`).join("") +
+      /* Căn cứ Cún có bãi cỏ và hàng rào */
+      (S.lawn ? `<rect x="0" y="${S.lawn}" width="720" height="${440 - S.lawn}" fill="${S.hills[1]}"/>` + Array.from({ length: 24 }, (_, i) => `<path d="M${6 + i * 30} ${S.lawn + 16} v-34 l7 -9 l7 9 v34 z" fill="#fff" stroke="#B9C6CF" stroke-width="2"/>`).join("") + `<path d="M0 ${S.lawn - 8} H720 M0 ${S.lawn + 8} H720" stroke="#fff" stroke-width="6"/>` : "") +
       /* Căn cứ Chiến đấu có biển cho tàu */
       (S.sea ? `<rect x="0" y="${S.sea}" width="720" height="${440 - S.sea}" fill="#4FA8DD"/>` : "") +
       (S.sea ? [14, 44, 74].map((dy, i) => `<path d="M${-i * 17} ${S.sea + dy} ${"q14 -8 28 0 t28 0 ".repeat(14)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>`).join("") : "") +

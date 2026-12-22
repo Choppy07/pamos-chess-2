@@ -18,13 +18,13 @@
   /* Khóa II chia theo 32 buổi: buổi 33-64 thưởng Căn cứ Skibidi, buổi 65-96 thưởng Căn cứ Ô tô.
      Mỗi căn cứ chỉ tính sao của các buổi thuộc nó, nên căn cứ đã có không đổi. */
   const ALL = window.PAMOS_LESSONS || [];
-  const MORE = COURSE.id === "k2" ? [["skibidi", PA.SKIBIDI, 33, 64], ["cars", PA.CARS, 65, 96], ["war", PA.WAR, 113, 144]]
+  const MORE = COURSE.id === "k2" ? [["skibidi", PA.SKIBIDI, 33, 64], ["cars", PA.CARS, 65, 96], ["war", PA.WAR, 113, 144], ["dogs", PA.DOGS, 145, 176]]
     .map(([key, set, from, to]) => ({ key, set, lessons: ALL.filter(l => l.so >= from && l.so <= to) })).filter(x => x.set && x.lessons.length) : [];
   const main = MORE.length ? ALL.filter(l => l.so <= 32) : ALL;
   /* Mốc sao co giãn theo số buổi, để món cuối cần đúng số sao tối đa (3 sao mỗi buổi). */
   const fit = (items, count) => {
     const max = count * 3, top = Math.max(...items.map(k => k.need));
-    const own = [PA.ARMY, PA.SKIBIDI, PA.CARS, PA.WAR].some(x => x && x.items === items);
+    const own = [PA.ARMY, PA.SKIBIDI, PA.CARS, PA.WAR, PA.DOGS].some(x => x && x.items === items);
     if (max && max !== top && (max < top || own)) items.forEach(k => { k.need = Math.round(k.need * max / top); });
   };
   fit(PA.KINGDOM, main.length);

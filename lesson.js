@@ -172,6 +172,7 @@
     const res = PA.record(id, ok, meta);
     badge.refresh(); PA.refreshChip(); evaluate();
     PA.sound(ok ? "ok" : "no");
+    if (PA.dogCheer && PA.dogZone(meta.so)) PA.dogCheer(ok);
     if (ok) {
       const r = btn.getBoundingClientRect();
       PA.confetti(r.left + r.width / 2, r.top + r.height / 2);
