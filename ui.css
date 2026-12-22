@@ -349,3 +349,16 @@ body.has-tabs #mascot { bottom: 84px; }
 #tabbar { width: min(640px, calc(100% - 20px)); }
 #tabbar a[href="#ki"] { white-space: normal; text-align: center; font-size: 11px; line-height: 1.1; }
 @media (max-width: 560px) { #tabbar a { font-size: 10.5px; } #tabbar a[href="#ki"] { font-size: 10px; } #tabbar a i { font-size: 20px; } }
+
+/* ---------- duyệt học viên ---------- */
+html.locked, html.locked body { overflow: hidden; }
+html.locked body > :not(#gate) { visibility: hidden; }
+#gate { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 20px; text-align: center; }
+#gate .panel { max-width: 420px; }
+.members { list-style: none; margin: 0; }
+.members li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(127,127,127,.25); }
+.members li:last-child { border-bottom: 0; }
+.members li.waiting b { color: #B4540A; }
+.members .who-mail { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.members button { flex: none; }
+.src.center { text-align: center; }

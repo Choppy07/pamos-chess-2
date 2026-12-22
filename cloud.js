@@ -10,9 +10,11 @@
   const C = (PA.cloud = { enabled: !!(url || key), state: "off", user: null, isTeacher: false, problem: "", sync: "" });
   if (!C.enabled) return;
   C.state = "loading";
+  C.pending = 0;
 
   let sb = null, timer = null, chain = Promise.resolve();
-  const emit = () => window.dispatchEvent(new CustomEvent("pamos:cloud"));
+  const emit = () => { paintGate(); window.dispatchEvent(new CustomEvent("pamos:cloud")); };
+  const missing = e => !!e && (e.code === "PGRST202" || /could not find the function/i.test(e.message || ""));
   const fail = msg => { C.state = "error"; C.problem = msg; emit(); };
 
   /* Chặn trường hợp dán nhầm khóa bí mật. */
@@ -26,6 +28,33 @@
 
   const idOf = uid => "hv" + String(uid).toLowerCase().replace(/[^a-z0-9]/g, "");
   const local = () => (C.user ? PA.db().students[idOf(C.user.id)] : null);
+  const approvedBefore = id => !!((PA.db().approved || {})[id]);
+
+  /* Trang bài học: che kín cho tới khi người học đã đăng nhập và được giáo viên đồng ý.
+     Đây là chặn ở giao diện; phần lưu bài và bảng xếp hạng do máy chủ chặn. */
+  const IS_LESSON = /buoi-\d+(\.html)?$/.test(location.pathname);
+  function paintGate() {
+    if (!IS_LESSON) return;
+    const me = PA.me();
+    const open = C.state === "ready" || (C.state === "loading" && !!me && approvedBefore(me.id));
+    let gate = document.getElementById("gate");
+    document.documentElement.classList.toggle("locked", !open);
+    if (open) { if (gate) gate.remove(); return; }
+    if (!gate) {
+      gate = document.createElement("div"); gate.id = "gate"; gate.setAttribute("role", "dialog");
+      gate.innerHTML = '<div class="panel"><h2></h2><p></p><a class="pill primary big" href="index.html">Về trang đăng nhập</a></div>';
+      document.body.appendChild(gate);
+    }
+    const text = {
+      loading: ["⏳ Đang kiểm tra…", "Đợi một chút nhé."],
+      pending: ["🕒 Đang chờ giáo viên đồng ý", "Tài khoản của bạn chưa được duyệt nên chưa xem được bài học."],
+      needProfile: ["🐣 Còn một bước", "Hãy chọn avatar ở trang chủ rồi quay lại học."],
+      error: ["⚠️ Chưa vào được", C.problem]
+    }[C.state] || ["🔐 Bạn chưa đăng nhập", "Đăng nhập để xem bài học."];
+    gate.querySelector("h2").textContent = text[0];
+    gate.querySelector("p").textContent = text[1];
+    gate.querySelector("a").hidden = C.state === "loading";
+  }
   const isDirty = id => !!((PA.db().dirty || {})[id]);
   const markDirty = id => PA.update(db => { db.dirty = db.dirty || {}; db.dirty[id] = (db.dirty[id] || 0) + 1; });
 
@@ -51,7 +80,7 @@
 
   /* Đẩy lên: luôn đọc bản trên máy chủ, gộp, rồi mới ghi để không đè mất bài làm ở máy khác. */
   async function doPush() {
-    if (!sb || !C.user) return false;
+    if (!sb || !C.user || C.state === "pending") return false;
     const uid = C.user.id, id = idOf(uid);
     if (!local()) return true;
     const rev = (PA.db().dirty || {})[id] || 0;
@@ -67,6 +96,8 @@
       if (clean || !isDirty(id)) setSync("saved"); else schedule(800);
       return true;
     } catch (err) {
+      /* Bị giáo viên khóa giữa chừng thì quay về màn chờ, không thử gửi lại mãi. */
+      if (!C.isTeacher && (await isApproved().catch(() => true)) === false) { hold(id); return false; }
       C.problem = (err && err.message) || "Không kết nối được máy chủ";
       setSync("unsaved"); schedule(15000);
       return false;
@@ -76,7 +107,7 @@
   function schedule(ms) { clearTimeout(timer); timer = setTimeout(push, ms); }
 
   PA.onChange = () => {
-    if (!C.user || !local()) return;
+    if (!C.user || !local() || C.state === "pending") return;
     markDirty(idOf(C.user.id)); setSync("saving"); schedule(1200);
   };
 
@@ -87,9 +118,21 @@
     emit();
   }
 
+  /* Hỏi máy chủ xem tài khoản đã được đồng ý chưa. Chưa chạy duyet-thanh-vien.sql thì ai cũng vào được như cũ. */
+  async function isApproved() {
+    const { data, error } = await sb.rpc("my_access");
+    if (error) { if (missing(error)) return true; throw error; }
+    return data === true;
+  }
+  function hold(id) {
+    clearTimeout(timer); setSync("");
+    PA.update(db => { db.current = null; if (db.approved) delete db.approved[id]; });
+    C.state = "pending"; emit();
+  }
+
   async function enter(user) {
     C.user = user; C.problem = "";
-    const id = idOf(user.id), cached = !!PA.db().students[id];
+    const id = idOf(user.id), cached = !!PA.db().students[id] && approvedBefore(id);
     PA.update(db => { db.current = cached ? id : null; });
     C.isTeacher = !!(PA.db().teacher || {})[id];
     if (cached) { C.state = "ready"; emit(); }
@@ -98,6 +141,9 @@
       if (t.error) throw t.error;
       C.isTeacher = !!t.data;
       PA.update(db => { db.teacher = db.teacher || {}; db.teacher[id] = C.isTeacher; });
+      if (!C.isTeacher && !(await isApproved())) { hold(id); return; }
+      PA.update(db => { db.approved = db.approved || {}; db.approved[id] = true; });
+      if (C.isTeacher) await C.listMembers().catch(() => {});
       const row = await fetchRow();
       if (row) {
         const remote = fromRow(row);
@@ -158,7 +204,7 @@
     if (unsaved && !force) return false;
     try { if (sb) await sb.auth.signOut({ scope: "local" }); } catch (err) { /* vẫn đăng xuất trên máy này */ }
     /* Máy dùng chung: xóa bản lưu tạm nếu máy chủ đã giữ đủ. Còn bài chưa đẩy thì giữ lại cho lần sau. */
-    if (id && !unsaved) PA.update(db => { delete db.students[id]; if (db.teacher) delete db.teacher[id]; });
+    if (id && !unsaved) PA.update(db => { delete db.students[id]; if (db.teacher) delete db.teacher[id]; if (db.approved) delete db.approved[id]; });
     signedOut();
     return true;
   };
@@ -171,6 +217,18 @@
   C.changePassword = async password => {
     const { error } = await sb.auth.updateUser({ password });
     return error ? "Chưa đổi được mật khẩu: " + error.message : "";
+  };
+  C.recheck = () => (C.user ? enter(C.user) : Promise.resolve());
+  /* Giáo viên: danh sách tài khoản (null nếu chưa chạy SQL duyệt) và đồng ý / khóa. */
+  C.listMembers = async () => {
+    const { data, error } = await sb.rpc("list_members");
+    if (error) { if (missing(error)) return null; throw error; }
+    C.pending = (data || []).filter(m => !m.approved).length;
+    return data || [];
+  };
+  C.setApproval = async (uid, ok) => {
+    const { error } = await sb.rpc("set_approval", { p_user: uid, p_ok: ok });
+    if (error) throw error;
   };
   C.listClass = async () => {
     const { data, error } = await sb.from("progress").select("*").eq("course", COURSE).order("name", { ascending: true });
@@ -202,6 +260,7 @@
     });
   }
 
+  paintGate();
   if (isSecretKey(key)) { fail("config.js đang chứa SECRET KEY. Gỡ ngay, vào Supabase thu hồi khóa đó, rồi dùng Publishable key."); return; }
   if (!/^https:\/\/[^\s/]+$/.test(url) || !key) { fail("config.js chưa điền đúng: cần cả supabaseUrl (https://...) và supabaseKey."); return; }
 

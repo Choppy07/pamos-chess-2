@@ -178,6 +178,54 @@
     row.append(make, out); app.appendChild(row);
     if (!document.querySelector(".modal")) studentForm(null);
   }
+  function viewPending() {
+    hello("Tài khoản của bạn đang chờ giáo viên đồng ý. Được duyệt rồi thì bấm “Kiểm tra lại” để vào học.");
+    const who = el("p", "src center"); who.textContent = "Đang đăng nhập: " + ((cloud.user && cloud.user.email) || "");
+    const again = el("button", "pill primary big", "↻ Kiểm tra lại"); again.type = "button";
+    again.addEventListener("click", async () => {
+      again.disabled = true; await cloud.recheck(); again.disabled = false;
+      if (cloud.state === "pending") PA.toast("Giáo viên chưa duyệt, bạn đợi thêm nhé.");
+    });
+    const out = el("button", "pill", "Đăng xuất"); out.type = "button";
+    out.addEventListener("click", async () => { await cloud.signOut(true); location.hash = ""; });
+    const row = el("div", "ctl center"); row.append(again, out); app.append(who, row);
+  }
+  function approvalPanel() {
+    const box = el("section", "stack");
+    const head = el("div", "ex-top"); head.appendChild(el("h2", null, "✅ Duyệt học viên"));
+    const reload = el("button", "pill small", "↻ Làm mới"); reload.type = "button"; head.appendChild(reload);
+    const body = el("div", "stack");
+    box.append(head, body);
+    const say = text => { body.innerHTML = ""; const p = el("p"); p.textContent = text; body.appendChild(p); };
+    const load = async () => {
+      reload.disabled = true; say("Đang tải danh sách…");
+      try {
+        const list = await cloud.listMembers();
+        if (!list) { say("Chưa bật duyệt: hãy chạy file duyet-thanh-vien.sql trong SQL Editor của Supabase."); return; }
+        if (!list.length) { say("Chưa có tài khoản học viên nào."); return; }
+        const waiting = list.filter(m => !m.approved).length;
+        say(waiting ? "Có " + waiting + " người đang chờ bạn đồng ý." : "Không có ai đang chờ.");
+        const ul = el("ul", "members panel");
+        list.forEach(m => {
+          const li = el("li", m.approved ? "" : "waiting"), who = el("span", "who-mail"), mail = el("b"), note = el("small");
+          mail.textContent = m.email || "(không có email)";
+          note.textContent = (m.name ? m.name + " · " : "") + "đăng ký " + new Date(m.created_at).toLocaleDateString("vi-VN") + " · " + (m.approved ? "được vào" : "đang chờ");
+          who.append(mail, note);
+          const btn = el("button", "pill small" + (m.approved ? "" : " primary"), m.approved ? "🔒 Khóa" : "✅ Đồng ý"); btn.type = "button";
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            try { await cloud.setApproval(m.user_id, !m.approved); load(); }
+            catch (err) { btn.disabled = false; PA.toast("Chưa lưu được: " + ((err && err.message) || err)); }
+          });
+          li.append(who, btn); ul.appendChild(li);
+        });
+        body.appendChild(ul);
+      } catch (err) { say("Không tải được danh sách: " + ((err && err.message) || err)); }
+      finally { reload.disabled = false; }
+    };
+    reload.addEventListener("click", load); load();
+    return box;
+  }
   function viewCloudProblem() {
     hello(cloud.problem || "Không kết nối được máy chủ.");
     const retry = el("button", "pill primary", "Thử lại"); retry.type = "button"; retry.addEventListener("click", () => location.reload());
@@ -280,6 +328,7 @@
   }
   function viewClass() {
     const page = el("section", "stack");
+    if (cloud.isTeacher) page.appendChild(approvalPanel());
     page.appendChild(rankingPanel());
     if (cloud.isTeacher) page.appendChild(teacherPanel());
     return page;
@@ -606,6 +655,7 @@
     if (cloud) {
       cloud.paintSync();
       if (cloud.state === "loading" && !s) { switcher.hidden = true; hello("Đang kết nối…"); return; }
+      if (cloud.state === "pending") { switcher.hidden = true; viewPending(); return; }
       if (cloud.state === "needProfile") { switcher.hidden = true; viewOnboard(); return; }
       if (cloud.state === "error" && !s) { switcher.hidden = true; viewCloudProblem(); return; }
       if (!s || cloud.state === "signedOut") { switcher.hidden = true; viewLogin(); return; }
@@ -617,7 +667,7 @@
     app.appendChild({ hoc: viewLearn, on: viewReview, diem: viewReport, "vuong-quoc": viewKingdom, ki: viewKI, lop: viewClass }[tab](s));
     const wrong = PA.currentAns(s).filter(a => !a.last).length;
     tabbar.hidden = false;
-    tabbar.innerHTML = TABS.map(t => "<a href='#" + t[0] + "' class='" + (t[0] === tab ? "on" : "") + "'" + (t[0] === tab ? " aria-current='page'" : "") + "><i>" + t[1] + "</i>" + t[2] + (t[0] === "on" && wrong ? "<em>" + wrong + "</em>" : "") + (t[0] === "vuong-quoc" && tab !== "vuong-quoc" && PA.newGifts(s) ? "<em>🎁</em>" : "") + (t[0] === "ki" && tab !== "ki" && PA.KIABASE && PA.gifts(s, PA.KIABASE) ? "<em>🎁</em>" : "") + "</a>").join("");
+    tabbar.innerHTML = TABS.map(t => "<a href='#" + t[0] + "' class='" + (t[0] === tab ? "on" : "") + "'" + (t[0] === tab ? " aria-current='page'" : "") + "><i>" + t[1] + "</i>" + t[2] + (t[0] === "on" && wrong ? "<em>" + wrong + "</em>" : "") + (t[0] === "lop" && tab !== "lop" && cloud && cloud.isTeacher && cloud.pending ? "<em>" + cloud.pending + "</em>" : "") + (t[0] === "vuong-quoc" && tab !== "vuong-quoc" && PA.newGifts(s) ? "<em>🎁</em>" : "") + (t[0] === "ki" && tab !== "ki" && PA.KIABASE && PA.gifts(s, PA.KIABASE) ? "<em>🎁</em>" : "") + "</a>").join("");
   }
 
   PA.setupChrome();
@@ -625,7 +675,7 @@
   const switchBtn = document.getElementById("switch-btn");
   if (cloud) { switchBtn.textContent = "🚪"; switchBtn.title = "Đăng xuất"; switchBtn.setAttribute("aria-label", "Đăng xuất"); }
   switchBtn.addEventListener("click", () => { if (cloud) { logout(); return; } PA.logout(); location.hash = ""; route(); });
-  window.addEventListener("pamos:cloud", () => { if (cloud.state === "signedOut") document.querySelectorAll(".modal-back").forEach(m => m.remove()); route(); });
+  window.addEventListener("pamos:cloud", () => { if (cloud.state === "signedOut" || cloud.state === "pending") document.querySelectorAll(".modal-back").forEach(m => m.remove()); route(); });
   window.addEventListener("hashchange", () => { route(); window.scrollTo(0, 0); });
   window.addEventListener("pageshow", e => { if (e.persisted) route(); });
   route();
