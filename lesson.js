@@ -332,7 +332,7 @@
       const grade = PA.grade(st.firstPct);
       const wrong = info.ids.filter(id => s.ans[id] && !s.ans[id].last);
       const kia = PA.isKia(so) && PA.kiaOf(so), newG = kia ? PA.gifts(s, kia) : PA.newGifts(s);
-      const gifts = st.complete && newG ? (kia ? '<p><a class="pill small primary" href="index.html#ki">🎁 Có quà mới! Xem khối Rubik mới trong thẻ Phá King\'s Indian</a></p>' : '<p><a class="pill small primary" href="index.html#vuong-quoc">🎁 Có quà mới! Xem cần cẩu gắp vào Căn cứ</a></p>') : "";
+      const gifts = st.complete && newG ? (kia ? '<p><a class="pill small primary" href="index.html#ki">🎁 Có quà mới! Xem khối Rubik mới trong thẻ Chiến thuật King</a></p>' : '<p><a class="pill small primary" href="index.html#vuong-quoc">🎁 Có quà mới! Xem cần cẩu gắp vào Căn cứ</a></p>') : "";
       sec.innerHTML = "<h2>📊 Đánh giá " + (PA.isKia(so) ? "bài " + PA.kiNo(so) : "buổi " + so) + "</h2>" + gifts +
         '<div class="meter" role="img" aria-label="Đã làm ' + st.done + " trên " + st.total + ' bài"><i style="width:' + (st.total ? st.done / st.total * 100 : 0) + '%"></i></div>' +
         "<p>Đã làm <b>" + st.done + " / " + st.total + "</b> bài. Đúng ngay lần đầu <b>" + st.first + "</b>, hiện đang đúng <b>" + st.last + "</b>.</p>" +
@@ -400,7 +400,11 @@
     const main = document.getElementById("main");
     const banner = PA.guestBanner(); if (banner) main.appendChild(banner);
     const head = el("header", "lead");
-    head.appendChild(el("span", "kicker", PA.isKia(L.so) ? "Phá King's Indian · Bài " + PA.kiNo(L.so) + "/" + PA.KIAS.reduce((n, b) => n + b.lessons.length, 0) : PA.course.name + " · Buổi " + L.so));
+    if (PA.isKia(L.so)) {   // thẻ đã đổi tên; trang bài dựng sẵn vẫn ghi tên cũ
+      document.title = document.title.replace("Phá King's Indian", "Chiến thuật King");
+      const home = document.querySelector('.back[href="index.html#ki"]'); if (home) home.setAttribute("aria-label", "Về thẻ Chiến thuật King");
+    }
+    head.appendChild(el("span", "kicker", PA.isKia(L.so) ? "Chiến thuật King · Bài " + PA.kiNo(L.so) + "/" + PA.KIAS.reduce((n, b) => n + b.lessons.length, 0) : PA.course.name + " · Buổi " + L.so));
     head.appendChild(el("h1", null, L.title));
     head.appendChild(el("p", null, L.lead));
     const nav = el("div", "chips"); nav.setAttribute("aria-label", "Chuyển nhanh tới mục");

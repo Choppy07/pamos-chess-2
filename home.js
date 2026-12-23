@@ -4,7 +4,7 @@
   const PA = window.PA, el = PA.el, esc = PA.esc, LESSONS = window.PAMOS_LESSONS;
   const FILES = "abcdefgh";
   const app = document.getElementById("app"), tabbar = document.getElementById("tabbar");
-  const BASE_TABS = [["hoc", "📚", "Học"], ["on", "🔁", "Ôn lại"], ["diem", "📊", "Đánh giá"], ["vuong-quoc", PA.SCENE.icon, PA.SCENE.title]].concat(PA.KIABASE ? [["ki", "♟️", "Phá King's Indian"]] : []);
+  const BASE_TABS = [["hoc", "📚", "Học"], ["on", "🔁", "Ôn lại"], ["diem", "📊", "Đánh giá"], ["vuong-quoc", PA.SCENE.icon, PA.SCENE.title]].concat(PA.KIABASE ? [["ki", "♟️", "Chiến thuật King"]] : []);
   const cloud = PA.cloud && PA.cloud.enabled ? PA.cloud : null;
   const tabs = () => (cloud ? BASE_TABS.concat([["lop", "🏆", "Lớp"]]) : BASE_TABS).concat([["dau", "⚔️", "Đấu"]]);
 
@@ -472,7 +472,7 @@
     const base = startKI(s), box = el("section", "stack wide");
     const stars = PA.baseStars(s, base), done = base.lessons.filter(l => PA.lessonStats(s, l).complete).length;
     const next = base.items.find(k => stars < k.need), total = PA.KIAS.reduce((n, b) => n + b.lessons.length, 0);
-    box.appendChild(el("h2", null, "♟️ Phá King's Indian"));
+    box.appendChild(el("h2", null, "♟️ Chiến thuật King"));
     const row = el("div", "ctl level-switch"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Chọn đợt bài");
     PA.KIAS.forEach(z => {
       const state = zoneState(s, z.lessons);
