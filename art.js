@@ -183,7 +183,7 @@
   /* Vẽ một hình nổi khối: sc = tỉ lệ phóng (hình gốc 64x64). Màu chuyển sắc được khai báo ngay trong hình. */
   const ico = (id, sc) => {
     const body = ICO[id].replace(/class="ln"/g, 'class="iln"').replace(/class="hl"/g, 'class="ihl"');
-    const defs = [...new Set(body.match(/\{(\w)\}/g).map(m => m[1]))].map(k =>
+    const defs = [...new Set((body.match(/\{(\w)\}/g) || []).map(m => m[1]))].map(k =>
       `<linearGradient id="pi-${id}-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${IGR[k][0]}"/><stop offset="1" stop-color="${IGR[k][1]}"/></linearGradient>`).join("");
     return `<g transform="scale(${sc})"><defs>${defs}</defs><g filter="url(#pa-bev)">${body.replace(/\{(\w)\}/g, (m, k) => `url(#pi-${id}-${k})`)}</g></g>`;
   };
@@ -593,6 +593,108 @@
       { need: 30, name: "Rubik vàng lấp lánh", draw: () => put(560, 112, "rbkhung", 1.3, "bob", "Rubik vàng lấp lánh") },
       { need: 32, name: "Rubik vàng khổng lồ", draw: () => put(292, 6, "rbkhung", 1.95, "bob d1", "Rubik vàng khổng lồ") }
     ]
+  };
+  /* ---------- Phá King's Indian (bài 17-32, buổi 301-316): quà là các khối xoắn "biến hình" ---------- */
+  const kPts = a => a.map(q => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ");
+  const kPoly = (a, fill, sw) => '<polygon points="' + kPts(a) + '" fill="' + fill + '" stroke="#1B2A1F" stroke-width="' + (sw || 1) + '" stroke-linejoin="round"/>';
+  const kMix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const kFaces = [{ O: [8, 20], U: [24, -14], V: [24, 14] }, { O: [8, 20], U: [24, 14], V: [0, 28] }, { O: [32, 34], U: [24, -14], V: [0, 28] }];
+  const kP = (f, u, v) => [f.O[0] + u * f.U[0] + v * f.V[0], f.O[1] + u * f.U[1] + v * f.V[1]];
+  const kShade = (f, i) => i ? kPoly([kP(f, 0, 0), kP(f, 1, 0), kP(f, 1, 1), kP(f, 0, 1)], "#0B1E12", 0).replace('<polygon', '<polygon opacity="' + (i === 1 ? .14 : .26) + '"') : "";
+  const kOutline = '<polygon class="ln" points="32,6 56,20 56,48 32,62 8,48 8,20" fill="none" style="stroke-width:3.4"/>';
+  const kPyra = cols => {
+    const A = [32, 5], B = [5, 52], C = [38, 61], D = [59, 46];
+    const face = (p, q, r, col) => {
+      let s = "";
+      const at3 = (i, j) => { const x = kMix(p, q, i / 3), y = kMix(p, r, i / 3); return i ? kMix(x, y, j / i) : p; };
+      for (let i = 0; i < 3; i++) for (let j = 0; j <= i; j++) {
+        s += kPoly([at3(i, j), at3(i + 1, j), at3(i + 1, j + 1)], col[(i + j) % col.length], 1.1);
+        if (j < i) s += kPoly([at3(i, j), at3(i + 1, j + 1), at3(i, j + 1)], col[(i + 2 * j + 1) % col.length], 1.1);
+      }
+      return s;
+    };
+    return face(A, B, C, cols[0]) + face(A, C, D, cols[1]) + '<path d="M32 5 L5 52 L38 61 L59 46 Z M32 5 L38 61" fill="none" stroke="#1B2A1F" stroke-width="3" stroke-linejoin="round"/>';
+  };
+  const kSkewb = cols => kFaces.map((f, i) => {
+    const m = [kP(f, .5, 0), kP(f, 1, .5), kP(f, .5, 1), kP(f, 0, .5)], k = [kP(f, 0, 0), kP(f, 1, 0), kP(f, 1, 1), kP(f, 0, 1)];
+    return kPoly(m, cols[i], 1.2) + k.map((c, j) => kPoly([c, m[j], m[(j + 3) % 4]], cols[(i + j + 1) % cols.length], 1.2)).join("") + kShade(f, i);
+  }).join("") + kOutline;
+  const kCuts = (us, vs, pal) => kFaces.map((f, i) => {
+    let s = "";
+    for (let a = 0; a < us.length - 1; a++) for (let b = 0; b < vs.length - 1; b++)
+      s += kPoly([kP(f, us[a], vs[b]), kP(f, us[a + 1], vs[b]), kP(f, us[a + 1], vs[b + 1]), kP(f, us[a], vs[b + 1])], pal[(a * 2 + b + i) % pal.length], 1.1);
+    return s + kShade(f, i);
+  }).join("") + kOutline;
+  const kSquare1 = () => kFaces.map((f, i) => {
+    const col = [["#FFD21F", "#1F63D6", "#F6F6F0"], ["#E5322D", "#1FA64A", "#FF8A1F"], ["#1F63D6", "#FF8A1F", "#1FA64A"]][i];
+    const q = i ? [[0, 0, .38, 0, .62, .34, 0, .34], [.38, 0, 1, 0, 1, .34, .62, .34], [0, .34, 1, .34, 1, .66, 0, .66], [0, .66, .62, .66, .38, 1, 0, 1], [.62, .66, 1, .66, 1, 1, .38, 1]]
+      : [[0, 0, .65, 0, .5, .5, 0, .3], [.65, 0, 1, 0, 1, .7, .5, .5], [1, .7, 1, 1, .35, 1, .5, .5], [.35, 1, 0, 1, 0, .3, .5, .5]];
+    return q.map((p, j) => kPoly([0, 2, 4, 6].map(k => kP(f, p[k], p[k + 1])), col[j % 3], 1.2)).join("") + kShade(f, i);
+  }).join("") + kOutline;
+  const kMega = () => {
+    const ring = (r, n, rot, cx, cy) => Array.from({ length: n }, (_, i) => [cx + r * Math.sin((i / n) * Math.PI * 2 + rot), cy - r * Math.cos((i / n) * Math.PI * 2 + rot)]);
+    const inP = ring(13, 5, 0, 32, 34), out = ring(29, 10, 0, 32, 34), cols = ["#E5322D", "#1F63D6", "#FFD21F", "#1FA64A", "#C9B6FF"];
+    let s = kPoly(out, "#2B2F36", 3);
+    for (let i = 0; i < 5; i++) {
+      const j = (i + 1) % 5;
+      s += kPoly([inP[i], out[i * 2], out[i * 2 + 1], out[(i * 2 + 2) % 10], inP[j]], cols[i], 1.4);
+    }
+    return s + kPoly(inP, "#F6F6F0", 1.6) + kPoly(ring(5.5, 5, Math.PI / 5, 32, 34), "#FF8A1F", 1);
+  };
+  const kSnake = () => {
+    let s = "";
+    const top = [[4, 26], [18, 14], [32, 26], [46, 14], [60, 26]], bot = [[4, 46], [18, 34], [32, 46], [46, 34], [60, 46]];
+    for (let i = 0; i < 4; i++) s += kPoly([top[i], top[i + 1], bot[i]], i % 2 ? "#F6F6F0" : "#1FA64A", 1.8) + kPoly([top[i + 1], bot[i + 1], bot[i]], i % 2 ? "#1FA64A" : "#F6F6F0", 1.8);
+    return s + kPoly([[46, 14], [56, 5], [63, 13], [60, 26]], "#1FA64A", 1.8) + '<circle cx="56" cy="13" r="2.2" fill="#1B2A1F"/><path d="M62 15 l2 4 m-2 -4 l3 1" stroke="#E5322D" stroke-width="1.6" fill="none"/>';
+  };
+  const kClock = () => '<circle class="ln" cx="32" cy="34" r="28" fill="#1F63D6" style="stroke-width:3.4"/>' + [0, 1, 2].map(r => [0, 1, 2].map(k => {
+    const x = 18 + k * 14, y = 20 + r * 14, a = (r * 3 + k) * 1.4;
+    return '<circle cx="' + x + '" cy="' + y + '" r="5.6" fill="#F6F6F0" stroke="#1B2A1F" stroke-width="1.2"/><path d="M' + x + " " + y + " l" + (4 * Math.sin(a)).toFixed(1) + " " + (-4 * Math.cos(a)).toFixed(1) + '" stroke="#E5322D" stroke-width="1.6" stroke-linecap="round"/>';
+  }).join("")).join("") + [[11, 27], [25, 27], [39, 27], [53, 27]].map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2" fill="#FFD21F"/>').join("");
+  const kBarrel = () => {
+    const cols = ["#E5322D", "#FFD21F", "#1FA64A", "#1F63D6", "#FF8A1F"];
+    let s = "";
+    for (let r = 0; r < 3; r++) for (let k = 0; k < 5; k++) {
+      const x0 = 32 - 24 * Math.cos(Math.PI * k / 5), x1 = 32 - 24 * Math.cos(Math.PI * (k + 1) / 5), y = 16 + r * 13;
+      s += '<path d="M' + x0 + " " + (y + 6 * Math.sin(Math.PI * k / 5)) + " L" + x1 + " " + (y + 6 * Math.sin(Math.PI * (k + 1) / 5)) + " v13 L" + x0 + " " + (y + 13 + 6 * Math.sin(Math.PI * k / 5)) + ' Z" fill="' + cols[(k + r * 2) % 5] + '" stroke="#1B2A1F" stroke-width="1.4"/>';
+    }
+    return s + '<ellipse class="ln" cx="32" cy="16" rx="24" ry="8" fill="#DDE5EC"/><ellipse cx="32" cy="16" rx="9" ry="3" fill="#8793A3"/>';
+  };
+  const kIvy = () => kFaces.map((f, i) => {
+    const k = [kP(f, 0, 0), kP(f, 1, 0), kP(f, 1, 1), kP(f, 0, 1)], c = kP(f, .5, .5), s = p => p[0].toFixed(1) + " " + p[1].toFixed(1);
+    return kPoly(k, ["#B7F0C0", "#1FA64A", "#14803A"][i], 1.6) + '<path d="M' + s(k[0]) + " Q" + s(kP(f, .95, .05)) + " " + s(k[2]) + " Q" + s(kP(f, .05, .95)) + " " + s(k[0]) + 'Z" fill="' + ["#1FA64A", "#FFD21F", "#B7F0C0"][i] + '" stroke="#1B2A1F" stroke-width="1.2"/><circle cx="' + c[0] + '" cy="' + c[1] + '" r="2.4" fill="#fff"/>';
+  }).join("") + kOutline;
+  const kSnow = (x, y, r) => '<path d="M' + (x - r) + " " + y + "h" + 2 * r + "M" + x + " " + (y - r) + "v" + 2 * r + "M" + (x - r * .7) + " " + (y - r * .7) + "l" + 1.4 * r + " " + 1.4 * r + "M" + (x + r * .7) + " " + (y - r * .7) + "l" + -1.4 * r + " " + 1.4 * r + '" stroke="#2E86C9" stroke-width="1.8" stroke-linecap="round" fill="none"/>';
+  const kFlame = (x, y, sc) => '<g transform="translate(' + x + " " + y + ") scale(" + sc + ')">' + ln("M0 -14 C9 -4 9 2 6 8 C3 13 -6 13 -8 6 C-10 0 -5 -2 -4 -7 C-1 -4 1 -6 0 -14 Z", "#FF6A1A") + '<path d="M0 -2 C5 3 3 9 -1 9 C-5 9 -5 3 0 -2 Z" fill="#FFE98A"/></g>';
+  const kCup = () => ln("M18 34 H46 Q46 50 32 52 Q18 50 18 34 Z", "{g}") + stroke("M18 37 Q9 37 12 44 Q14 48 21 47 M46 37 Q55 37 52 44 Q50 48 43 47", 3) + box(28, 51, 8, 6, 1, "{g}") + box(20, 56, 24, 6, 2, "{n}") + mini(RB(3, MIXC, "mix", 41), .5, 16, 2);
+  Object.assign(ICO, {
+    kpyra: kPyra([["#E5322D", "#E5322D"], ["#1FA64A", "#1FA64A"]]),
+    kskewb: kSkewb(["#F6F6F0", "#1F63D6", "#E5322D", "#FFD21F", "#1FA64A"]),
+    kbarrel: kBarrel(),
+    kivy: kIvy(),
+    ksq1: kSquare1(),
+    ksnake: kSnake(),
+    kmirror: kCuts([0, .22, .7, 1], [0, .42, .78, 1], ["#DDE5EC", "#B9C6CF", "#F6F6F0"]),
+    kmega: kMega(),
+    kclock: kClock(),
+    kpyrmix: kPyra([["#FFD21F", "#1F63D6", "#E5322D"], ["#1FA64A", "#FF8A1F", "#F6F6F0"]]),
+    krb6: RB(6, MIXC, "mix", 37),
+    kice: RB(3, ["#FFFFFF", "#CFEBFF", "#A9D8FF", "#7CC4F5"], "mix", 6) + kSnow(53, 11, 8) + kSnow(9, 55, 6),
+    kfire: RB(3, ["#E5322D", "#FF8A1F", "#FFD21F"], "mix", 12) + kFlame(52, 16, .9) + kFlame(11, 52, .7),
+    kgalaxy: RB(3, ["#2B2F6B", "#5B3FA8", "#1F63D6", "#8E5BD6"], "mix", 27) + istar(52, 12, .45, "g", 6) + istar(11, 54, .3, "w", 6) + istar(14, 10, .22, "g", 6),
+    krb7: RB(7, MIXC, "mix", 43),
+    kcup: kCup()
+  });
+  const KIA2_ITEMS = [["kpyra", "Kim tự tháp xoay"], ["kskewb", "Khối Skewb"], ["kbarrel", "Khối trụ"], ["kivy", "Khối lá thường xuân"], ["ksq1", "Khối Square-1"], ["ksnake", "Rắn Rubik"],
+    ["kmirror", "Khối gương bạc"], ["kmega", "Khối 12 mặt"], ["kclock", "Đồng hồ Rubik"], ["kpyrmix", "Kim tự tháp sắc màu"], ["krb6", "Rubik 6×6"], ["kice", "Rubik băng tuyết"],
+    ["kfire", "Rubik lửa"], ["kgalaxy", "Rubik thiên hà"], ["krb7", "Rubik 7×7"], ["kcup", "Cúp phá King's Indian"]];
+  PA.KIA2 = {
+    scene: { title: "Khối xoay biến hình", icon: "🔺", hills: ["#D9D2F5", "#BFB4EA"], done: "Bạn đã mở toàn bộ khối xoay biến hình! 🏆", claw: true },
+    /* Cùng chỗ đứng với bộ Rubik đầu tiên */
+    items: KIA2_ITEMS.map(([id, name], i) => {
+      const at2 = [[14, 330, 1.5], [134, 330, 1.5], [254, 330, 1.5], [374, 330, 1.5], [494, 330, 1.5], [610, 330, 1.5], [14, 218, 1.7], [152, 218, 1.7], [292, 218, 1.7], [430, 218, 1.7], [570, 216, 1.75], [40, 112, 1.45], [190, 118, 1.4], [470, 114, 1.45], [560, 112, 1.3], [292, 6, 1.95]][i];
+      return { need: (i + 1) * 2, name, draw: () => put(at2[0], at2[1], id, at2[2], ["bob", "sway", "bob d1", "rumble", "bob", "hop"][i % 6], name) };
+    })
   };
   PA.SCENE = { title: "Vương quốc", icon: "🏰", hills: ["#A5DB7F", "#8ACB66"], done: "Bạn đã mở toàn bộ vương quốc! 👑" };
   PA.kingdomSVG = function (stars, avatar, set) {

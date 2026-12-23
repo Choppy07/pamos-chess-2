@@ -36,9 +36,15 @@
 
   /* Thẻ riêng "Phá King's Indian": 16 bài (buổi 97-112). Mỗi bài xong thưởng một khối Rubik.
      Không nằm trong PA.BASES (Căn cứ) nên không lẫn với các buổi và quà cũ. */
-  PA.isKia = so => so >= 97 && so <= 112;
-  const KIAL = ALL.filter(l => PA.isKia(l.so));
-  PA.KIABASE = PA.KIA && KIAL.length ? { key: "kia", level: 0, scene: PA.KIA.scene, items: PA.KIA.items, lessons: KIAL } : null;
+  /* Bài 17-32 của thẻ này mang số buổi 301-316 để các khu 32 buổi vẫn đánh số liền nhau. */
+  PA.isKia = so => (so >= 97 && so <= 112) || (so >= 301 && so <= 316);
+  PA.kiNo = so => (so >= 301 ? so - 284 : so - 96);
+  PA.lessonName = so => (PA.isKia(so) ? "Bài KI " + PA.kiNo(so) : "Buổi " + so);
+  PA.KIAS = [["kia", PA.KIA, 97, 112], ["kia2", PA.KIA2, 301, 316]]
+    .map(([key, set, from, to]) => set && { key, level: 0, scene: set.scene, items: set.items, lessons: ALL.filter(l => l.so >= from && l.so <= to) })
+    .filter(b => b && b.lessons.length);
+  PA.KIABASE = PA.KIAS[0] || null;
+  PA.kiaOf = so => PA.KIAS.find(b => b.lessons.some(l => l.so === so));
 
   const el = (tag, cls, html) => { const x = document.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; };
   const esc = s => String(s).replace(/[&<>"']/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));

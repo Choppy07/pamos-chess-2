@@ -277,7 +277,7 @@
   function lessonTable(list) {
     const w = el("div", "table-wrap"), t = el("table");
     t.innerHTML = "<thead><tr><th>Buổi</th><th>Đã làm</th><th>Đúng lần đầu</th><th>Xếp loại</th><th>Sao</th></tr></thead><tbody>" +
-      list.map(x => "<tr><td>Buổi " + x.l.so + "</td><td>" + x.st.done + "/" + x.st.total + "</td><td>" + Math.round(x.st.firstPct * 100) + "%</td><td>" + (x.st.complete ? PA.grade(x.st.firstPct).name : "Đang học") + "</td><td>" + PA.starsHTML(x.st.stars) + "</td></tr>").join("") + "</tbody>";
+      list.map(x => "<tr><td>" + PA.lessonName(x.l.so) + "</td><td>" + x.st.done + "/" + x.st.total + "</td><td>" + Math.round(x.st.firstPct * 100) + "%</td><td>" + (x.st.complete ? PA.grade(x.st.firstPct).name : "Đang học") + "</td><td>" + PA.starsHTML(x.st.stars) + "</td></tr>").join("") + "</tbody>";
     w.appendChild(t); return w;
   }
   function studentDetail(s) {
@@ -441,12 +441,12 @@
       const isNext = !nextFound && !st.complete; if (isNext) nextFound = true;
       if (jump) {
         const n = el("a", (st.complete ? "done" : "") + (isNext ? " next" : ""), String(l.so));
-        n.href = l.file; n.title = "Buổi " + l.so + ": " + l.tieuDe;
+        n.href = l.file; n.title = PA.lessonName(l.so) + ": " + l.tieuDe;
         jump.appendChild(n);
       }
       const card = el("a", "card" + (st.complete ? " done" : "") + (isNext ? " next" : ""));
       card.href = l.file;
-      card.innerHTML = miniBoard(l.mini) + '<div class="card-body"><div class="meta"><span class="no">' + (kia ? "Bài " + (l.so - 96) : "Buổi " + l.so) + "</span><span>" + l.ids.length + " bài tập</span>" +
+      card.innerHTML = miniBoard(l.mini) + '<div class="card-body"><div class="meta"><span class="no">' + (kia ? "Bài " + PA.kiNo(l.so) : "Buổi " + l.so) + "</span><span>" + l.ids.length + " bài tập</span>" +
         (isNext ? '<span class="flag">Học tiếp ở đây</span>' : "") + "</div><h3>" + esc(l.tieuDe) + "</h3><p>" + esc(l.tomTat) + "</p>" +
         '<div class="chips">' + l.tuKhoa.map(k => '<span class="chip">' + esc(k) + "</span>").join("") + "</div>" +
         '<div class="prog"><div class="meter"><i style="width:' + (st.total ? st.done / st.total * 100 : 0) + '%"></i></div><span>' + st.done + "/" + st.total + "</span>" + PA.starsHTML(st.stars) + "</div></div>";
@@ -455,16 +455,37 @@
     return list;
   }
   function viewLearn(s) { return lessonPath(s, LESSONS.filter(l => !PA.isKia(l.so)), true); }
-  /* Thẻ Phá King's Indian: bộ sưu tập Rubik (cần cẩu gắp) và 16 bài. */
+  /* Thẻ Phá King's Indian: hai đợt 16 bài, mỗi đợt một bộ sưu tập riêng (cần cẩu gắp). */
+  const kiPick = {};   // đợt đang chọn của từng học viên
+  const kiRange = b => "Bài " + PA.kiNo(b.lessons[0].so) + "–" + PA.kiNo(b.lessons[b.lessons.length - 1].so);
+  function startKI(s) {
+    const key = kiPick[s.id] || (() => {
+      const last = Object.values(s.ans).reduce((a, x) => (x.so && PA.isKia(x.so) && (!a || x.t > a.t) ? x : a), null);
+      const open = PA.KIAS.find(b => b.lessons.some(l => !PA.lessonStats(s, l).complete));
+      const hit = last && PA.kiaOf(last.so);
+      /* Đợt vừa làm; nếu đợt đó đã xong hết thì mở đợt còn dở. */
+      return ((hit && hit.lessons.some(l => !PA.lessonStats(s, l).complete)) ? hit : open || hit || PA.KIAS[0]).key;
+    })();
+    return PA.KIAS.find(b => b.key === key) || PA.KIAS[0];
+  }
   function viewKI(s) {
-    const base = PA.KIABASE, box = el("section", "stack wide");
+    const base = startKI(s), box = el("section", "stack wide");
     const stars = PA.baseStars(s, base), done = base.lessons.filter(l => PA.lessonStats(s, l).complete).length;
-    const next = base.items.find(k => stars < k.need);
+    const next = base.items.find(k => stars < k.need), total = PA.KIAS.reduce((n, b) => n + b.lessons.length, 0);
     box.appendChild(el("h2", null, "♟️ Phá King's Indian"));
-    box.appendChild(el("p", null, "16 ván của các kỳ thủ lớn: 8 bài cầm Trắng chống King's Indian Defence, 8 bài cầm Đen chống King's Indian Attack. Mỗi bài có ván mẫu, bài tập nước đi và quiz, được 1 đến 3 sao. Cứ gom đủ 2 sao là mở thêm một khối Rubik, nên đạt từ 2 sao trở lên ở mỗi bài là bài nào xong cũng có quà mới. Bạn đang có <b>⭐ " + stars + "</b>, xong <b>" + done + "/" + base.lessons.length + "</b> bài." +
-      (next ? " Thêm <b>" + (next.need - stars) + " sao</b> nữa để mở <b>" + esc(next.name) + "</b>." : " Bạn đã mở đủ " + base.items.length + " khối Rubik! 🧊")));
+    const row = el("div", "ctl level-switch"); row.setAttribute("role", "group"); row.setAttribute("aria-label", "Chọn đợt bài");
+    PA.KIAS.forEach(z => {
+      const state = zoneState(s, z.lessons);
+      const b = el("button", "pill small" + state.cls + (z === base ? " primary" : ""), z.scene.icon + " " + kiRange(z) + " ⭐ " + PA.baseStars(s, z) + "/" + z.lessons.length * 3 + state.mark + (PA.gifts(s, z) && z !== base ? " 🎁" : "")); b.type = "button";
+      b.setAttribute("aria-pressed", String(z === base));
+      b.addEventListener("click", () => { kiPick[s.id] = z.key; route(); });
+      row.appendChild(b);
+    });
+    box.appendChild(row);
+    box.appendChild(el("p", null, total + " ván của các kỳ thủ lớn, chia hai đợt. Mỗi đợt có 8 bài cầm Trắng chống King's Indian Defence và 8 bài cầm Đen chống King's Indian Attack; mỗi bài có ván mẫu, bài tập nước đi và quiz, được 1 đến 3 sao. Cứ gom đủ 2 sao là mở thêm một món. " + kiRange(base) + ": bạn đang có <b>⭐ " + stars + "</b>, xong <b>" + done + "/" + base.lessons.length + "</b> bài." +
+      (next ? " Thêm <b>" + (next.need - stars) + " sao</b> nữa để mở <b>" + esc(next.name) + "</b>." : " Bạn đã mở đủ " + base.items.length + " món! 🧊")));
     box.appendChild(sceneBlock(stars, s, { items: base.items, scene: base.scene }, base.key));
-    box.appendChild(el("h2", "level-head", "📚 16 bài"));
+    box.appendChild(el("h2", "level-head", "📚 " + kiRange(base)));
     box.appendChild(lessonPath(s, base.lessons, false));
     return box;
   }
@@ -478,7 +499,7 @@
     items.forEach(([id, a]) => {
       const l = LESSONS.find(x => x.so === a.so);
       if (!l || !l.ids.includes(id)) return;
-      const link = el("a", "review", "<b>Buổi " + l.so + " · " + esc(a.label) + "</b><span>" + esc(a.q) + "</span>");
+      const link = el("a", "review", "<b>" + PA.lessonName(l.so) + " · " + esc(a.label) + "</b><span>" + esc(a.q) + "</span>");
       link.href = l.file + "#q-" + id; box.appendChild(link);
     });
     return box;
@@ -507,7 +528,7 @@
     if (started.length) {
       const w = el("div", "table-wrap panel"), t = el("table");
       t.innerHTML = "<thead><tr><th>Buổi</th><th>Đã làm</th><th>Đúng lần đầu</th><th>Xếp loại</th><th>Sao</th></tr></thead><tbody>" +
-        started.map(x => "<tr><td><a href='" + x.l.file + "'>Buổi " + x.l.so + "</a></td><td>" + x.st.done + "/" + x.st.total + "</td><td>" + Math.round(x.st.firstPct * 100) + "%</td><td>" + (x.st.complete ? PA.grade(x.st.firstPct).name : "Đang học") + "</td><td>" + PA.starsHTML(x.st.stars) + "</td></tr>").join("") + "</tbody>";
+        started.map(x => "<tr><td><a href='" + x.l.file + "'>" + PA.lessonName(x.l.so) + "</a></td><td>" + x.st.done + "/" + x.st.total + "</td><td>" + Math.round(x.st.firstPct * 100) + "%</td><td>" + (x.st.complete ? PA.grade(x.st.firstPct).name : "Đang học") + "</td><td>" + PA.starsHTML(x.st.stars) + "</td></tr>").join("") + "</tbody>";
       w.appendChild(t); box.appendChild(w);
     }
     if (s.drill) box.appendChild(el("p", null, "🎯 Luyện tọa độ tốt nhất: <b>" + Number(s.drill.right) + "/" + Number(s.drill.total) + "</b> trong " + Number(s.drill.secs) + " giây."));
@@ -676,7 +697,7 @@
     app.appendChild({ hoc: viewLearn, on: viewReview, diem: viewReport, "vuong-quoc": viewKingdom, ki: viewKI, lop: viewClass }[tab](s));
     const wrong = PA.currentAns(s).filter(a => !a.last).length;
     tabbar.hidden = false;
-    tabbar.innerHTML = TABS.map(t => "<a href='#" + t[0] + "' class='" + (t[0] === tab ? "on" : "") + "'" + (t[0] === tab ? " aria-current='page'" : "") + "><i>" + t[1] + "</i>" + t[2] + (t[0] === "on" && wrong ? "<em>" + wrong + "</em>" : "") + (t[0] === "lop" && tab !== "lop" && cloud && cloud.isTeacher && cloud.pending ? "<em>" + cloud.pending + "</em>" : "") + (t[0] === "vuong-quoc" && tab !== "vuong-quoc" && PA.newGifts(s) ? "<em>🎁</em>" : "") + (t[0] === "ki" && tab !== "ki" && PA.KIABASE && PA.gifts(s, PA.KIABASE) ? "<em>🎁</em>" : "") + "</a>").join("");
+    tabbar.innerHTML = TABS.map(t => "<a href='#" + t[0] + "' class='" + (t[0] === tab ? "on" : "") + "'" + (t[0] === tab ? " aria-current='page'" : "") + "><i>" + t[1] + "</i>" + t[2] + (t[0] === "on" && wrong ? "<em>" + wrong + "</em>" : "") + (t[0] === "lop" && tab !== "lop" && cloud && cloud.isTeacher && cloud.pending ? "<em>" + cloud.pending + "</em>" : "") + (t[0] === "vuong-quoc" && tab !== "vuong-quoc" && PA.newGifts(s) ? "<em>🎁</em>" : "") + (t[0] === "ki" && tab !== "ki" && PA.KIAS.some(b => PA.gifts(s, b)) ? "<em>🎁</em>" : "") + "</a>").join("");
   }
 
   PA.setupChrome();
