@@ -110,6 +110,15 @@
   });
   PA.saveDrill = (right, total, secs) => { const out = drillLocal(right, total, secs); if (out) changed(); return out; };
 
+  /* ---------- Ván đấu với máy ---------- */
+  /* Giữ 200 ván mới nhất; chỉ 30 ván mới nhất giữ đủ nước đi để không phình dữ liệu. */
+  const trimDuels = src => {
+    const out = {};
+    Object.keys(src || {}).sort((x, y) => src[y].t - src[x].t).slice(0, 200).forEach((id, i) => { out[id] = i < 30 ? src[id] : Object.assign({}, src[id], { mv: "" }); });
+    return out;
+  };
+  PA.saveDuel = (sid, id, rec) => { update(db => { const s = db.students[sid]; if (s) s.duels = trimDuels(Object.assign({}, s.duels, { [id]: rec })); }); changed(); };
+
   PA.todayCount = s => ((s.days[dayKey()] || {}).ids || []).length;
   PA.streak = s => {
     let n = 0; const d = new Date();
@@ -173,12 +182,27 @@
     });
     return out;
   }
+  const pick = (re, v, max) => (typeof v === "string" && v.length <= max && re.test(v) ? v : "");
+  const pct = v => Math.max(0, Math.min(100, Math.round(Number(v) || 0)));
+  function cleanDuels(src) {
+    const out = {};
+    if (isObj(src)) Object.keys(src).forEach(id => {
+      const g = src[id];
+      if (!/^d[a-z0-9]{4,24}$/.test(id) || !isObj(g) || !["w", "l", "d"].includes(g.r)) return;
+      const x = out[id] = { t: Number(g.t) || 0, f: pick(/^[\w\/ -]*$/, g.f, 100), me: g.me === "b" ? "b" : "w", lo: Number(g.lo) || 0, r: g.r, h: pick(/^[a-z0-9]*$/, g.h, 8), n: Number(g.n) || 0, hp: Number(g.hp) || 0, mv: pick(/^[a-h1-8qrbn ]*$/, g.mv, 4000) };
+      if (Array.isArray(g.a)) {
+        x.a = g.a.slice(0, 5).filter(isObj).map(m => ({ i: Number(m.i) || 0, k: ["b", "m"].includes(m.k) ? m.k : "s", s: pick(/^[\w+#=-]*$/, m.s, 10), u: pick(/^[a-h1-8qrbn]*$/, m.u, 5), bs: pick(/^[\w+#=-]*$/, m.bs, 10), b: pick(/^[a-h1-8qrbn]*$/, m.b, 5), p: pct(m.p), q: pct(m.q) }));
+        x.key = Number.isInteger(g.key) ? g.key : -1; x.e = pct(g.e);
+      }
+    });
+    return trimDuels(out);
+  }
   const cleanDrill = d => isObj(d) ? { right: Number(d.right) || 0, total: Number(d.total) || 0, secs: Number(d.secs) || 0 } : null;
   /* Dữ liệu từ file hoặc từ máy chủ đều không đáng tin: chỉ giữ đúng các trường, đúng kiểu. */
   PA.sanitize = (s, id) => ({
     id, name: String(s.name || "").slice(0, 24), animal: String(s.animal).slice(0, 20), color: String(s.color).slice(0, 7),
     goal: [5, 10, 15].includes(s.goal) ? s.goal : 10, created: Number(s.created) || Date.now(), pt: Number(s.pt) || 0,
-    ans: cleanAns(s.ans), days: cleanDays(s.days), drill: cleanDrill(s.drill)
+    ans: cleanAns(s.ans), days: cleanDays(s.days), drill: cleanDrill(s.drill), duels: cleanDuels(s.duels)
   });
   /* Gộp tiến độ từ hai nơi, không làm mất bài: lần làm mới nhất quyết định "last", lần sớm nhất quyết định "first". */
   PA.merge = (a, b) => {
@@ -194,6 +218,9 @@
       const x = a.days[d] || { ids: [] }, y = b.days[d] || { ids: [] };
       out.days[d] = { ids: Array.from(new Set(x.ids.concat(y.ids))), goalDone: !!(x.goalDone || y.goalDone) };
     });
+    const da = a.duels || {}, dbb = b.duels || {}, all = {};
+    new Set(Object.keys(da).concat(Object.keys(dbb))).forEach(id => { const x = da[id], y = dbb[id]; all[id] = !x ? y : !y ? x : Object.assign({}, x.a || !y.a ? x : y, { mv: x.mv || y.mv }); });
+    out.duels = trimDuels(all);
     const p = a.drill, q = b.drill;
     out.drill = !p ? q : !q ? p : (q.right > p.right || (q.right === p.right && q.secs < p.secs)) ? q : p;
     return out;

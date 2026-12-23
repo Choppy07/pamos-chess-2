@@ -390,3 +390,39 @@ html.locked body > :not(#gate) { visibility: hidden; }
 .dau-moves { margin: 0; font-size: 14px; color: var(--ink-2); max-height: 6.5em; overflow-y: auto; }
 /* Màn hình nhỏ: Bé Mã đứng đè lên bàn cờ, nên tạm ẩn ở thẻ Đấu (bong bóng lời nói vẫn hiện). */
 @media (max-width: 900px) { body:has(.dau-board) #mascot .pony { display: none; } }
+
+/* Kết quả ván đấu và bảng thành tích */
+.dau-card { width: min(100%, 520px); align-self: center; }
+.dau-detail { display: flex; flex-direction: column; gap: 10px; align-items: stretch; }
+.dau-detail p, .dau-err p { margin: 0; }
+.win-art { width: 100%; max-width: 520px; align-self: center; display: block; border-radius: 20px; box-shadow: 0 8px 22px rgba(40,30,10,.25); animation: win-pop .55s cubic-bezier(.2,1.4,.4,1) both; }
+.win-rays { animation: win-spin 40s linear infinite; }
+.win-hop { animation: win-hop 1.1s ease-in-out infinite; }
+@keyframes win-pop { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes win-spin { to { transform: rotate(360deg); } }
+@keyframes win-hop { 50% { transform: translateY(-9px); } }
+.dau-card .dau-detail:not(:has(.win-art)), .dau-games .dau-detail:not(:has(.win-art)) { background: var(--surface-2); border-radius: 16px; padding: 14px 16px; }
+.dau-games .dau-detail { margin-top: 8px; }
+.dau-detail .pill { align-self: flex-start; }
+.dau-err { display: flex; flex-direction: column; gap: 10px; }
+.dau-key { font-size: 18px; }
+.dau-key b { color: var(--bad); }
+.dau-tag { display: inline-block; font-size: 13px; font-weight: 800; line-height: 1; padding: 6px 10px; border-radius: 999px; background: #C0392B; color: #fff; white-space: nowrap; }
+.dau-tag.m { background: #B8500B; } .dau-tag.s { background: #7A6200; }
+.dau-wait { font-weight: 700; }
+.dau-mini { width: min(100%, 340px); }
+.dau-sum { min-width: 0; font-variant-numeric: tabular-nums; }
+.dau-sum th:not(:first-child), .dau-sum td:not(:first-child) { text-align: center; }
+.dau-sum td { font-weight: 700; } .dau-sum td.w { color: var(--good); } .dau-sum td.l { color: var(--bad); }
+.dau-games { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.dau-row { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; font: 500 16px/1.35 var(--font); color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: 16px; padding: 9px 12px; cursor: pointer; }
+.dau-games .w .dau-row { background: linear-gradient(90deg, #FFF0B8, var(--surface) 70%); border-color: #F0C044; }
+:root[data-theme="dark"] .dau-games .w .dau-row { background: linear-gradient(90deg, #5A4712, var(--surface) 70%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .dau-games .w .dau-row { background: linear-gradient(90deg, #5A4712, var(--surface) 70%); } }
+.dau-row .ico { width: 42px; height: 42px; flex: none; display: grid; place-items: center; font-size: 27px; }
+.dau-row .ico svg { width: 100%; height: 100%; }
+.dau-row .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.dau-row small { font-size: 13.5px; color: var(--ink-2); }
+.dau-row small.why { color: var(--bad); font-weight: 700; }
+.dau-row .chev { flex: none; font-size: 12px; color: var(--ink-2); }
+.dau-mini .sq.ok { box-shadow: inset 0 0 0 100cqw color-mix(in srgb, #2F8FE0 75%, transparent); }

@@ -81,6 +81,29 @@
     return `<svg viewBox="0 0 100 100" aria-hidden="true">${knight}<path d="M31 70 Q50 80 73 68 L74 77 Q51 89 30 79 Z" fill="#F2545B" stroke="#6B4528" stroke-width="3" stroke-linejoin="round"/><path d="M66 76 L76 94 L62 90 L58 80 Z" fill="#F2545B" stroke="#6B4528" stroke-width="3" stroke-linejoin="round"/></svg>`;
   };
 
+  /* ---------- Hình chiến thắng ở thẻ Đấu: càng thắng mức cao càng nhiều sao, nền đổi màu ---------- */
+  const WIN_SKY = [["#7ED0F7", "#D8F3C4", "#3F9A46"], ["#5B8DEF", "#BFE3FF", "#2F62C9"], ["#8A63E8", "#F0C9FF", "#6B3FC4"], ["#E8565B", "#FFD9A0", "#B9303A"], ["#1F2A5C", "#7A4FD0", "#C98A00"]];
+  let winNo = 0;
+  PA.cupSVG = () => { const g = "cup" + (++winNo); return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" x2="1"><stop offset="0" stop-color="#FFE68A"/><stop offset=".5" stop-color="#FFC531"/><stop offset="1" stop-color="#E89A0C"/></linearGradient></defs>${cup(g)}</svg>`; };
+  function cup(g) {
+    const S = 'stroke="#8A5200" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
+    return `<path d="M32 22 C6 18 6 58 40 60 M88 22 C114 18 114 58 80 60" fill="none" stroke="#8A5200" stroke-width="12" stroke-linecap="round"/><path d="M32 22 C6 18 6 58 40 60 M88 22 C114 18 114 58 80 60" fill="none" stroke="#FFC531" stroke-width="5.5" stroke-linecap="round"/>`
+      + `<path d="M52 74 L50 94 L70 94 L68 74 Z" fill="url(#${g})" ${S}/><path d="M28 12 H92 C92 52 82 78 60 80 C38 78 28 52 28 12 Z" fill="url(#${g})" ${S}/><path d="M37 20 C38 44 43 58 51 66" fill="none" stroke="#FFF7D6" stroke-width="6" stroke-linecap="round" opacity=".85"/>`
+      + `<rect x="36" y="94" width="48" height="9" rx="3" fill="url(#${g})" ${S}/><rect x="28" y="103" width="64" height="13" rx="4" fill="#7A4A2B" ${S}/>`
+      + `<path d="M60 26 l5.6 11.6 12.7 1.7 -9.3 8.8 2.3 12.6 -11.3 -6.1 -11.3 6.1 2.3 -12.6 -9.3 -8.8 12.7 -1.7 Z" fill="#FFF3B8" stroke="#C47F00" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }
+  PA.winArt = (rank, sub) => {
+    const n = ++winNo, [top, low, rib] = WIN_SKY[rank] || WIN_SKY[0], star = (x, y, s, on) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -10 L2.9 -3.6 9.8 -3 4.6 1.7 6.2 8.5 0 4.9 -6.2 8.5 -4.6 1.7 -9.8 -3 -2.9 -3.6 Z" fill="${on ? "#FFD23F" : "rgba(255,255,255,.35)"}" stroke="${on ? "#8A5200" : "rgba(60,40,20,.35)"}" stroke-width="1.6" stroke-linejoin="round"/>`;
+    const rays = Array.from({ length: 12 }, (_, i) => `<path d="M0 0 L-26 -330 L26 -330 Z" transform="rotate(${i * 30})"/>`).join("");
+    const bits = [[40, 40, "#FF7EB6"], [84, 74, "#FFD23F"], [112, 26, "#7CE0A3"], [300, 28, "#FF8A65"], [336, 66, "#74C0FC"], [368, 34, "#FFD23F"], [28, 112, "#74C0FC"], [376, 112, "#FF7EB6"]].map(([x, y, f], i) => `<rect x="${x}" y="${y}" width="9" height="13" rx="2" fill="${f}" transform="rotate(${i * 37} ${x} ${y})"/>`).join("");
+    return `<svg class="win-art" viewBox="0 0 400 260" role="img" aria-label="Chiến thắng! ${sub}"><defs><linearGradient id="ws${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${low}"/></linearGradient><linearGradient id="wc${n}" x1="0" x2="1"><stop offset="0" stop-color="#FFE68A"/><stop offset=".5" stop-color="#FFC531"/><stop offset="1" stop-color="#E89A0C"/></linearGradient><clipPath id="wk${n}"><rect width="400" height="260" rx="20"/></clipPath></defs>`
+      + `<g clip-path="url(#wk${n})"><rect width="400" height="260" fill="url(#ws${n})"/><g transform="translate(200 105)"><g class="win-rays" fill="#FFFFFF" opacity=".2">${rays}</g></g><ellipse cx="200" cy="268" rx="250" ry="62" fill="#6DBB57"/><ellipse cx="200" cy="274" rx="250" ry="58" fill="#5AA848"/>${bits}`
+      + `<g transform="translate(300 128) rotate(68 40 50)">${piece("k", 82)}</g><g class="win-hop"><g transform="translate(22 92) scale(1.12)">${PIECES.n(SKIN.w)}<path d="M31 70 Q50 80 73 68 L74 77 Q51 89 30 79 Z" fill="#F2545B" stroke="#6B4528" stroke-width="3" stroke-linejoin="round"/></g></g>`
+      + `<g transform="translate(122 38) scale(1.3)">${cup("wc" + n)}</g>${[0, 1, 2, 3, 4].map(i => star(144 + i * 28, 22, i === 2 ? 1.25 : 1.05, i <= rank)).join("")}`
+      + `<path d="M46 204 L22 194 L34 214 L22 236 L52 236 Z M354 204 L378 194 L366 214 L378 236 L348 236 Z" fill="${rib}" stroke="#3B2A20" stroke-width="3" stroke-linejoin="round"/><path d="M44 194 Q200 180 356 194 L356 234 Q200 220 44 234 Z" fill="${rib}" stroke="#3B2A20" stroke-width="3" stroke-linejoin="round"/>`
+      + `<text x="200" y="217" text-anchor="middle" font-size="29" font-weight="800" fill="#FFFFFF" font-family="'Baloo 2','Nunito',system-ui,sans-serif" letter-spacing="1.5">CHIẾN THẮNG!</text><text x="200" y="250" text-anchor="middle" font-size="17" font-weight="800" fill="#FFFFFF" stroke="#2E5B25" stroke-width="4" paint-order="stroke" font-family="'Baloo 2','Nunito',system-ui,sans-serif">${sub}</text></g></svg>`;
+  };
+
   /* ---------- Vương quốc cờ: mở khóa dần theo số sao ---------- */
   const at = (x, y, inner, cls, label) => `<g transform="translate(${x} ${y})"><g class="thing ${cls || ""}" tabindex="0" role="img" aria-label="${label}"><title>${label}</title>${inner}</g></g>`;
   const piece = (code, size) => `<g transform="scale(${size / 100})">${PIECES[code.toLowerCase()](SKIN[code === code.toUpperCase() ? "w" : "b"])}</g>`;

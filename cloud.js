@@ -67,10 +67,10 @@
     if (map) { box.className = "sync " + state; box.innerHTML = "<i>" + map[0] + "</i><span>" + map[1] + "</span>"; box.title = map[1]; }
   }
 
-  const toRow = s => ({ user_id: C.user.id, course: COURSE, name: s.name, animal: s.animal, color: s.color, goal: s.goal, data: { ans: s.ans, days: s.days, drill: s.drill, created: s.created, pt: s.pt || 0 } });
+  const toRow = s => ({ user_id: C.user.id, course: COURSE, name: s.name, animal: s.animal, color: s.color, goal: s.goal, data: { ans: s.ans, days: s.days, drill: s.drill, duels: s.duels || {}, created: s.created, pt: s.pt || 0 } });
   const fromRow = r => {
     const d = r.data && typeof r.data === "object" ? r.data : {};
-    return PA.sanitize({ name: r.name, animal: r.animal, color: r.color, goal: r.goal, ans: d.ans, days: d.days, drill: d.drill, created: d.created, pt: d.pt }, idOf(r.user_id));
+    return PA.sanitize({ name: r.name, animal: r.animal, color: r.color, goal: r.goal, ans: d.ans, days: d.days, drill: d.drill, duels: d.duels, created: d.created, pt: d.pt }, idOf(r.user_id));
   };
   async function fetchRow() {
     const { data, error } = await sb.from("progress").select("*").eq("user_id", C.user.id).eq("course", COURSE).maybeSingle();
