@@ -107,7 +107,8 @@
   function mkReplay(b) {
     if (!HAS_CHESS) return noLib();
     const g = b.fen ? new Chess(b.fen) : new Chess(), startFen = g.fen(), poss = [codeBoard(g)], hist = [null];
-    b.moves.forEach(san => { const m = g.move(san); if (!m) return; poss.push(codeBoard(g)); hist.push(m); });
+    const fens = [startFen];
+    b.moves.forEach(san => { const m = g.move(san); if (!m) return; poss.push(codeBoard(g)); hist.push(m); fens.push(g.fen()); });
     const N = poss.length - 1;
     const panel = el("div", "panel");
     panel.appendChild(el("h3", null, b.title));
@@ -127,6 +128,8 @@
     bFirst.setAttribute("aria-label", "Về đầu"); bNext.classList.add("primary");
     panel.appendChild(ctl);
     const cmt = el("p", "cmt"); cmt.setAttribute("aria-live", "polite"); panel.appendChild(cmt);
+    const fight = el("a", "pill small fight", "⚔️ Đấu máy từ thế này"); panel.appendChild(fight);
+    const here = location.pathname.split("/").pop();
     const list = el("div", "moves"); list.setAttribute("role", "group"); list.setAttribute("aria-label", "Danh sách nước đi");
     const blackFirst = fenTurn(startFen) === "b", startNo = Number(startFen.split(" ")[5]) || 1;
     const chips = hist.slice(1).map((h, i) => {
@@ -146,6 +149,8 @@
       chips.forEach((c, k) => c.setAttribute("aria-current", String(k + 1 === idx)));
       bFirst.disabled = bPrev.disabled = idx === 0;
       bNext.disabled = idx === N;
+      fight.href = "index.html?fen=" + encodeURIComponent(fens[idx]) + "&tu=" + encodeURIComponent(here) + "#dau";
+      fight.hidden = new Chess(fens[idx]).game_over();
     }
     panel.addEventListener("keydown", e => {
       if (e.key === "ArrowRight") { stop(); go(idx + 1); e.preventDefault(); }

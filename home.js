@@ -6,7 +6,7 @@
   const app = document.getElementById("app"), tabbar = document.getElementById("tabbar");
   const BASE_TABS = [["hoc", "📚", "Học"], ["on", "🔁", "Ôn lại"], ["diem", "📊", "Đánh giá"], ["vuong-quoc", PA.SCENE.icon, PA.SCENE.title]].concat(PA.KIABASE ? [["ki", "♟️", "Phá King's Indian"]] : []);
   const cloud = PA.cloud && PA.cloud.enabled ? PA.cloud : null;
-  const tabs = () => (cloud ? BASE_TABS.concat([["lop", "🏆", "Lớp"]]) : BASE_TABS);
+  const tabs = () => (cloud ? BASE_TABS.concat([["lop", "🏆", "Lớp"]]) : BASE_TABS).concat([["dau", "⚔️", "Đấu"]]);
 
   function modal(title, build) {
     const back = el("div", "modal-back"), box = el("div", "modal");
@@ -694,7 +694,7 @@
     let tab = location.hash.slice(1); if (!TABS.some(t => t[0] === tab)) tab = "hoc";
     app.innerHTML = "";
     if (tab === "hoc") app.appendChild(greeting(s));
-    app.appendChild({ hoc: viewLearn, on: viewReview, diem: viewReport, "vuong-quoc": viewKingdom, ki: viewKI, lop: viewClass }[tab](s));
+    app.appendChild({ hoc: viewLearn, on: viewReview, diem: viewReport, "vuong-quoc": viewKingdom, ki: viewKI, lop: viewClass, dau: PA.viewDuel }[tab](s));
     const wrong = PA.currentAns(s).filter(a => !a.last).length;
     tabbar.hidden = false;
     tabbar.innerHTML = TABS.map(t => "<a href='#" + t[0] + "' class='" + (t[0] === tab ? "on" : "") + "'" + (t[0] === tab ? " aria-current='page'" : "") + "><i>" + t[1] + "</i>" + t[2] + (t[0] === "on" && wrong ? "<em>" + wrong + "</em>" : "") + (t[0] === "lop" && tab !== "lop" && cloud && cloud.isTeacher && cloud.pending ? "<em>" + cloud.pending + "</em>" : "") + (t[0] === "vuong-quoc" && tab !== "vuong-quoc" && PA.newGifts(s) ? "<em>🎁</em>" : "") + (t[0] === "ki" && tab !== "ki" && PA.KIAS.some(b => PA.gifts(s, b)) ? "<em>🎁</em>" : "") + "</a>").join("");
