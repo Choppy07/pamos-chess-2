@@ -128,7 +128,7 @@
   };
 
   /* ---------- Hình chiến thắng ở thẻ Đấu: càng thắng mức cao càng nhiều sao, nền đổi màu ---------- */
-  const WIN_SKY = [["#8FE0CC", "#FFF2C2", "#2B8573"], ["#7ED0F7", "#D8F3C4", "#3F9A46"], ["#5B8DEF", "#BFE3FF", "#2F62C9"], ["#8A63E8", "#F0C9FF", "#6B3FC4"], ["#E8565B", "#FFD9A0", "#B9303A"], ["#1F2A5C", "#7A4FD0", "#C98A00"]];
+  const WIN_SKY = [["#8FE0CC", "#FFF2C2", "#2B8573"], ["#F9BFA0", "#FFF3C4", "#B4532A"], ["#7ED0F7", "#D8F3C4", "#3F9A46"], ["#5B8DEF", "#BFE3FF", "#2F62C9"], ["#8A63E8", "#F0C9FF", "#6B3FC4"], ["#E8565B", "#FFD9A0", "#B9303A"], ["#1F2A5C", "#7A4FD0", "#C98A00"]];
   let winNo = 0;
   PA.cupSVG = () => { const g = "cup" + (++winNo); return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" x2="1"><stop offset="0" stop-color="#FFE68A"/><stop offset=".5" stop-color="#FFC531"/><stop offset="1" stop-color="#E89A0C"/></linearGradient></defs>${cup(g)}</svg>`; };
   function cup(g) {
@@ -145,7 +145,7 @@
     return `<svg class="win-art" viewBox="0 0 400 260" role="img" aria-label="Chiến thắng! ${sub}"><defs><linearGradient id="ws${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${low}"/></linearGradient><linearGradient id="wc${n}" x1="0" x2="1"><stop offset="0" stop-color="#FFE68A"/><stop offset=".5" stop-color="#FFC531"/><stop offset="1" stop-color="#E89A0C"/></linearGradient><clipPath id="wk${n}"><rect width="400" height="260" rx="20"/></clipPath></defs>`
       + `<g clip-path="url(#wk${n})"><rect width="400" height="260" fill="url(#ws${n})"/><g transform="translate(200 105)"><g class="win-rays" fill="#FFFFFF" opacity=".2">${rays}</g></g><ellipse cx="200" cy="268" rx="250" ry="62" fill="#6DBB57"/><ellipse cx="200" cy="274" rx="250" ry="58" fill="#5AA848"/>${bits}`
       + `<g transform="translate(300 128) rotate(68 40 50)">${piece("k", 82)}</g><g class="win-hop"><g transform="translate(22 92) scale(1.12)">${PIECES.n(SKIN.w)}<path d="M31 70 Q50 80 73 68 L74 77 Q51 89 30 79 Z" fill="#F2545B" stroke="#6B4528" stroke-width="3" stroke-linejoin="round"/></g></g>`
-      + `<g transform="translate(122 38) scale(1.3)">${cup("wc" + n)}</g>${WIN_SKY.map((_, i) => star(135 + i * 26, 22, 1.08, i <= rank)).join("")}`
+      + `<g transform="translate(122 38) scale(1.3)">${cup("wc" + n)}</g>${WIN_SKY.map((_, i) => star(122 + i * 26, 22, 1.08, i <= rank)).join("")}`
       + `<path d="M46 204 L22 194 L34 214 L22 236 L52 236 Z M354 204 L378 194 L366 214 L378 236 L348 236 Z" fill="${rib}" stroke="#3B2A20" stroke-width="3" stroke-linejoin="round"/><path d="M44 194 Q200 180 356 194 L356 234 Q200 220 44 234 Z" fill="${rib}" stroke="#3B2A20" stroke-width="3" stroke-linejoin="round"/>`
       + `<text x="200" y="217" text-anchor="middle" font-size="29" font-weight="800" fill="#FFFFFF" font-family="'Baloo 2','Nunito',system-ui,sans-serif" letter-spacing="1.5">CHIẾN THẮNG!</text><text x="200" y="250" text-anchor="middle" font-size="17" font-weight="800" fill="#FFFFFF" stroke="#2E5B25" stroke-width="4" paint-order="stroke" font-family="'Baloo 2','Nunito',system-ui,sans-serif">${sub}</text></g></svg>`;
   };

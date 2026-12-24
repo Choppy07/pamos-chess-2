@@ -9,11 +9,11 @@
   const lower = (x, y) => ((x || 9999) <= (y || 9999) ? x : y);
   const newId = () => "d" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
   /* Giao diện bàn cờ: "vui" (như các bài học) hoặc "hiepsi" (đá cẩm thạch). Nhớ theo máy. */
-  const SKINS = [["vui", "🌿 Vui tươi"], ["hiepsi", "🛡️ Hiệp sĩ"]];
+  const SKINS = [["vui", "<span class='ic'>🌿 </span>Vui tươi"], ["hiepsi", "<span class='ic'>🛡️ </span>Hiệp sĩ"]];
   let skin = "vui";
   try { if (localStorage.getItem("pamos-ban-co") === "hiepsi") skin = "hiepsi"; } catch (err) { /* dùng mặc định */ }
   /* Đồng hồ: số giây mỗi bên, 0 = không tính giờ. Chọn cho ván sau, nhớ theo máy. */
-  const TIMES = [[600, "⏱️ 10 phút"], [0, "Không tính giờ"]];
+  const TIMES = [[600, "<span class='ic'>⏱️ </span>10 phút"], [0, "Không giờ"]];
   let pref = 600;
   try { if (localStorage.getItem("pamos-dau-gio") === "0") pref = 0; } catch (err) { /* dùng mặc định */ }
   const pieceOf = code => (skin === "hiepsi" ? PA.knightSVG(code) : PA.pieceSVG(code));
@@ -33,6 +33,7 @@
   /* elo = 0: không giới hạn sức máy */
   const LEVELS = [
     { name: "Elo 1800", elo: 1800, go: "movetime 1000" },
+    { name: "Elo 1850", elo: 1850, go: "movetime 1000" },
     { name: "Elo 1900", elo: 1900, go: "movetime 1000" },
     { name: "Elo 2100", elo: 2100, go: "movetime 1000" },
     { name: "Elo 2300", elo: 2300, go: "movetime 1200" },
@@ -151,11 +152,13 @@
   const row = (label) => { const r = el("div", "ctl center"); r.setAttribute("role", "group"); r.setAttribute("aria-label", label); panel.appendChild(r); return r; };
   const button = (host, text, fn, cls) => { const b = el("button", "pill" + (cls ? " " + cls : ""), text); b.type = "button"; b.addEventListener("click", fn); host.appendChild(b); return b; };
 
-  const levelRow = row("Chọn độ khó");
+  const levelRow = row("Chọn độ khó"); levelRow.classList.add("dau-levels");
   const levelButtons = LEVELS.map((lv, i) => button(levelRow, lv.name, () => { level = i; low = me && !over ? lower(low, lv.elo) : low; persist(); paintLevels(); paintBars(); }, "small"));
   const paintLevels = () => levelButtons.forEach((b, i) => { b.classList.toggle("primary", i === level); b.setAttribute("aria-pressed", String(i === level)); });
 
-  const timeRow = row("Chọn thời gian"); timeRow.appendChild(el("span", "src", "Thời gian:"));
+  /* Giờ và giao diện nằm chung một dòng, kể cả trên điện thoại. */
+  const opts = el("div", "dau-opts"); panel.appendChild(opts);
+  const timeRow = row("Chọn thời gian"), skinRow = row("Chọn giao diện bàn cờ"); opts.append(timeRow, skinRow);
   const timeButtons = TIMES.map(([sec, name]) => button(timeRow, name, () => {
     pref = sec; try { localStorage.setItem("pamos-dau-gio", String(sec)); } catch (err) { /* không lưu được thì thôi */ }
     if (me && !over) { if (myMoves()) PA.toast("Ván đang đánh giữ nguyên giờ. Ván sau sẽ theo lựa chọn mới."); else { setClock(); persist(); } }
@@ -163,7 +166,6 @@
   }, "small"));
   const paintTimes = () => timeButtons.forEach((b, i) => { const on = TIMES[i][0] === pref; b.classList.toggle("primary", on); b.setAttribute("aria-pressed", String(on)); });
 
-  const skinRow = row("Chọn giao diện bàn cờ"); skinRow.appendChild(el("span", "src", "Giao diện:"));
   const skinButtons = SKINS.map(([key, name]) => button(skinRow, name, () => {
     skin = key; try { localStorage.setItem("pamos-ban-co", key); } catch (err) { /* không lưu được thì thôi */ }
     paintSkin(); draw(); repaint();
@@ -173,7 +175,6 @@
     table.classList.toggle("marble", skin === "hiepsi"); dress(boardEl);
   }
 
-  panel.appendChild(el("p", "src", "Đồng hồ bắt đầu chạy khi mỗi bên đã đi một nước; rời thẻ Đấu thì tạm dừng. 6 nước đầu máy đi khai cuộc bài bản, sau đó chơi theo mức bạn chọn. Elo do máy cờ Stockfish tự ước lượng, có thể lệch so với Elo thi đấu thật."));
   const status = el("p", "dau-status"); status.setAttribute("aria-live", "polite"); panel.appendChild(status);
   status.addEventListener("click", () => { if (failed) reply(); });
   const card = el("div", "dau-card"); card.hidden = true; panel.appendChild(card);
@@ -249,6 +250,7 @@
   twice(bAgain, "⟲ Bỏ ván này?", () => reset(startFen));
   twice(bResign, "🏳️ Thua thật nhé?", () => { if (over || !me) return; token++; engine.stop(); thinking = false; failed = false; over = true; resigned = true; picked = null; hint = null; promo.hidden = true; run = null; store.write({ elo: LEVELS[level].elo }); draw(); keep("l", "xin"); });
   const list = el("p", "dau-moves"); panel.appendChild(list);
+  panel.appendChild(el("p", "src dau-note", "Đồng hồ bắt đầu chạy khi mỗi bên đã đi một nước; rời thẻ Đấu thì tạm dừng. 6 nước đầu máy đi khai cuộc bài bản, sau đó chơi theo mức bạn chọn. Elo do máy cờ Stockfish tự ước lượng, có thể lệch so với Elo thi đấu thật."));
 
   let sqs = {};
   function buildBoard() {

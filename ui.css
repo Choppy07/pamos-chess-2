@@ -454,3 +454,18 @@ html.locked body > :not(#gate) { visibility: hidden; }
 .dau-table.marble .dau-bar.on .clk { background: #ECEAE6; color: #1C1B1E; }
 .dau-bar .clk.low, .dau-table.marble .clk.low { color: #FF8A7A; }
 .dau-bar.on .clk.low, .dau-table.marble .dau-bar.on .clk.low { background: #C0392B; color: #fff; }
+.dau-note { max-width: none; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+.dau-opts { display: flex; justify-content: center; align-items: center; gap: 12px; }
+.dau-opts .ctl { flex-wrap: nowrap; gap: 6px; }
+.dau-opts .ctl + .ctl { padding-left: 12px; border-left: 2px solid var(--line); }
+.dau-opts .pill { white-space: nowrap; }
+@media (max-width: 560px) {
+  .dau-opts { gap: 6px; }
+  .dau-opts .ctl { gap: 4px; }
+  .dau-opts .ctl + .ctl { padding-left: 6px; }
+  .dau-opts .pill { padding: 7px 6px; font-size: 13px; }
+  .dau-opts .ic { display: none; }
+  .dau-levels { gap: 6px; }
+  .dau-levels .pill { padding: 7px 7px; font-size: 13px; }
+}
+@media (max-width: 359px) { .dau-opts { flex-wrap: wrap; } .dau-opts .ctl + .ctl { border-left: 0; padding-left: 0; } }
