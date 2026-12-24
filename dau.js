@@ -129,7 +129,7 @@
   let me = resume ? saved.me : null;           // "w" | "b" | null khi chưa chọn
   let game = new Chess(startFen), flipped = me === "b", picked = null, token = 0, thinking = false, over = false, resigned = false, failed = false, hint = null;
   if (resume) (saved.moves || []).forEach(u => play(u));
-  /* gid: mã ván để ghi thành tích; low: mức thấp nhất đã dùng trong ván; help: số lần gợi ý và đi lại */
+  /* gid: mã ván để ghi thành tích; low: mức thấp nhất đã dùng trong ván; help: số lần gợi ý */
   let gid = resume ? saved.gid || (me && !game.game_over() ? newId() : null) : null, low = resume && Number.isInteger(saved.low) ? saved.low : LEVELS[level].elo, help = (resume && Number(saved.help)) || 0;
 
   /* tc: giây mỗi bên của ván này; left: mili giây còn lại; run: bên đang bị trừ giờ; flag: bên hết giờ */
@@ -236,7 +236,7 @@
   }
   const promo = row("Chọn quân phong cấp"); promo.hidden = true;
   const ctl = row("Điều khiển ván đấu");
-  const bUndo = button(ctl, "↶ Đi lại", undo), bHint = button(ctl, "💡 Gợi ý", askHint);
+  const bHint = button(ctl, "💡 Gợi ý", askHint);
   button(ctl, "🔄 Xoay bàn", () => { flipped = !flipped; buildBoard(); draw(); });
   /* Đang đánh dở thì phải bấm hai lần, để bấm nhầm không mất ván. */
   function twice(b, ask, fn) {
@@ -298,7 +298,6 @@
     else if (failed) status.textContent = "⚠️ Không tải được máy cờ. Kiểm tra mạng rồi bấm vào đây để thử lại.";
     else if (thinking) status.textContent = "🤔 Máy đang nghĩ…";
     else status.textContent = (game.in_check() ? "Vua bạn đang bị chiếu! " : "") + "Đến lượt bạn (" + (me === "w" ? "Trắng" : "Đen") + ").";
-    bUndo.disabled = !me || !myMoves() || over;
     bHint.disabled = !me || over || thinking || failed;
     bResign.disabled = !me || over;
     bAgain.hidden = startFen === START;
@@ -372,16 +371,6 @@
     hint = null; PA.sound("move"); persist();
     if (finishIfOver()) { draw(); return; }
     draw(); reply();
-  }
-
-  function undo() {
-    if (over || !myMoves()) return;
-    help++;
-    token++; engine.stop(); thinking = false; failed = false; over = false; picked = null; hint = null; promo.hidden = true;
-    game.undo();
-    if (game.turn() !== me) game.undo();
-    settle();
-    persist(); draw(); reply();
   }
 
   function askHint() {
