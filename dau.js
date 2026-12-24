@@ -8,24 +8,11 @@
   const eloName = elo => (elo ? "Elo " + elo : "Mạnh nhất");
   const lower = (x, y) => ((x || 9999) <= (y || 9999) ? x : y);
   const newId = () => "d" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
-  /* Giao diện bàn cờ: "vui" (như các bài học) hoặc "hiepsi" (đá cẩm thạch). Nhớ theo máy. */
-  const SKINS = [["vui", "<span class='ic'>🌿 </span>Vui tươi"], ["hiepsi", "<span class='ic'>🛡️ </span>Hiệp sĩ"]];
-  let skin = "vui";
-  try { if (localStorage.getItem("pamos-ban-co") === "hiepsi") skin = "hiepsi"; } catch (err) { /* dùng mặc định */ }
   /* Đồng hồ: số giây mỗi bên, 0 = không tính giờ. Chọn cho ván sau, nhớ theo máy. */
   const TIMES = [[600, "<span class='ic'>⏱️ </span>10 phút"], [0, "Không giờ"]];
   let pref = 600;
   try { if (localStorage.getItem("pamos-dau-gio") === "0") pref = 0; } catch (err) { /* dùng mặc định */ }
-  const pieceOf = code => (skin === "hiepsi" ? PA.knightSVG(code) : PA.pieceSVG(code));
-  const dress = b => { b.classList.toggle("marble", skin === "hiepsi"); b.style.backgroundImage = skin === "hiepsi" ? PA.marbleBoard() : ""; };
-  function put(sq, code) {
-    const p = sq.querySelector(".pc"), key = code ? skin + code : "";
-    if ((p.dataset.code || "") === key) return;
-    p.dataset.code = key;
-    p.innerHTML = code ? pieceOf(code) : "";
-    p.style.animationDelay = code ? (-Math.random() * 6).toFixed(2) + "s" : "";
-    p.className = "pc" + (code ? " on " + (code === code.toUpperCase() ? "w" : "b") : "");
-  }
+  const put = (sq, code) => PA.setPiece(sq.querySelector(".pc"), code);
   /* Bản 16 một luồng: cho đặt thẳng mức Elo (UCI_Elo). Dùng hàm lượng giá cổ điển để khỏi tải mạng NNUE 40 MB. */
   const ENGINE_BASE = "https://cdn.jsdelivr.net/npm/stockfish@16.0.0/src/stockfish-nnue-16-single";
   const FILES = "abcdefgh";
@@ -166,14 +153,9 @@
   }, "small"));
   const paintTimes = () => timeButtons.forEach((b, i) => { const on = TIMES[i][0] === pref; b.classList.toggle("primary", on); b.setAttribute("aria-pressed", String(on)); });
 
-  const skinButtons = SKINS.map(([key, name]) => button(skinRow, name, () => {
-    skin = key; try { localStorage.setItem("pamos-ban-co", key); } catch (err) { /* không lưu được thì thôi */ }
-    paintSkin(); draw(); repaint();
-  }, "small"));
-  function paintSkin() {
-    skinButtons.forEach((b, i) => { const on = SKINS[i][0] === skin; b.classList.toggle("primary", on); b.setAttribute("aria-pressed", String(on)); });
-    table.classList.toggle("marble", skin === "hiepsi"); dress(boardEl);
-  }
+  const skinButton = button(skinRow, "", () => PA.pickBoard(skinButton), "small");
+  function paintSkin() { skinButton.innerHTML = '<span class="em">🎨 </span>' + PA.boardName() + " ▾"; skinButton.setAttribute("aria-label", "Giao diện cờ: " + PA.boardName() + ". Bấm để đổi"); paintBars(); }
+  window.addEventListener("pamos:banco", paintSkin);
 
   const status = el("p", "dau-status"); status.setAttribute("aria-live", "polite"); panel.appendChild(status);
   status.addEventListener("click", () => { if (failed) reply(); });
@@ -188,7 +170,7 @@
   table.append(barTop, boardEl, barBot); panel.appendChild(table);
   function paintBars() {
     const s = PA.db().students[sid] || {}, mine = me || "w", dot = c => '<i class="' + c + '" title="' + (c === "w" ? "Trắng" : "Đen") + '"></i>' + ((me ? tc : pref) ? '<span class="clk" role="timer" data-side="' + c + '"></span>' : "");
-    const bot = '<span class="ava">' + pieceOf(mine === "w" ? "n" : "N") + "</span><b>Máy cờ</b><small>(" + (LEVELS[level].elo || LEVELS[level].name) + ")</small>" + dot(mine === "w" ? "b" : "w");
+    const bot = '<span class="ava">' + PA.boardPiece(mine === "w" ? "n" : "N") + "</span><b>Máy cờ</b><small>(" + (LEVELS[level].elo || LEVELS[level].name) + ")</small>" + dot(mine === "w" ? "b" : "w");
     const you = '<span class="ava">' + PA.avatarOf(s) + "</span><b>" + PA.esc(s.name || "Bạn") + "</b>" + dot(mine);
     const youTop = flipped === (mine === "w");
     barTop.innerHTML = youTop ? you : bot; barBot.innerHTML = youTop ? bot : you;
@@ -502,7 +484,7 @@
     return d;
   }
   function mini(g, flip, m) {
-    const b = el("div", "board static dau-mini"), pos = g.board(); b.setAttribute("role", "img"); b.setAttribute("aria-label", "Thế cờ trước nước sai"); dress(b);
+    const b = el("div", "board static dau-mini"), pos = g.board(); b.setAttribute("role", "img"); b.setAttribute("aria-label", "Thế cờ trước nước sai");
     for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
       const c = flip ? 7 - col : col, r = flip ? row : 7 - row, name = FILES[c] + (r + 1), p = pos[7 - r][c];
       const s = el("div", "sq " + ((c + r) % 2 === 0 ? "d" : "l") + (name === m.u.slice(2, 4) ? " no" : name === m.b.slice(2, 4) ? " ok" : name === m.u.slice(0, 2) ? " no" : name === m.b.slice(0, 2) ? " ok" : ""), (col === 0 ? '<span class="lab lr">' + (r + 1) + "</span>" : "") + (row === 7 ? '<span class="lab lf">' + FILES[c] + "</span>" : "") + '<span class="pc"></span>');
@@ -539,6 +521,6 @@
   if (over) { showCard(); const g = gid && duels()[gid]; if (g && g.r !== "w" && !g.a) analyse(gid); }
   engine.boot().catch(() => {});
   reply();
-  return { node: box, refresh: repaint, stop() { saveClock(); token++; clearInterval(beatTimer); window.removeEventListener("pagehide", saveClock); } };
+  return { node: box, refresh() { repaint(); PA.repaintPieces(box); paintSkin(); }, stop() { window.removeEventListener("pamos:banco", paintSkin); saveClock(); token++; clearInterval(beatTimer); window.removeEventListener("pagehide", saveClock); } };
   }
 })();

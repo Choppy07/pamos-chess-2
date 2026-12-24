@@ -127,6 +127,153 @@
     return (marble = "url(\"data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><defs>${defs}</defs><g fill="none" stroke-linecap="round" stroke-linejoin="round">${out}</g></svg>`) + "\")");
   };
 
+  /* ---------- Giao diện bàn cờ: dùng chung cho bài học và thẻ Đấu, nhớ theo máy ----------
+     Mỗi mẫu: màu ô (l, d), hoạ tiết ô đậm (pat, op), khung (frame, f2), màu chữ toạ độ (lab), quân hai bên. */
+  const THEMES = (() => {
+    const sh = (s, d, fill, w) => `<path d="${d}" fill="${fill || s.fill}" stroke="${s.line}" stroke-width="${w || 4}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const ln = (c, d, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w || 3}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const fl = (c, d, o) => `<path d="${d}" fill="${c}"${o ? ` opacity="${o}"` : ""}/>`;
+    const ci = (x, y, r, f, l, w) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"${l ? ` stroke="${l}" stroke-width="${w || 3.5}"` : ""}/>`;
+    const star = (x, y, r, f, l, w) => { let d = ""; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .48 : r; d += (i ? "L" : "M") + (x + q * Math.cos(a)).toFixed(1) + " " + (y + q * Math.sin(a)).toFixed(1); } return `<path d="${d}Z" fill="${f}"${l ? ` stroke="${l}" stroke-width="${w || 3}" stroke-linejoin="round"` : ""}/>`; };
+    const ROOK = "M23 18 L35 18 L35 27 L44 27 L44 18 L56 18 L56 27 L65 27 L65 18 L77 18 L77 42 L23 42 Z", HORSE = "M31 77 C33 66 43 60 46 52 C39 55 31 61 22 57 C13 52 17 42 26 36 C32 30 35 21 45 18 L49 5 L58 17 L68 9 L68 23 C82 32 84 56 72 77 Z";
+    const DRIP = "M23 31 H77 V41 Q74 50 69 42 Q64 36 60 45 Q55 53 50 43 Q45 36 41 46 Q35 53 31 43 Q27 38 23 42 Z";
+    const horseFace = s => eye(s, 45, 34, 4.4) + `<ellipse cx="49" cy="47" rx="4.5" ry="2.8" fill="#FF8FA3" opacity=".8"/>` + ci(24, 47, 2.2, s.eye) + ln(s.eye, "M24 53 Q30 56 35 52", 2.4);
+    const P = Object.assign({}, PIECES, { r: s => base(s) + sh(s, "M29 40 L71 40 L68 77 L32 77 Z") + sh(s, ROOK) + face(s, 50, 57, 9) });
+    const CROSS = "M45 8 L55 8 L55 18 L65 18 L65 28 L55 28 L55 44 L45 44 L45 28 L35 28 L35 18 L45 18 Z";
+
+    /* 1. Tiệm bánh kẹo */
+    const sprinkle = cs => [[28, 87], [38, 84], [49, 88], [60, 84], [71, 87]].map(([x, y], i) => ln(cs[i % cs.length], `M${x - 2} ${y - 1} L${x + 2} ${y + 1}`, 3)).join("");
+    const candy = {
+      p: s => sh(s, "M28 55 H72 L66 92 H34 Z", s.cup) + ln(s.line, "M38 60 L41 88 M62 60 L59 88", 2) + sh(s, "M24 57 C16 46 28 38 32 38 C30 26 42 22 46 23 C52 14 62 22 60 28 C70 28 72 36 69 40 C80 42 82 54 74 58 C68 63 62 58 58 58 C52 63 46 62 42 58 C36 62 28 62 24 57 Z") + ci(51, 17, 7, "#F0405E", s.line, 3) + ln(s.line, "M52 10 Q55 5 60 5", 2.6) + face(s, 50, 42, 9),
+      r: s => P.r(s) + sh(s, DRIP, s.deco, 3) + sprinkle(s.sp),
+      b: s => base(s) + sh(s, "M50 8 C56 16 66 20 64 30 C74 36 74 46 68 50 C76 58 72 70 62 72 H38 C28 70 24 58 32 50 C26 46 26 36 36 30 C34 20 46 18 50 8 Z") + ln(s.deco, "M39 31 Q52 37 62 28 M34 50 Q40 52 44 50", 4) + sh(s, "M32 70 L68 70 L68 78 L32 78 Z", s.deco) + face(s, 50, 54, 8) + sprinkle(s.sp),
+      n: s => base(s) + sh(s, "M42 20 L32 4 L52 14 Z", "#FFD257", 3) + sh(s, HORSE) + ln("#FF8FC4", "M62 20 C72 30 74 40 74 48", 6) + ln("#8FD9FF", "M67 33 C72 46 71 56 68 66", 6) + ln("#FFE07A", "M60 26 C67 38 68 52 63 70", 5) + horseFace(s) + sprinkle(s.sp),
+      q: s => P.q(s) + [[23, 32], [41, 19], [59, 19], [77, 32]].map(([x, y]) => sh(s, `M${x} ${y + 9} C${x - 11} ${y + 1} ${x - 7} ${y - 8} ${x} ${y - 5} C${x + 7} ${y - 8} ${x + 11} ${y + 1} ${x} ${y + 9} Z`, "#F0405E", 2.6) + ln("#4FA65A", `M${x - 4} ${y - 6} L${x} ${y - 4} L${x + 4} ${y - 6}`, 3)).join("") + sprinkle(s.sp),
+      k: s => P.k(s) + ln("#F0405E", "M46 14 L54 10 M46 21 L54 17 M37 26 L43 20 M57 27 L63 20 M46 34 L54 30", 3) + sprinkle(s.sp)
+    };
+
+    /* 4. Giáng sinh: người tuyết và bánh gừng */
+    const hat = (s, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k || 1})">` + sh(s, "M-20 2 C-16 -20 4 -30 24 -14 C14 -14 16 -6 19 2 Z", s.cap) + sh(s, "M-23 0 Q0 -8 22 0 Q25 7 21 9 Q0 2 -21 9 Q-26 6 -23 0 Z", "#FFFFFF", 3) + ci(25, -12, 6, "#FFFFFF", s.line, 3) + "</g>";
+    const icing = s => ln(s.ice, "M26 87 Q30 82 34 87 T42 87 T50 87 T58 87 T66 87 T74 87", 3);
+    const noel = {
+      p: s => s.snow ? `<ellipse cx="50" cy="73" rx="29" ry="20" fill="${s.fill}" stroke="${s.line}" stroke-width="4"/>` + ci(50, 43, 21, s.fill, s.line, 4) + face(s, 50, 42, 8.500) + sh(s, "M50 46 L62 50 L50 51 Z", "#FF9A3D", 2) + sh(s, "M32 58 Q50 67 68 58 L69 66 Q50 75 31 66 Z", s.cap, 3) + ci(50, 80, 2.800, s.line) + hat(s, 49, 26)
+        : sh(s, "M36 60 C20 56 14 66 20 72 C24 76 32 73 34 73 L28 92 H72 L66 73 C68 73 76 76 80 72 C86 66 80 56 64 60 Z") + ci(50, 43, 21, s.fill, s.line, 4) + face(s, 50, 42, 8.500) + ci(50, 72, 3, s.ice) + ci(50, 82, 3, s.ice) + ln(s.ice, "M21 64 L24 71 M79 64 L76 71", 3) + hat(s, 49, 26),
+      r: s => P.r(s) + ln(s.brick, "M36 50 H42 M59 50 H66 M35 70 H43 M57 71 H64", 3) + sh(s, "M21 16 Q29 10 37 16 V26 H43 V16 Q50 10 57 16 V26 H63 V16 Q71 10 79 16 V28 Q74 36 69 30 Q62 26 57 32 Q50 38 44 31 Q37 26 32 32 Q25 36 21 28 Z", s.drip, 3) + (s.snow ? "" : icing(s)),
+      b: s => base(s) + sh(s, "M50 14 L67 36 H61 L75 56 H67 L80 78 H20 L33 56 H25 L39 36 H33 Z") + ln(s.ice, "M41 32 Q50 38 59 32 M33 52 Q38 56 42 53 M58 53 Q62 56 67 52", 3.500) + [[30, 72, "#E4483F"], [70, 72, "#F6B93B"], [58, 40, "#F6B93B"], [42, 42, "#E4483F"]].map(([x, y, f]) => ci(x, y, 3.600, f)).join("") + star(50, 14, 10.500, "#FFD257", s.line) + face(s, 50, 60, 8),
+      n: s => ln(s.line, "M52 20 C48 11 41 12 36 6 M46 13 L35 16 M60 20 C62 11 71 12 76 6 M66 13 L77 16", 7.500) + ln(s.antler, "M52 20 C48 11 41 12 36 6 M46 13 L35 16 M60 20 C62 11 71 12 76 6 M66 13 L77 16", 3.500) + base(s) + sh(s, "M31 77 C33 66 43 60 46 52 C39 55 31 61 22 57 C13 52 17 42 26 36 C32 30 35 22 45 18 C52 14 62 15 68 23 C82 32 84 56 72 77 Z") + sh(s, "M66 24 Q82 14 84 26 Q80 34 70 32 Z") + horseFace(s) + ci(21, 46, 6, "#F0402F", s.line, 3) + sh(s, "M34 68 Q52 78 74 67 L75 75 Q52 86 31 76 Z", s.cap, 3) + (s.snow ? "" : icing(s)),
+      q: s => P.q(s) + [[23, 32, "#E4483F"], [41, 19, "#F6B93B"], [59, 19, "#4FA65A"], [77, 32, "#E4483F"]].map(([x, y, f]) => ci(x, y, 7, f, s.line, 3) + ci(x - 2, y - 2.500, 1.800, "#fff")).join("") + icing(Object.assign({}, s, { ice: s.trim })),
+      k: s => P.k(s) + sh(s, CROSS, "#FFFFFF") + ln("#E4483F", "M46.500 15 L53.500 10 M46.500 22 L53.500 17 M37 26 L42 20 M58 26 L63 20 M46.500 36 L53.500 31", 3.200) + sh(s, "M24 78 Q50 70 76 78 Q80 86 75 89 Q50 81 25 89 Q20 85 24 78 Z", "#FFFFFF", 3)
+    };
+
+    /* 5. Vũ trụ: phi hành gia và người ngoài hành tinh */
+    const glassFace = (s, x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#2B3468" stroke="${s.line}" stroke-width="3"/>` + ln("#7F8FD8", `M${x + rx * .45} ${y - ry * .62} Q${x + rx * .75} ${y - ry * .35} ${x + rx * .72} ${y}`, 2.4) + face({ eye: "#FFFFFF", shine: "#2B3468", mouth: "#FFFFFF" }, x, y - 2, rx * .42);
+    const lights = s => [[29, "#FFD257"], [43, "#FF7F8E"], [57, "#7FE3FF"], [71, "#8BE28B"]].map(([x, f]) => ci(x, 86, 2.800, f)).join("");
+    const space = {
+      p: s => s.astro ? base(s) + sh(s, "M32 77 Q34 60 50 60 Q66 60 68 77 Z") + ci(50, 39, 24, s.fill, s.line, 4) + ln(s.line, "M70 24 L78 12", 3) + ci(79, 11, 4, "#FF7F8E", s.line, 2.4) + glassFace(s, 50, 41, 18, 15) + ln("#5B8DEF", "M43 70 H50", 4) + ci(58, 70, 2.600, "#FF7F8E")
+        : base(s) + ln(s.line, "M38 24 Q34 14 27 10 M62 24 Q66 14 73 10", 4) + ci(26, 9, 5, s.deco, s.line, 3) + ci(74, 9, 5, s.deco, s.line, 3) + sh(s, "M33 77 Q42 70 41 60 H59 Q58 70 67 77 Z") + sh(s, "M50 18 C74 18 82 34 74 50 C68 62 58 66 50 66 C42 66 32 62 26 50 C18 34 26 18 50 18 Z") + [[37, 40], [63, 40]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="8" ry="9.500" fill="#fff"/>` + ci(x + (x < 50 ? 1.500 : -1.500), y + 1, 4.600, s.line)).join("") + ln("#fff", "M44 54 Q50 59 56 54", 2.800),
+      r: s => P.r(s) + ci(33, 34, 3, "#FFD257") + ci(50, 35, 3, "#7FE3FF") + ci(67, 34, 3, "#FF7F8E") + lights(s),
+      b: s => sh(s, "M36 48 L16 74 V86 L38 78 Z", s.deco) + sh(s, "M64 48 L84 74 V86 L62 78 Z", s.deco) + sh(s, "M40 80 H60 L64 92 H36 Z", "#FFB13D") + sh(s, "M50 5 C70 22 73 52 66 82 H34 C27 52 30 22 50 5 Z") + sh(s, "M50 5 C58 12 63 20 66 30 H34 C37 20 42 12 50 5 Z", s.deco) + glassFace(s, 50, 51, 14, 13) + ln(s.deco, "M36 73 H64", 4),
+      n: s => P.n(s) + star(63, 62, 7, "#FFD257") + `<ellipse cx="45" cy="36" rx="38" ry="35" fill="#CFE6FF" fill-opacity=".28" stroke="${s.glass}" stroke-width="3"/>` + ln("#FFFFFF", "M17 28 Q21 15 33 9", 4) + lights(s),
+      q: s => P.q(s) + [[23, 32], [41, 18], [59, 18], [77, 32]].map(([x, y]) => star(x, y, 10, "#FFD257", s.line, 2.600)).join("") + lights(s),
+      k: s => P.k(s) + ln(s.line, "M17 66 C6 78 26 84 50 82 C74 84 94 78 83 66", 9) + ln("#FFD257", "M17 66 C6 78 26 84 50 82 C74 84 94 78 83 66", 4)
+    };
+
+    /* 6. Trà sữa trân châu */
+    const boba = (s, ys) => (ys || [[30, 87], [39, 85], [48, 88], [57, 85], [66, 88], [73, 87]]).map(([x, y]) => ci(x, y, 3.400, s.boba)).join("");
+    const tea = {
+      p: s => ln(s.line, "M56 30 L64 4", 9) + ln(s.straw, "M56 30 L64 4", 4.500) + sh(s, "M28 44 H72 L66 92 H34 Z") + sh(s, "M25 45 Q25 24 50 24 Q75 24 75 45 Z", s.lid) + boba(s, [[40, 86], [48, 83], [56, 87], [61, 81], [42, 78]]) + face(s, 50, 59, 9),
+      r: s => P.r(s) + sh(s, DRIP, s.deco, 3) + boba(s),
+      b: s => P.b(s) + boba(s),
+      n: s => P.n(s) + sh(s, "M52 14 L49 5 L58 17 L68 9 L68 22 Z", s.deco, 3) + boba(s),
+      q: s => P.q(s) + [[23, 32], [41, 19], [59, 19], [77, 32]].map(([x, y]) => ci(x, y, 7, s.boba, s.line, 3) + ci(x - 2, y - 2.500, 2, "#fff")).join("") + boba(s),
+      k: s => P.k(s) + boba(s)
+    };
+
+    const list = [
+      { id: "keo", name: "Bánh kẹo", mark: "#FFC21A", f2: "#A8456F", l: "#FFF0F4", d: "#F3A9C3", lab: ["#B4577F", "#FFFFFF"], frame: "#D96C98", art: candy,
+        pat: [18, 50, 82].map((x, i) => ci(x, [22, 52, 80][i], 4, "#fff")).join("") + ci(80, 20, 3, "#fff") + ci(20, 80, 3, "#fff"), op: .35,
+        w: { fill: "#FFFFFF", line: "#A03D68", eye: "#5E1D3A", shine: "#fff", deco: "#FF9CC0", cup: "#FFD9A8", sp: ["#FF7FAA", "#6CC7F2", "#FFC53D"] }, b: { fill: "#7A3B5E", line: "#35102A", eye: "#fff", shine: "#35102A", deco: "#FFB7D2", cup: "#A8623E", sp: ["#FFD257", "#8FE3FF", "#FF9CC0"] } },
+      { id: "noel", name: "Giáng sinh", mark: "#FFC21A", f2: "#7F211C", l: "#F6FAFC", d: "#7FB49A", lab: ["#4E8069", "#FFFFFF"], frame: "#B23A34", art: noel, pat: ln("#fff", "M50 22 V78 M26 36 L74 64 M74 36 L26 64 M43 28 L50 34 L57 28 M43 72 L50 66 L57 72", 4), op: .32,
+        w: { snow: 1, fill: "#FFFFFF", line: "#41607B", eye: "#25384A", shine: "#fff", deco: "#E4483F", cap: "#E4483F", ice: "#BBD6EA", brick: "#BBD6EA", drip: "#D6E8F5", antler: "#C48A52", trim: "#E4483F" }, b: { fill: "#A2602F", line: "#43210D", eye: "#FFFFFF", shine: "#43210D", deco: "#FFFFFF", cap: "#3F9A5A", ice: "#FFFFFF", brick: "#FFFFFF", drip: "#FFFFFF", antler: "#E9C39A", trim: "#FFFFFF" } },
+      { id: "vutru", name: "Vũ trụ", mark: "#FFC83D", f2: "#1E1745", l: "#E9E5FB", d: "#8478C9", lab: ["#5D50A8", "#FFFFFF"], frame: "#352C6B", art: space, pat: star(24, 26, 9, "#fff") + star(76, 70, 7, "#fff") + ci(70, 24, 3, "#fff") + ci(30, 74, 3, "#fff") + ci(50, 50, 2.400, "#fff"), op: .4,
+        w: { astro: 1, fill: "#FFFFFF", line: "#3A3F66", eye: "#262B4D", shine: "#fff", deco: "#5B8DEF", glass: "#7C9BD6" }, b: { fill: "#1F7A5C", line: "#08271D", eye: "#fff", shine: "#08271D", deco: "#A6F07A", glass: "#BFE6FF" } },
+      { id: "tra", name: "Trà sữa", mark: "#2FA79B", f2: "#5E3B22", l: "#FBF1E3", d: "#CFA782", lab: ["#96693F", "#FFFFFF"], frame: "#8B5E3C", art: tea, pat: "", op: 0,
+        w: { fill: "#FFFAF0", line: "#80573A", eye: "#4E311D", shine: "#fff", deco: "#F4C58B", boba: "#5A3A28", straw: "#FF9C8A", lid: "#FFFFFF" }, b: { fill: "#6B432E", line: "#28150B", eye: "#fff", shine: "#28150B", deco: "#D9A877", boba: "#28150B", straw: "#8FD6B4", lid: "#C99B73" } }
+    ];
+    list.forEach(t => [t.w, t.b].forEach(s => { s.mouth = s.eye; }));
+    return list;
+  })();
+  const BOARDS = [
+    { id: "vui", name: "Vui tươi", l: "#FBF0D4", d: "#8CC474", draw: code => PA.pieceSVG(code) },
+    { id: "hiepsi", name: "Hiệp sĩ", l: "#E3E6EA", d: "#2B2A2E", draw: code => PA.knightSVG(code) }
+  ].concat(THEMES);
+  const BAN_KEY = "pamos-ban-co", boardCache = {};
+  const readBoard = () => { let id = null; try { id = localStorage.getItem(BAN_KEY); } catch (err) { /* dùng mặc định */ } return BOARDS.find(b => b.id === id) || BOARDS[0]; };
+  let ban = readBoard();
+  PA.boardName = () => ban.name;
+  PA.boardPiece = (code, t) => {
+    t = t || ban;
+    if (t.draw) return t.draw(code);
+    const key = t.id + code;
+    return boardCache[key] || (boardCache[key] = `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${t.art[code.toLowerCase()](code === code.toUpperCase() ? t.w : t.b)}</svg>`);
+  };
+  /* Đặt quân vào ô: chỉ vẽ lại khi khác quân hoặc khác giao diện. */
+  PA.setPiece = (p, code) => {
+    if ((p.dataset.code || "") === (code || "") && (!code || p.dataset.ban === ban.id)) return;
+    p.dataset.code = code || ""; p.dataset.ban = ban.id;
+    p.innerHTML = code ? PA.boardPiece(code) : "";
+    p.style.animationDelay = code ? (-Math.random() * 6).toFixed(2) + "s" : "";
+    p.className = "pc" + (code ? " on " + (code === code.toUpperCase() ? "w" : "b") : "");
+  };
+  PA.repaintPieces = host => (host || document).querySelectorAll(".board .pc.on").forEach(p => PA.setPiece(p, p.dataset.code));
+  const svgUrl = s => "url(\"data:image/svg+xml," + encodeURIComponent(s) + "\")";
+  function applyBoard() {
+    const root = document.documentElement, t = ban, set = (k, v) => (v ? root.style.setProperty(k, v) : root.style.removeProperty(k)), own = !t.draw;
+    if (t.id === "vui") delete root.dataset.ban; else root.dataset.ban = t.id;
+    set("--b-l", own && t.l); set("--b-d", own && t.d); set("--b-f", own && t.frame); set("--b-f2", own && t.f2); set("--b-mark", own && t.mark);
+    set("--b-tl", own && t.lab[0]); set("--b-td", own && t.lab[1]);
+    set("--b-img", t.id === "hiepsi" ? PA.marbleBoard() : own ? (t.pat ? svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g opacity="${t.op}">${t.pat}</g></svg>`) : "none") : "");
+    PA.repaintPieces();
+    window.dispatchEvent(new Event("pamos:banco"));
+  }
+  PA.setBoard = id => { ban = BOARDS.find(b => b.id === id) || BOARDS[0]; try { localStorage.setItem(BAN_KEY, ban.id); } catch (err) { /* không lưu được thì thôi */ } applyBoard(); };
+  /* Đổi ở trang khác (hoặc bấm nút quay lại) thì trang này cũng đổi theo. */
+  const syncBoard = () => { const b = readBoard(); if (b !== ban) { ban = b; applyBoard(); } };
+  window.addEventListener("pageshow", syncBoard);
+  window.addEventListener("storage", e => { if (e.key === BAN_KEY) syncBoard(); });
+  applyBoard();
+
+  /* Bảng chọn giao diện, có hình xem trước. */
+  PA.pickBoard = opener => {
+    if (document.querySelector(".modal")) return;
+    const el = PA.el, back = el("div", "modal-back"), box = el("div", "modal ban-modal"), grid = el("div", "ban-grid"), x = el("button", "modal-x", "✕");
+    box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Chọn giao diện cờ");
+    x.type = "button"; x.setAttribute("aria-label", "Đóng");
+    const close = () => { back.remove(); document.removeEventListener("keydown", key); if (opener && opener.isConnected) opener.focus({ preventScroll: true }); };
+    const key = e => {
+      if (e.key === "Escape") close();
+      if (e.key !== "Tab") return;
+      const all = [...box.querySelectorAll("button")], i = all.indexOf(document.activeElement), to = e.shiftKey ? (i <= 0 ? all.length - 1 : -1) : (i === all.length - 1 ? 0 : -1);
+      if (to >= 0) { e.preventDefault(); all[to].focus(); }
+    };
+    BOARDS.forEach(t => {
+      const on = t === ban, b = el("button", "ban-opt" + (on ? " on" : "")); b.type = "button"; b.setAttribute("aria-pressed", String(on));
+      let s = "";
+      ["nbqp", "PKBN"].forEach((row, r) => [...row].forEach((code, q) => {
+        s += `<rect x="${q * 100}" y="${r * 100}" width="100.5" height="100.5" fill="${(r + q) % 2 ? t.d : t.l}"/>` + ((r + q) % 2 && t.pat ? `<g transform="translate(${q * 100} ${r * 100})" opacity="${t.op}">${t.pat}</g>` : "")
+          + PA.boardPiece(code, t).replace("<svg ", `<svg x="${q * 100 + 4}" y="${r * 100 + 4}" width="92" height="92" `);
+      }));
+      b.innerHTML = `<svg viewBox="0 0 400 200" aria-hidden="true">${s}</svg><span>${t.name}${on ? " ✓" : ""}</span>`;
+      b.addEventListener("click", () => { PA.setBoard(t.id); close(); });
+      grid.appendChild(b);
+    });
+    box.append(x, el("h2", null, "🎨 Chọn giao diện cờ"), grid, el("p", "src", "Dùng chung cho bài học và thẻ Đấu trên máy này."));
+    back.appendChild(box); document.body.appendChild(back);
+    x.addEventListener("click", close); back.addEventListener("click", e => { if (e.target === back) close(); });
+    document.addEventListener("keydown", key);
+    grid.querySelector(".on").focus({ preventScroll: true });
+  };
+
   /* ---------- Hình chiến thắng ở thẻ Đấu: càng thắng mức cao càng nhiều sao, nền đổi màu ---------- */
   const WIN_SKY = [["#8FE0CC", "#FFF2C2", "#2B8573"], ["#F9BFA0", "#FFF3C4", "#B4532A"], ["#7ED0F7", "#D8F3C4", "#3F9A46"], ["#5B8DEF", "#BFE3FF", "#2F62C9"], ["#8A63E8", "#F0C9FF", "#6B3FC4"], ["#E8565B", "#FFD9A0", "#B9303A"], ["#1F2A5C", "#7A4FD0", "#C98A00"]];
   let winNo = 0;
