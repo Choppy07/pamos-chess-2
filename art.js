@@ -33,15 +33,6 @@
     k: s => base(s) + shape(s, "M45 8 L55 8 L55 18 L65 18 L65 28 L55 28 L55 44 L45 44 L45 28 L35 28 L35 18 L45 18 Z", s.deco) +
       shape(s, "M29 77 C14 58 24 36 50 44 C76 36 86 58 71 77 Z") + face(s, 50, 60, 9)
   };
-  const cache = {};
-  PA.pieceSVG = function (code) {
-    if (!cache[code]) {
-      const color = code === code.toUpperCase() ? "w" : "b";
-      cache[code] = `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${PIECES[code.toLowerCase()](SKIN[color])}</svg>`;
-    }
-    return cache[code];
-  };
-
   /* ---------- Avatar con vật ---------- */
   const INK = "#3B2A20";
   const c = (x, y, r, f, ex) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${ex || ""}/>`;
@@ -189,7 +180,32 @@
       k: s => P.k(s) + boba(s)
     };
 
+    /* 0. Rồng lửa (mặc định): Trắng là phe rồng băng, Đen là phe rồng lửa. Nét gãy góc, mắt phát sáng. */
+    const glow = (s, d, w) => ln(s.glow, d, w + 3.500).replace("/>", ` opacity="${s.rim}"/>`) + ln(s.hot, d, w);
+    const gem = (s, x, y, r) => sh(s, `M${x} ${y - r * 1.3} L${x + r} ${y} L${x} ${y + r * 1.3} L${x - r} ${y} Z`, s.glow, 2.500) + fl(s.hot, `M${x} ${y - r * .75} L${x + r * .5} ${y} L${x} ${y + r * .2} L${x - r * .5} ${y} Z`);
+    const slit = (s, x, y, k) => `<g class="eyes">` + [1, -1].map(m => fl(s.glow, `M${x - m * 3 * k} ${y + 2.500 * k} L${x - m * 15 * k} ${y - 5 * k} L${x - m * 13 * k} ${y + 4 * k} Z`) + fl(s.hot, `M${x - m * 5.500 * k} ${y + 2 * k} L${x - m * 12.500 * k} ${y - 2.200 * k} L${x - m * 11.500 * k} ${y + 2.400 * k} Z`)).join("") + "</g>";
+    const plinth = s => sh(s, "M17 93 L21 81 L32 75 L68 75 L79 81 L83 93 Z") + fl(s.shade, "M56 77 L67 77 L77.500 82 L80 91 L60 91 Z") + glow(s, "M31 85 H69", 2.600);
+    const DRAGON = "M31 42 L42 31 L58 31 L69 42 L68 55 L58 73 L42 73 L32 55 Z";
+    const dragonFace = s => sh(s, DRAGON) + fl(s.shade, "M58 33 L67 43 L66 54.500 L57 71 L52 71 L60 52 Z") + fl(s.shade, "M50 33 L55 43 L50 58 L45 43 Z") + slit(s, 50, 51, 1.050) + ln(s.line, "M45 63 L46.500 65 M55 63 L53.500 65", 2.600) + ln(s.line, "M41 69 L50 71.500 L59 69", 2.200);
+    const drake = {
+      p: s => plinth(s) + sh(s, "M36 76 L41 60 L59 60 L64 76 Z", s.shade) + sh(s, "M34 38 L20 25 L30 50 Z M66 38 L80 25 L70 50 Z", s.deco, 3.500) + sh(s, "M50 15 L57 26 L67 31 L71 45 L63 61 L50 67 L37 61 L29 45 L33 31 L43 26 Z")
+        + fl(s.shade, "M52 20 L56 28 L65.500 32.500 L69 45 L61.500 59.500 L52 64 L57 45 Z") + ln(s.shade, "M50 23 V36", 3.500) + sh(s, "M33 40 L50 46 L67 40 L64 54 L50 60 L36 54 Z", s.dark, 2.500) + slit(s, 50, 52, 1),
+      r: s => plinth(s) + sh(s, "M31 45 H69 L71 76 H29 Z") + fl(s.shade, "M58 47 H67.500 L69 74 H60 Z") + sh(s, "M22 14 L34 20 V29 H42 V18 L50 10 L58 18 V29 H66 V20 L78 14 V42 L70 49 H30 L22 42 Z") + fl(s.shade, "M66 32 L76 19 V41 L69 47 H58 Z") + glow(s, "M35 37 V41 M50 35 V41 M65 37 V41", 3) + sh(s, "M40 76 V63 L50 54 L60 63 V76 Z", s.glow, 3) + fl(s.hot, "M45 74.500 V67 L50 61 L55 67 V74.500 Z"),
+      b: s => plinth(s) + sh(s, "M50 9 L69 37 L63 56 L69 77 H31 L37 56 L31 37 Z") + fl(s.shade, "M52 14 L67 37 L61 56 L66 75 H55 L58 50 Z") + glow(s, "M59 24 L46 36", 3.200) + sh(s, "M36 45 L50 40 L64 45 L59 61 L50 65 L41 61 Z", s.dark, 3) + slit(s, 50, 52, .85) + gem(s, 50, 10, 5.500),
+      n: s => plinth(s) + sh(s, "M66 27 L86 24 L76 40 L91 44 L78 55 L89 64 L72 69 Z", s.deco, 3.500) + sh(s, "M48 25 L62 3 L64 26 Z", s.horn) + sh(s, "M57 28 L82 9 L71 33 Z", s.horn)
+        + sh(s, "M18 44 L38 47 L27 60 L15 57 Z", s.glow, 3) + fl(s.hot, "M20 47 L32 49 L25 56 L18 54.500 Z")
+        + sh(s, "M31 77 L38 65 L48 56 L36 61 L25 65 L20 58 L38 48 L17 46 L10 37 L20 28 L36 23 L50 18 L66 25 L77 43 L77 62 L71 77 Z") + fl(s.shade, "M60 25 L65 27.500 L75 44 L75 62 L69.500 75 L55 75 L64 56 Z")
+        + ln(s.shade, "M41 68 L52 71 M47 60 L57 63", 3) + fl("#fff", "M20 46.200 L25.500 46.900 L22.500 52 Z M30 47.200 L35 47.800 L31.500 51.500 Z") + ln(s.line, "M17 36 L20 34.500", 3) + ln(s.line, "M31 30 L47 27", 3.200)
+        + `<g class="eyes">` + fl(s.glow, "M32 40 L48 30 L46 40 L39 42.500 Z") + fl(s.hot, "M37 38.800 L45.500 33.500 L44 38.800 L39.500 40.500 Z") + "</g>",
+      q: s => plinth(s) + sh(s, "M30 77 L14 27 L32 47 L33 16 L45 42 L50 7 L55 42 L67 16 L68 47 L86 27 L70 77 Z") + fl(s.shade, "M55 46 L66 23 L66.500 52 L81 35 L68.500 75 H56 Z") + sh(s, "M28 64 L72 64 L69 77 L31 77 Z", s.deco, 3.500) + [[15, 27, 4.500], [33, 16, 4.500], [50, 9, 5.500], [67, 16, 4.500], [85, 27, 4.500]].map(g => gem(s, ...g)).join("") + gem(s, 50, 61, 9),
+      k: s => plinth(s) + sh(s, "M45 3 H55 V10 H64 V19 H55 V34 H45 V19 H36 V10 H45 Z", s.glow, 3.500) + fl(s.hot, "M48 6 H52 V13 H61 V16 H52 V30 H48 V16 H39 V13 H48 Z")
+        + sh(s, "M35 48 L20 44 L10 19 L25 31 L42 36 Z", s.horn) + sh(s, "M65 48 L80 44 L90 19 L75 31 L58 36 Z", s.horn) + sh(s, "M32 58 L18 56 L30 67 Z M68 58 L82 56 L70 67 Z", s.deco, 3.500) + `<g transform="translate(-5 .5) scale(1.1 1.04)">` + dragonFace(s) + "</g>"
+    };
+
     const list = [
+      { id: "rong", name: "Rồng lửa", mark: "#FFB020", f2: "#0B0D13", l: "#D3DBE6", d: "#5A6B84", lab: ["#4B5B73", "#E6ECF5"], frame: "#1E2330", art: drake,
+        pat: ln("#fff", "M0 50 Q25 72 50 50 Q75 72 100 50 M-25 25 Q0 47 25 25 Q50 47 75 25 Q100 47 125 25 M-25 75 Q0 97 25 75 Q50 97 75 75 Q100 97 125 75 M0 0 Q25 22 50 0 Q75 22 100 0", 3), op: .13,
+        w: { fill: "#F7FBFF", shade: "#BCD5EC", line: "#16304D", glow: "#1C9BF0", hot: "#BFF0FF", deco: "#7CC8F5", horn: "#DCEBF8", dark: "#16304D", rim: 1 }, b: { fill: "#3B3440", shade: "#262029", line: "#0E0A10", glow: "#FF5A1F", hot: "#FFD65A", deco: "#B5281C", horn: "#8A7A78", dark: "#120D14", rim: .5 } },
       { id: "keo", name: "Bánh kẹo", mark: "#FFC21A", f2: "#A8456F", l: "#FFF0F4", d: "#F3A9C3", lab: ["#B4577F", "#FFFFFF"], frame: "#D96C98", art: candy,
         pat: [18, 50, 82].map((x, i) => ci(x, [22, 52, 80][i], 4, "#fff")).join("") + ci(80, 20, 3, "#fff") + ci(20, 80, 3, "#fff"), op: .35,
         w: { fill: "#FFFFFF", line: "#A03D68", eye: "#5E1D3A", shine: "#fff", deco: "#FF9CC0", cup: "#FFD9A8", sp: ["#FF7FAA", "#6CC7F2", "#FFC53D"] }, b: { fill: "#7A3B5E", line: "#35102A", eye: "#fff", shine: "#35102A", deco: "#FFB7D2", cup: "#A8623E", sp: ["#FFD257", "#8FE3FF", "#FF9CC0"] } },
@@ -204,9 +220,9 @@
     return list;
   })();
   const BOARDS = [
-    { id: "vui", name: "Vui tươi", l: "#FBF0D4", d: "#8CC474", draw: code => PA.pieceSVG(code) },
+    THEMES[0],
     { id: "hiepsi", name: "Hiệp sĩ", l: "#E3E6EA", d: "#2B2A2E", draw: code => PA.knightSVG(code) }
-  ].concat(THEMES);
+  ].concat(THEMES.slice(1));
   const BAN_KEY = "pamos-ban-co", boardCache = {};
   const readBoard = () => { let id = null; try { id = localStorage.getItem(BAN_KEY); } catch (err) { /* dùng mặc định */ } return BOARDS.find(b => b.id === id) || BOARDS[0]; };
   let ban = readBoard();
@@ -217,6 +233,8 @@
     const key = t.id + code;
     return boardCache[key] || (boardCache[key] = `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${t.art[code.toLowerCase()](code === code.toUpperCase() ? t.w : t.b)}</svg>`);
   };
+  /* Quân của mẫu mặc định, cho bàn cờ nhỏ trên thẻ buổi học. */
+  PA.pieceSVG = code => PA.boardPiece(code, BOARDS[0]);
   /* Đặt quân vào ô: chỉ vẽ lại khi khác quân hoặc khác giao diện. */
   PA.setPiece = (p, code) => {
     if ((p.dataset.code || "") === (code || "") && (!code || p.dataset.ban === ban.id)) return;
@@ -229,7 +247,7 @@
   const svgUrl = s => "url(\"data:image/svg+xml," + encodeURIComponent(s) + "\")";
   function applyBoard() {
     const root = document.documentElement, t = ban, set = (k, v) => (v ? root.style.setProperty(k, v) : root.style.removeProperty(k)), own = !t.draw;
-    if (t.id === "vui") delete root.dataset.ban; else root.dataset.ban = t.id;
+    root.dataset.ban = t.id;
     set("--b-l", own && t.l); set("--b-d", own && t.d); set("--b-f", own && t.frame); set("--b-f2", own && t.f2); set("--b-mark", own && t.mark);
     set("--b-tl", own && t.lab[0]); set("--b-td", own && t.lab[1]);
     set("--b-img", t.id === "hiepsi" ? PA.marbleBoard() : own ? (t.pat ? svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g opacity="${t.op}">${t.pat}</g></svg>`) : "none") : "");
