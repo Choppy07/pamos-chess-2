@@ -189,7 +189,7 @@
     if (isObj(src)) Object.keys(src).forEach(id => {
       const g = src[id];
       if (!/^d[a-z0-9]{4,24}$/.test(id) || !isObj(g) || !["w", "l", "d"].includes(g.r)) return;
-      const x = out[id] = { t: Number(g.t) || 0, f: pick(/^[\w\/ -]*$/, g.f, 100), me: g.me === "b" ? "b" : "w", lo: Number(g.lo) || 0, r: g.r, h: pick(/^[a-z0-9]*$/, g.h, 8), n: Number(g.n) || 0, hp: Number(g.hp) || 0, mv: pick(/^[a-h1-8qrbn ]*$/, g.mv, 4000) };
+      const x = out[id] = { t: Number(g.t) || 0, f: pick(/^[\w\/ -]*$/, g.f, 100), me: g.me === "b" ? "b" : "w", lo: Number(g.lo) || 0, r: g.r, h: pick(/^[a-z0-9]*$/, g.h, 8), n: Number(g.n) || 0, tc: Number(g.tc) || 0, hp: Number(g.hp) || 0, mv: pick(/^[a-h1-8qrbn ]*$/, g.mv, 4000) };
       if (Array.isArray(g.a)) {
         x.a = g.a.slice(0, 5).filter(isObj).map(m => ({ i: Number(m.i) || 0, k: ["b", "m"].includes(m.k) ? m.k : "s", s: pick(/^[\w+#=-]*$/, m.s, 10), u: pick(/^[a-h1-8qrbn]*$/, m.u, 5), bs: pick(/^[\w+#=-]*$/, m.bs, 10), b: pick(/^[a-h1-8qrbn]*$/, m.b, 5), p: pct(m.p), q: pct(m.q) }));
         x.key = Number.isInteger(g.key) ? g.key : -1; x.e = pct(g.e);

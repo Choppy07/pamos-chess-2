@@ -81,8 +81,54 @@
     return `<svg viewBox="0 0 100 100" aria-hidden="true">${knight}<path d="M31 70 Q50 80 73 68 L74 77 Q51 89 30 79 Z" fill="#F2545B" stroke="#6B4528" stroke-width="3" stroke-linejoin="round"/><path d="M66 76 L76 94 L62 90 L58 80 Z" fill="#F2545B" stroke="#6B4528" stroke-width="3" stroke-linejoin="round"/></svg>`;
   };
 
+  /* ---------- Giao diện "Hiệp sĩ" ở thẻ Đấu: quân thời trung cổ trên bàn đá cẩm thạch ---------- */
+  const KNIGHT_SKIN = { w: { f: "#F4F2EE", s: "#CFCBC4", d: "#55514C", o: "#2E2B29" }, b: { f: "#A09C98", s: "#77736F", d: "#2B2928", o: "#141313" } };
+  const knightCache = {};
+  PA.knightSVG = code => {
+    if (knightCache[code]) return knightCache[code];
+    const k = KNIGHT_SKIN[code === code.toUpperCase() ? "w" : "b"], O = `stroke="${k.o}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`, T = `stroke="${k.o}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"`;
+    const f = (d, ex) => `<path d="${d}" fill="${k.f}" ${ex == null ? O : ex}/>`, s = d => `<path d="${d}" fill="${k.s}"/>`, dk = d => `<path d="${d}" fill="${k.d}"/>`, ln = d => `<path d="${d}" fill="none" ${T}/>`;
+    const gem = (x, y, r) => `<path d="M${x} ${y - r} L${x + r * .8} ${y} L${x} ${y + r} L${x - r * .8} ${y} Z" fill="${k.d}"/>`;
+    const base = (l, r) => f(`M${l} 92 V87 Q${l} 81 ${l + 7} 81 H${r - 7} Q${r} 81 ${r} 87 V92 Z`) + s(`M${r - 13} 82.5 H${r - 7} Q${r - 1.5} 82.5 ${r - 1.5} 87 V90.5 H${r - 13} Z`);
+    const art = {
+      p: () => f("M36 82 C41 76 41 71 39 65 H61 C59 71 59 76 64 82 Z") + s("M54 66 H59.5 C58 72 58 76 61.5 80.5 H54 Z") + f("M31 63 V48 C31 34 39 26 50 26 C61 26 69 34 69 48 V63 C63 68 57 70 50 70 C43 70 37 68 31 63 Z") + s("M58 28.5 C64.5 32 67.5 39 67.5 48 V62 C64 65 61 66.500 58 67.400 Z")
+        + dk("M35 47 H46.500 V54 C42 54 38 53 35 51 Z M65 47 H53.500 V54 C58 54 62 53 65 51 Z") + ln("M31 43 H69") + f("M46.500 24 H53.500 V68 L50 71 L46.500 68 Z", T) + [60, 64].map(y => `<circle cx="40.5" cy="${y}" r="1.4" fill="${k.d}"/><circle cx="59.5" cy="${y}" r="1.4" fill="${k.d}"/>`).join("") + base(30, 70),
+      r: () => f("M32 82 L35 42 H65 L68 82 Z") + s("M56 43 H63.600 L66.300 80.500 H56 Z") + f("M27 16 H37 V24 H45 V16 H55 V24 H63 V16 H73 V37 L66 44 H34 L27 37 Z") + s("M62 25.500 H64.500 V17.500 H71.500 V36.400 L65.400 42.500 H62 Z") + ln("M28 34 H72")
+        + dk("M43 81 V65 C43 60 46 57.500 50 57.500 C54 57.500 57 60 57 65 V81 Z") + ln("M50 58 V81 M43 69 H57") + ln("M37 51 H43 M58 50 H63 M36 60 H40 M61 62 H65 M36.500 71 H40 M46 48 H52") + base(25, 75),
+      n: () => f("M35 82 C34 69 45 64 48 53 C42 57 36 58 30 62 C24 66 16 61 18 53 C20 45 27 41 29 34 C30 27 34 22 40 19 L41 9 L50 17 C68 19 79 35 78 57 C78 67 74 74 74 82 Z") + s("M52 18.700 C67 22 77 37 76.400 57 C76 66 72.800 73 72.500 80.500 H61 C69 62 68 36 52 18.700 Z")
+        + ln("M58 25 C63 27 66 30 68 34 M64 36 C68 39 70 42 71 47 M67 50 C70 53 71 57 71 61") + `<ellipse cx="41" cy="33" rx="3.4" ry="4" fill="${k.o}"/><circle cx="42" cy="31.600" r="1.200" fill="#fff"/>` + `<circle cx="23.500" cy="54" r="1.800" fill="${k.o}"/>`
+        + ln("M22 60 C26 59 28 58 30 56") + `<path d="M31 41 L38 55 M31 41 C37 45 46 46 52 42 M52 42 L45 21" fill="none" stroke="${k.d}" stroke-width="4" stroke-linecap="round"/>` + `<circle cx="52" cy="42" r="3.600" fill="${k.f}" ${T}/><circle cx="31.500" cy="41.500" r="2.800" fill="${k.f}" ${T}/>` + gem(54, 72, 5) + gem(44, 75, 3.400) + gem(64, 75, 3.400) + base(29, 78),
+      b: () => f("M37 82 L35 70 H65 L63 82 Z") + s("M56 71 H63.400 L61.800 80.500 H56 Z") + f("M50 15 C67 29 73 44 66 62 H34 C27 44 33 29 50 15 Z") + s("M54 20.500 C66 31 71 45 65 60.500 H57 C63 46 62 32 54 20.500 Z") + `<circle cx="50" cy="13" r="4.600" fill="${k.f}" ${O}/>`
+        + dk("M47.600 34 H52.400 V40.600 H59 V45.400 H52.400 V54 H47.600 V45.400 H41 V40.600 H47.600 Z") + f("M31 61 H69 V71 H31 Z") + s("M60 62.500 H67.500 V69.500 H60 Z") + gem(39, 66, 3.600) + gem(50, 66, 3.600) + gem(61, 66, 3.600) + base(28, 72),
+      q: () => f("M27 66 L15 36 L32 49 L33 24 L45 44 L50 18 L55 44 L67 24 L68 49 L85 36 L73 66 Z") + s("M66 28.500 L66.600 52 L81.500 40.500 L72 64.500 H61 Z") + [[15, 34], [33, 22], [50, 16], [67, 22], [85, 34]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4.600" fill="${k.f}" ${O}/>`).join("")
+        + gem(50, 56, 5.400) + gem(37, 58, 3.800) + gem(63, 58, 3.800) + f("M27 65 H73 L69 82 H31 Z") + s("M61 66.500 H71 L67.800 80.500 H61 Z") + ln("M30 73.500 H70") + base(25, 75),
+      k: () => f("M46 5 H54 V12 H61 V20 H54 V30 H46 V20 H39 V12 H46 Z") + s("M51 6.500 H52.500 V13.500 H59.500 V18.500 H52.500 V28 H51 Z") + f("M50 39 C42 24 14 25 15 46 C16 57 26 60 29 69 H71 C74 60 84 57 85 46 C86 25 58 24 50 39 Z") + s("M63 28.500 C75 27.500 84 34 83.500 46 C83 55 73 59 70 67.500 H61 C64 56 77 52 74 40 C72.600 34 68 30 63 28.500 Z")
+        + ln("M22 47 C22 38 30 34 38 38 M78 47 C78 38 70 34 62 38") + f("M39 41 H61 V52 C61 59 56 63 50 66 C44 63 39 59 39 52 Z", T) + dk("M40 42 H50 V52.500 H40 Z M50 52.500 H60 C60 58 55.500 61.800 50 64.600 Z") + f("M28 68 H72 L69 82 H31 Z") + s("M61 69.500 H70 L67.700 80.500 H61 Z") + gem(39, 75, 3.800) + gem(50, 75, 3.800) + gem(61, 75, 3.800) + base(25, 75)
+    };
+    return (knightCache[code] = `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${art[code.toLowerCase()]()}</svg>`);
+  };
+  /* Một tấm đá cho cả bàn: ô a8 và h1 cùng màu sáng nên xoay bàn vẫn đúng. Vân đá cố định nhờ bộ số giả ngẫu nhiên. */
+  let marble = "";
+  PA.marbleBoard = () => {
+    if (marble) return marble;
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, n = v => v.toFixed(1);
+    let out = "", defs = "";
+    for (let r = 0; r < 8; r++) for (let q = 0; q < 8; q++) {
+      const x = q * 100, y = r * 100, light = (r + q) % 2 === 0;
+      let veins = "";
+      for (let i = 0; i < 3; i++) {
+        let px = x + rnd() * 100, py = y + (i % 2 ? 0 : 100), d = `M${n(px)} ${n(py)}`; const dir = i % 2 ? 1 : -1;
+        for (let j = 0; j < 4; j++) { px += (rnd() - .5) * 62; py += dir * (16 + rnd() * 20); d += ` L${n(px)} ${n(py)}`; if (rnd() < .45) d += ` l${n((rnd() - .5) * 60)} ${n(dir * rnd() * 26)} M${n(px)} ${n(py)}`; }
+        veins += `<path d="${d}" stroke="${light ? "#AEB4BD" : i % 2 ? "#6E5F48" : "#4B4A50"}" stroke-width="${n(.7 + rnd() * 1.1)}" opacity="${n(.3 + rnd() * .4)}"/>`;
+      }
+      defs += `<clipPath id="c${r}${q}"><rect x="${x}" y="${y}" width="100" height="100"/></clipPath>`;
+      out += `<g clip-path="url(#c${r}${q})"><rect x="${x}" y="${y}" width="100.500" height="100.500" fill="${light ? ["#E3E6EA", "#DADEE3", "#E9EBEE"][(r * 3 + q) % 3] : ["#2B2A2E", "#313034", "#27262A"][(r * 5 + q) % 3]}"/>${veins}</g>`;
+    }
+    return (marble = "url(\"data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800"><defs>${defs}</defs><g fill="none" stroke-linecap="round" stroke-linejoin="round">${out}</g></svg>`) + "\")");
+  };
+
   /* ---------- Hình chiến thắng ở thẻ Đấu: càng thắng mức cao càng nhiều sao, nền đổi màu ---------- */
-  const WIN_SKY = [["#7ED0F7", "#D8F3C4", "#3F9A46"], ["#5B8DEF", "#BFE3FF", "#2F62C9"], ["#8A63E8", "#F0C9FF", "#6B3FC4"], ["#E8565B", "#FFD9A0", "#B9303A"], ["#1F2A5C", "#7A4FD0", "#C98A00"]];
+  const WIN_SKY = [["#8FE0CC", "#FFF2C2", "#2B8573"], ["#7ED0F7", "#D8F3C4", "#3F9A46"], ["#5B8DEF", "#BFE3FF", "#2F62C9"], ["#8A63E8", "#F0C9FF", "#6B3FC4"], ["#E8565B", "#FFD9A0", "#B9303A"], ["#1F2A5C", "#7A4FD0", "#C98A00"]];
   let winNo = 0;
   PA.cupSVG = () => { const g = "cup" + (++winNo); return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" x2="1"><stop offset="0" stop-color="#FFE68A"/><stop offset=".5" stop-color="#FFC531"/><stop offset="1" stop-color="#E89A0C"/></linearGradient></defs>${cup(g)}</svg>`; };
   function cup(g) {
@@ -99,7 +145,7 @@
     return `<svg class="win-art" viewBox="0 0 400 260" role="img" aria-label="Chiến thắng! ${sub}"><defs><linearGradient id="ws${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${low}"/></linearGradient><linearGradient id="wc${n}" x1="0" x2="1"><stop offset="0" stop-color="#FFE68A"/><stop offset=".5" stop-color="#FFC531"/><stop offset="1" stop-color="#E89A0C"/></linearGradient><clipPath id="wk${n}"><rect width="400" height="260" rx="20"/></clipPath></defs>`
       + `<g clip-path="url(#wk${n})"><rect width="400" height="260" fill="url(#ws${n})"/><g transform="translate(200 105)"><g class="win-rays" fill="#FFFFFF" opacity=".2">${rays}</g></g><ellipse cx="200" cy="268" rx="250" ry="62" fill="#6DBB57"/><ellipse cx="200" cy="274" rx="250" ry="58" fill="#5AA848"/>${bits}`
       + `<g transform="translate(300 128) rotate(68 40 50)">${piece("k", 82)}</g><g class="win-hop"><g transform="translate(22 92) scale(1.12)">${PIECES.n(SKIN.w)}<path d="M31 70 Q50 80 73 68 L74 77 Q51 89 30 79 Z" fill="#F2545B" stroke="#6B4528" stroke-width="3" stroke-linejoin="round"/></g></g>`
-      + `<g transform="translate(122 38) scale(1.3)">${cup("wc" + n)}</g>${[0, 1, 2, 3, 4].map(i => star(144 + i * 28, 22, i === 2 ? 1.25 : 1.05, i <= rank)).join("")}`
+      + `<g transform="translate(122 38) scale(1.3)">${cup("wc" + n)}</g>${WIN_SKY.map((_, i) => star(135 + i * 26, 22, 1.08, i <= rank)).join("")}`
       + `<path d="M46 204 L22 194 L34 214 L22 236 L52 236 Z M354 204 L378 194 L366 214 L378 236 L348 236 Z" fill="${rib}" stroke="#3B2A20" stroke-width="3" stroke-linejoin="round"/><path d="M44 194 Q200 180 356 194 L356 234 Q200 220 44 234 Z" fill="${rib}" stroke="#3B2A20" stroke-width="3" stroke-linejoin="round"/>`
       + `<text x="200" y="217" text-anchor="middle" font-size="29" font-weight="800" fill="#FFFFFF" font-family="'Baloo 2','Nunito',system-ui,sans-serif" letter-spacing="1.5">CHIẾN THẮNG!</text><text x="200" y="250" text-anchor="middle" font-size="17" font-weight="800" fill="#FFFFFF" stroke="#2E5B25" stroke-width="4" paint-order="stroke" font-family="'Baloo 2','Nunito',system-ui,sans-serif">${sub}</text></g></svg>`;
   };

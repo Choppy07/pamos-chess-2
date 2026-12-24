@@ -426,3 +426,31 @@ html.locked body > :not(#gate) { visibility: hidden; }
 .dau-row small.why { color: var(--bad); font-weight: 700; }
 .dau-row .chev { flex: none; font-size: 12px; color: var(--ink-2); }
 .dau-mini .sq.ok { box-shadow: inset 0 0 0 100cqw color-mix(in srgb, #2F8FE0 75%, transparent); }
+
+/* Giao diện Hiệp sĩ: bàn đá cẩm thạch, khung tối, thanh tên người chơi */
+.dau-table { width: min(100%, 520px); align-self: center; display: flex; flex-direction: column; }
+.dau-bar { display: flex; align-items: center; gap: 8px; padding: 8px 2px; line-height: 1.2; min-width: 0; }
+.dau-table.marble { background: #1C1B1E; border-radius: 14px; padding: 0 10px; box-shadow: 0 10px 26px rgba(0,0,0,.35); }
+.dau-table.marble .dau-bar { color: #ECEAE6; }
+.dau-bar b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dau-bar small { font-size: 14px; color: var(--ink-2); white-space: nowrap; }
+.dau-table.marble .dau-bar small { color: #B9B6B1; }
+.dau-bar .ava { width: 34px; height: 34px; flex: none; border-radius: 6px; overflow: hidden; background: var(--surface-2); border: 2px solid transparent; }
+.dau-table.marble .dau-bar .ava { background: #3A393D; }
+.dau-bar .ava svg { width: 100%; height: 100%; display: block; }
+.dau-bar.on .ava, .dau-table.marble .dau-bar.on .ava { border-color: var(--mark); }
+.dau-bar i { width: 16px; height: 16px; flex: none; margin-left: auto; border-radius: 50%; border: 2px solid #8B8884; background: #F4F2EE; }
+.dau-bar i.b { background: #1C1B1E; }
+.board.marble { border: 0; border-radius: 0; box-shadow: none; background-color: #2B2A2E; background-size: 100% 100%; }
+.board.marble .sq, .board.marble .sq:nth-child(n) { background: transparent; border-radius: 0; }
+.board.marble .pc { inset: 2%; }
+.board.marble .pc svg { filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+.board.marble .pc.b svg { filter: drop-shadow(0 0 1px rgba(255,255,255,.7)); }
+.board.marble .sq.l .lab { color: #55575C; } .board.marble .sq.d .lab { color: #CFCDC9; }
+.dau-mini.marble { border-radius: 8px; overflow: hidden; }
+.dau-bar .clk { flex: none; min-width: 84px; text-align: center; font-size: 20px; font-weight: 800; line-height: 1; padding: 7px 10px; border-radius: 9px; font-variant-numeric: tabular-nums; background: var(--surface-2); color: var(--ink-2); }
+.dau-bar.on .clk { background: var(--accent); color: var(--accent-ink); }
+.dau-table.marble .clk { background: #3A393D; color: #B9B6B1; }
+.dau-table.marble .dau-bar.on .clk { background: #ECEAE6; color: #1C1B1E; }
+.dau-bar .clk.low, .dau-table.marble .clk.low { color: #FF8A7A; }
+.dau-bar.on .clk.low, .dau-table.marble .dau-bar.on .clk.low { background: #C0392B; color: #fff; }
