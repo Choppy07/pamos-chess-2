@@ -403,12 +403,14 @@
     const nav = el("div", "chips"); nav.setAttribute("aria-label", "Chuyển nhanh tới mục");
     L.sections.forEach(s => nav.appendChild(el("a", "chip", s.nav)).setAttribute("href", "#" + s.id));
     nav.appendChild(el("a", "chip", "📊 Đánh giá")).setAttribute("href", "#danh-gia");
-    /* Đổi giao diện cờ: một nút ở đầu bài và một nút ở thanh trên để lúc nào cũng bấm được. */
-    const pickBan = el("button", "chip ban-chip"); pickBan.type = "button"; pickBan.addEventListener("click", () => PA.pickBoard(pickBan));
-    const banName = () => { pickBan.innerHTML = "🎨 Giao diện cờ: " + PA.boardName() + " ▾"; };
-    banName(); window.addEventListener("pamos:banco", banName); nav.appendChild(pickBan);
+    /* Đổi giao diện cờ: chỉ một nút 🎨 ở thanh trên, thanh này luôn hiện khi cuộn. */
     const snd = document.getElementById("sound-btn");
-    if (snd) { const r = el("button", "round", "🎨"); r.type = "button"; r.setAttribute("aria-label", "Đổi giao diện cờ"); r.title = "Đổi giao diện cờ"; r.addEventListener("click", () => PA.pickBoard(r)); snd.before(r); }
+    if (snd) {
+      const r = el("button", "round", "🎨"); r.type = "button";
+      const banName = () => { r.title = "Giao diện cờ: " + PA.boardName() + ". Bấm để đổi"; r.setAttribute("aria-label", r.title); };
+      banName(); window.addEventListener("pamos:banco", banName);
+      r.addEventListener("click", () => PA.pickBoard(r)); snd.before(r);
+    }
     head.appendChild(nav); main.appendChild(head);
 
     const key = el("section", "key");
