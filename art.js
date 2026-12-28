@@ -750,20 +750,38 @@
     scene: { title: "Căn cứ Cún", icon: "🐶", hills: ["#C6E5A8", "#AEDB8C"], lawn: 165, me: [14, 24], done: "Bạn đã mở toàn bộ đội cún! 🐶", claw: true },
     items: DOGS.map(([need, id, name], i) => ({ need, name, draw: () => dPup(i, id, 1.78, ["bob", "hop", "bob d1", "sway", "bob"][i % 5], name) }))
   };
+  /* ---------- Dải Ngân Hà (buổi 177-208): 15 siêu thú ngân hà dựng 3D, ảnh nằm ở các file thu-*.webp cùng thư mục ---------- */
+  const thu = (id, x, y, w) => '<image href="thu-' + id + '.webp" x="' + x + '" y="' + y + '" width="' + w + '" height="' + w + '"/>';
+  const BEAST = [[0, "gtrung", "Bé Trứng Sao"], [4, "gmat", "Slime Một Mắt"], [8, "gbachtuoc", "Bạch Tuộc Tinh Tú"], [12, "gcua", "Cua Sao Hỏa"], [16, "grua", "Rùa Mai Hành Tinh"],
+    [24, "gnhim", "Nhím Thiên Thạch"], [32, "gdoi", "Dơi Nhật Thực"], [40, "gbocap", "Bọ Cạp Sao Băng"], [48, "gsoi", "Sói Ba Mắt"], [56, "gkhung", "Khủng Long Sao Chổi"],
+    [64, "ggolem", "Người Đá Núi Lửa"], [72, "gsau", "Sâu Hố Đen"], [80, "grong", "Rồng Tinh Vân"], [88, "ghydra", "Mãng Xà Ba Đầu"], [96, "gvua", "Chúa Tể Ngân Hà"]];
+  const FEET = { gcua: .81, grua: .868, gdoi: .859, gbocap: .893, gkhung: .909, gvua: .914, gbachtuoc: .934 };   // chân chạm đất ở đâu trong ảnh (mặc định .96)
+  PA.BEASTS = {
+    scene: { title: "Dải Ngân Hà", icon: "👾", hills: ["#46507E", "#343C66"], space: 168, me: [10, 8], done: "Bạn đã thu phục toàn bộ siêu thú ngân hà! 👾", claw: true },
+    items: BEAST.map(([need, id, name], i) => {
+      const row = Math.floor(i / 5), w = 138, x = 5 + (i % 5) * 143, g = [299, 182, 64][row] + w * .95, y = g - w * (FEET[id] || .96);
+      return { need, name, draw: () => `<ellipse cx="${x + w / 2}" cy="${g - 2}" rx="50" ry="7" fill="#0B0E22" opacity=".45"/>` + at(x, y, thu(id, 0, 0, w), ["bob", "sway", "bob d1", ""][i % 4], name) };
+    })
+  };
   /* Cún nhảy ra chúc mừng khi trả lời đúng ở các buổi 145-176; đúng 3 câu liền thì chó nghiệp vụ ra khen. */
   const CUTE = [["cbong", "Gâu! Giỏi quá đi!"], ["ccorgi", "Đúng rồi! Vẫy đuôi nè!"], ["cshiba", "Hay lắm bạn ơi!"], ["cpug", "Ụt ịt… chuẩn luôn!"], ["cbeagle", "Đánh hơi trúng phóc!"], ["cgold", "Tuyệt vời! Đập tay nào!"], ["cdom", "Một điểm mười đốm!"]];
+  /* Buổi 177-208 thì siêu thú ngân hà ra khen. */
+  const inSpace = () => { const so = (window.LESSON || {}).so; return so >= 177 && so <= 208; };
+  const ALIEN = [["gtrung", "Bíp bíp! Bạn giỏi quá!"], ["gmat", "Mắt tinh ghê! Đúng rồi!"], ["gbachtuoc", "Tám tay vỗ tay cho bạn!"], ["gcua", "Kẹp trúng đáp án rồi!"], ["grua", "Chậm mà chắc, chuẩn luôn!"], ["gdoi", "Nhìn xuyên màn đêm!"], ["gkhung", "Gào! Nước đi quá hay!"]];
+  const ALIEN_TOUGH = [["grong", "Đúng 3 câu liền! Rồng Tinh Vân cúi chào!"], ["ghydra", "Ba đầu cùng gật: chuỗi đúng cực đỉnh!"], ["gvua", "Chúa Tể Ngân Hà công nhận bạn!"]];
   const TOUGH = [["cbecgie", "Đúng 3 câu liền! Chó nghiệp vụ chào bạn!"], ["ck9", "Chuỗi đúng cực đỉnh! Đội K9 kính chào!"], ["crott", "Không đòn nào qua được mắt bạn!"]];
   let cheerStreak = 0, cheerTimer = null, cheerTurn = Math.floor(Math.random() * CUTE.length);
-  PA.dogZone = so => so >= 145 && so <= 176;
+  PA.dogZone = so => (so >= 145 && so <= 176) || (so >= 177 && so <= 208);
   PA.dogCheer = ok => {
     const old = document.getElementById("cheer");
     if (old) old.remove();
     clearTimeout(cheerTimer);
     if (!ok) { cheerStreak = 0; return; }
     cheerStreak++;
-    const tough = cheerStreak % 3 === 0, pick = tough ? TOUGH[(cheerStreak / 3 - 1) % TOUGH.length] : CUTE[cheerTurn++ % CUTE.length];
+    const space = inSpace(), hard = space ? ALIEN_TOUGH : TOUGH, soft = space ? ALIEN : CUTE;
+    const tough = cheerStreak % 3 === 0, pick = tough ? hard[(cheerStreak / 3 - 1) % hard.length] : soft[cheerTurn++ % soft.length];
     const box = document.createElement("div"); box.id = "cheer"; box.className = tough ? "tough" : ""; box.setAttribute("aria-hidden", "true");
-    box.innerHTML = '<div class="say"></div><svg viewBox="-8 -10 80 76">' + BEV + ico(pick[0], 1) + "</svg>" + '<span class="paw p1">🐾</span><span class="paw p2">' + (tough ? "⭐" : "💖") + '</span><span class="paw p3">🦴</span>';
+    box.innerHTML = '<div class="say"></div><svg viewBox="-8 -10 80 76">' + (space ? thu(pick[0], -8, -12, 80) : BEV + ico(pick[0], 1)) + "</svg>" + '<span class="paw p1">' + (space ? "🌟" : "🐾") + '</span><span class="paw p2">' + (tough ? "⭐" : "💖") + '</span><span class="paw p3">' + (space ? "🪐" : "🦴") + "</span>";
     box.querySelector(".say").textContent = pick[1];
     document.body.appendChild(box);
     cheerTimer = setTimeout(() => box.remove(), tough ? 3200 : 2400);
@@ -931,15 +949,27 @@
     })
   };
   PA.SCENE = { title: "Vương quốc", icon: "🏰", hills: ["#A5DB7F", "#8ACB66"], done: "Bạn đã mở toàn bộ vương quốc! 👑" };
+  /* Nền Dải Ngân Hà: trời sao, tinh vân, hành tinh và mặt đất có miệng hố. */
+  const spaceSky = () => {
+    let st = 7; const rnd = () => (st = (st * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+    return '<defs><linearGradient id="gx-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#120B33"/><stop offset=".55" stop-color="#3A2370"/><stop offset="1" stop-color="#7A3F96"/></linearGradient>' +
+      '<linearGradient id="gx-pl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC98A"/><stop offset="1" stop-color="#C8527A"/></linearGradient></defs><rect width="720" height="440" fill="url(#gx-sky)"/>' +
+      '<g transform="rotate(-9 360 90)"><ellipse cx="360" cy="86" rx="460" ry="40" fill="#C77DFF" opacity=".16"/><ellipse cx="390" cy="82" rx="380" ry="20" fill="#8FE3FF" opacity=".18"/></g>' +
+      Array.from({ length: 80 }, () => { const x = rnd() * 720, y = rnd() * 175, r = .7 + rnd() * 1.5; return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="#fff" opacity="' + (.45 + rnd() * .55).toFixed(2) + '"/>'; }).join("") +
+      '<circle cx="655" cy="48" r="27" fill="url(#gx-pl)"/><path d="M632 40 Q655 48 680 38 M630 54 Q655 62 681 53" stroke="#FFE3C2" stroke-width="3" fill="none" opacity=".5"/><path d="M612 62 Q655 74 698 32" fill="none" stroke="#FFE98A" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="250" cy="40" r="13" fill="#8FE3FF"/><circle cx="246" cy="36" r="4" fill="#5CB6DD"/><circle cx="256" cy="45" r="2.6" fill="#5CB6DD"/>';
+  };
+  const moonGround = S => pa("M0 190 Q90 150 190 182 T400 172 T600 184 T720 166 V440 H0 Z", S.hills[0]) + `<rect x="0" y="252" width="720" height="188" fill="${S.hills[1]}"/>` + pa("M0 262 Q180 236 360 258 T720 250 V290 H0 Z", S.hills[1]) +
+    [[90, 212, 24], [330, 206, 17], [560, 216, 28], [210, 300, 26], [470, 306, 20], [660, 312, 24], [60, 414, 26], [352, 420, 32], [612, 418, 22]].map(q => `<ellipse cx="${q[0]}" cy="${q[1]}" rx="${q[2]}" ry="${q[2] * .3}" fill="#1C2242" opacity=".6"/><ellipse cx="${q[0]}" cy="${q[1] + 2.5}" rx="${q[2] * .86}" ry="${q[2] * .2}" fill="#6B78AE" opacity=".5"/>`).join("");
   PA.kingdomSVG = function (stars, avatar, set) {
     const all = (set || {}).items || PA.KINGDOM, open = all.filter(k => stars >= k.need), S = (set || {}).scene || PA.SCENE;
     /* Mỗi món nằm trong một nhóm riêng (data-i) để cần cẩu gắp và thả đúng chỗ. */
     const wrap = k => `<g class="kitem" data-i="${all.indexOf(k)}">${k.draw()}</g>`;
     const cloud = (y, d, s) => `<g transform="translate(0 ${y})"><g class="cloud" style="animation-duration:${d}s;animation-delay:-${d * s}s"><ellipse cx="0" cy="0" rx="42" ry="17" fill="#fff"/><circle cx="-12" cy="-10" r="17" fill="#fff"/><circle cx="16" cy="-6" r="13" fill="#fff"/></g></g>`;
     return `<svg class="kingdom" viewBox="0 0 720 440" role="group" aria-label="${S.title} của bạn">` + (S.claw ? BEV : "") +
-      `<rect width="720" height="440" fill="#BDE7FF"/>` + `<g class="sun">${c(640, 70, 34, "#FFD93D")}</g>` + cloud(70, 55, 0.2) + cloud(130, 80, 0.7) + cloud(45, 95, 0.45) +
+      (S.space ? spaceSky() : `<rect width="720" height="440" fill="#BDE7FF"/>` + `<g class="sun">${c(640, 70, 34, "#FFD93D")}</g>` + cloud(70, 55, 0.2) + cloud(130, 80, 0.7) + cloud(45, 95, 0.45)) +
       open.filter(k => k.back).map(wrap).join("") +
-      pa("M0 270 Q150 190 310 262 T720 238 V440 H0 Z", S.hills[0]) + pa("M0 345 Q200 285 390 345 T720 330 V440 H0 Z", S.hills[1]) +
+      (S.space ? moonGround(S) : pa("M0 270 Q150 190 310 262 T720 238 V440 H0 Z", S.hills[0]) + pa("M0 345 Q200 285 390 345 T720 330 V440 H0 Z", S.hills[1])) +
       /* Căn cứ ô tô có đường nhựa cho xe đỗ */
       (S.roads || []).map(y => `<rect x="0" y="${y}" width="720" height="34" fill="#A9B4C2"/><path d="M0 ${y + 2} H720 M0 ${y + 32} H720" stroke="#8793A3" stroke-width="3" fill="none"/><path d="M8 ${y + 17} H720" stroke="#fff" stroke-width="3" stroke-dasharray="22 18" fill="none"/>`).join("") +
       /* Căn cứ Cún có bãi cỏ và hàng rào */
@@ -947,7 +977,7 @@
       /* Căn cứ Chiến đấu có biển cho tàu */
       (S.sea ? `<rect x="0" y="${S.sea}" width="720" height="${440 - S.sea}" fill="#4FA8DD"/>` : "") +
       (S.sea ? [14, 44, 74].map((dy, i) => `<path d="M${-i * 17} ${S.sea + dy} ${"q14 -8 28 0 t28 0 ".repeat(14)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>`).join("") : "") +
-      open.filter(k => !k.back).map(wrap).join("") +
+      (S.space ? open.slice().reverse() : open.filter(k => !k.back)).map(wrap).join("") +
       (avatar ? `<g transform="translate(${(S.me || [150, 345]).join(" ")})"><g class="thing hop me" tabindex="0" role="img" aria-label="Bạn">${PA.avatarSVG(avatar.animal, avatar.color).replace("<svg ", '<svg width="64" height="64" ')}</g></g>` : "") +
       `</svg>`;
   };
