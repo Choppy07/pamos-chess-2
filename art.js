@@ -996,7 +996,6 @@
       (S.sea ? `<rect x="0" y="${S.sea}" width="720" height="${440 - S.sea}" fill="#4FA8DD"/>` : "") +
       (S.sea ? [14, 44, 74].map((dy, i) => `<path d="M${-i * 17} ${S.sea + dy} ${"q14 -8 28 0 t28 0 ".repeat(14)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>`).join("") : "") +
       (S.bg ? open.slice().sort((a, b) => a.z - b.z) : S.space ? open.slice().reverse() : open.filter(k => !k.back)).map(wrap).join("") +
-      (avatar ? `<g transform="translate(${(S.me || [150, 345]).join(" ")})"><g class="thing hop me" tabindex="0" role="img" aria-label="Bạn">${PA.avatarSVG(avatar.animal, avatar.color).replace("<svg ", '<svg width="64" height="64" ')}</g></g>` : "") +
       `</svg>`;
   };
 })();
