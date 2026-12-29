@@ -22,6 +22,7 @@
     { name: "Elo 1800", elo: 1800, go: "movetime 1000" },
     { name: "Elo 1850", elo: 1850, go: "movetime 1000" },
     { name: "Elo 1900", elo: 1900, go: "movetime 1000" },
+    { name: "Elo 2050", elo: 2050, go: "movetime 1000" },
     { name: "Elo 2100", elo: 2100, go: "movetime 1000" },
     { name: "Elo 2300", elo: 2300, go: "movetime 1200" },
     { name: "Elo 2500", elo: 2500, go: "movetime 1500" },

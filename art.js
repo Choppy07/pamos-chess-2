@@ -763,25 +763,43 @@
       return { need, name, draw: () => `<ellipse cx="${x + w / 2}" cy="${g - 2}" rx="50" ry="7" fill="#0B0E22" opacity=".45"/>` + at(x, y, thu(id, 0, 0, w), ["bob", "sway", "bob d1", ""][i % 4], name) };
     })
   };
+  /* ---------- Thung lũng Khủng Long (buổi 209-240): 15 loài khủng long dựng 3D, ảnh thu-d*.webp; nền là nen-khunglong.webp ---------- */
+  /* mỗi dòng: sao cần có, mã ảnh, tên, tâm ngang, mặt đất, cỡ ảnh, vị trí bàn chân trong ảnh */
+  const DINO = [[0, "dtrung", "Bé Khủng Long mới nở", 58, 432, 92, .966], [4, "dveloci", "Velociraptor: thợ săn tốc độ", 178, 434, 146, .775], [8, "dpachy", "Pachycephalosaurus: đầu búa", 322, 433, 140, .861],
+    [12, "dptera", "Pteranodon: chúa bầu trời", 196, 118, 172, .743], [16, "dpara", "Parasaurolophus: kèn đồng", 66, 336, 132, .834], [24, "dstego", "Stegosaurus: lưng gai", 204, 340, 150, .830],
+    [32, "dankylo", "Ankylosaurus: xe bọc thép", 478, 433, 164, .691], [40, "ddilo", "Dilophosaurus: hai mào", 345, 330, 132, .855], [48, "dtheri", "Therizinosaurus: móng lưỡi hái", 660, 435, 130, .936],
+    [56, "dtri", "Triceratops: ba sừng", 480, 340, 152, .777], [64, "dcarno", "Carnotaurus: bò tót ăn thịt", 648, 318, 130, .861], [72, "dbrachio", "Brachiosaurus: cổ cao chọc trời", 104, 238, 150, .961],
+    [80, "dspino", "Spinosaurus: vua đầm lầy", 266, 236, 138, .839], [88, "dstyra", "Styracosaurus: vương miện sừng", 414, 242, 136, .923], [96, "drex", "T-rex: Vua Khủng Long", 566, 230, 176, .852]];
+  PA.DINOS = {
+    scene: { title: "Thung lũng Khủng Long", icon: "🦖", hills: ["#B9C48A", "#8FA05A"], bg: "nen-khunglong.webp", me: [12, 10], done: "Bạn đã gọi về toàn bộ khủng long! 🦖", claw: true },
+    items: DINO.map(([need, id, name, cx, g, w, f], i) => {
+      const fly = id === "dptera", x = cx - w / 2, y = g - w * f;
+      return { need, name, z: g, draw: () => (fly ? "" : [[.38, .055], [.3, .042], [.21, .03]].map(q => `<ellipse cx="${cx + w * .03}" cy="${g - 3}" rx="${(w * q[0]).toFixed(1)}" ry="${(w * q[1]).toFixed(1)}" fill="#23240F" opacity=".2"/>`).join("")) + at(x.toFixed(1), y.toFixed(1), thu(id, 0, 0, w), fly ? "hop" : ["bob", "sway", "bob d1", ""][i % 4], name) };
+    })
+  };
   /* Cún nhảy ra chúc mừng khi trả lời đúng ở các buổi 145-176; đúng 3 câu liền thì chó nghiệp vụ ra khen. */
   const CUTE = [["cbong", "Gâu! Giỏi quá đi!"], ["ccorgi", "Đúng rồi! Vẫy đuôi nè!"], ["cshiba", "Hay lắm bạn ơi!"], ["cpug", "Ụt ịt… chuẩn luôn!"], ["cbeagle", "Đánh hơi trúng phóc!"], ["cgold", "Tuyệt vời! Đập tay nào!"], ["cdom", "Một điểm mười đốm!"]];
   /* Buổi 177-208 thì siêu thú ngân hà ra khen. */
   const inSpace = () => { const so = (window.LESSON || {}).so; return so >= 177 && so <= 208; };
   const ALIEN = [["gtrung", "Bíp bíp! Bạn giỏi quá!"], ["gmat", "Mắt tinh ghê! Đúng rồi!"], ["gbachtuoc", "Tám tay vỗ tay cho bạn!"], ["gcua", "Kẹp trúng đáp án rồi!"], ["grua", "Chậm mà chắc, chuẩn luôn!"], ["gdoi", "Nhìn xuyên màn đêm!"], ["gkhung", "Gào! Nước đi quá hay!"]];
   const ALIEN_TOUGH = [["grong", "Đúng 3 câu liền! Rồng Tinh Vân cúi chào!"], ["ghydra", "Ba đầu cùng gật: chuỗi đúng cực đỉnh!"], ["gvua", "Chúa Tể Ngân Hà công nhận bạn!"]];
+  /* Buổi 209-240 thì khủng long ra khen. */
+  const inJura = () => { const so = (window.LESSON || {}).so; return so >= 209 && so <= 240; };
+  const DINOC = [["dtrung", "Chíp chíp! Bạn giỏi quá!"], ["dveloci", "Nhanh như Velociraptor!"], ["dpachy", "Húc trúng đáp án rồi!"], ["dptera", "Bay cao cùng nước đi này!"], ["dpara", "Tu tu! Kèn mừng bạn!"], ["dankylo", "Chắc như áo giáp!"], ["dtri", "Ba sừng gật đầu: chuẩn!"]];
+  const DINO_TOUGH = [["dspino", "Đúng 3 câu liền! Spinosaurus nể bạn!"], ["dstyra", "Chuỗi đúng cực đỉnh! Vương miện cho bạn!"], ["drex", "GRÀO! T-rex công nhận bạn!"]];
   const TOUGH = [["cbecgie", "Đúng 3 câu liền! Chó nghiệp vụ chào bạn!"], ["ck9", "Chuỗi đúng cực đỉnh! Đội K9 kính chào!"], ["crott", "Không đòn nào qua được mắt bạn!"]];
   let cheerStreak = 0, cheerTimer = null, cheerTurn = Math.floor(Math.random() * CUTE.length);
-  PA.dogZone = so => (so >= 145 && so <= 176) || (so >= 177 && so <= 208);
+  PA.dogZone = so => (so >= 145 && so <= 176) || (so >= 177 && so <= 208) || (so >= 209 && so <= 240);
   PA.dogCheer = ok => {
     const old = document.getElementById("cheer");
     if (old) old.remove();
     clearTimeout(cheerTimer);
     if (!ok) { cheerStreak = 0; return; }
     cheerStreak++;
-    const space = inSpace(), hard = space ? ALIEN_TOUGH : TOUGH, soft = space ? ALIEN : CUTE;
+    const space = inSpace(), jura = inJura(), hard = jura ? DINO_TOUGH : space ? ALIEN_TOUGH : TOUGH, soft = jura ? DINOC : space ? ALIEN : CUTE;
     const tough = cheerStreak % 3 === 0, pick = tough ? hard[(cheerStreak / 3 - 1) % hard.length] : soft[cheerTurn++ % soft.length];
     const box = document.createElement("div"); box.id = "cheer"; box.className = tough ? "tough" : ""; box.setAttribute("aria-hidden", "true");
-    box.innerHTML = '<div class="say"></div><svg viewBox="-8 -10 80 76">' + (space ? thu(pick[0], -8, -12, 80) : BEV + ico(pick[0], 1)) + "</svg>" + '<span class="paw p1">' + (space ? "🌟" : "🐾") + '</span><span class="paw p2">' + (tough ? "⭐" : "💖") + '</span><span class="paw p3">' + (space ? "🪐" : "🦴") + "</span>";
+    box.innerHTML = '<div class="say"></div><svg viewBox="-8 -10 80 76">' + (space || jura ? thu(pick[0], -8, -12, 80) : BEV + ico(pick[0], 1)) + "</svg>" + '<span class="paw p1">' + (jura ? "🌿" : space ? "🌟" : "🐾") + '</span><span class="paw p2">' + (tough ? "⭐" : "💖") + '</span><span class="paw p3">' + (jura ? "🌋" : space ? "🪐" : "🦴") + "</span>";
     box.querySelector(".say").textContent = pick[1];
     document.body.appendChild(box);
     cheerTimer = setTimeout(() => box.remove(), tough ? 3200 : 2400);
@@ -967,9 +985,9 @@
     const wrap = k => `<g class="kitem" data-i="${all.indexOf(k)}">${k.draw()}</g>`;
     const cloud = (y, d, s) => `<g transform="translate(0 ${y})"><g class="cloud" style="animation-duration:${d}s;animation-delay:-${d * s}s"><ellipse cx="0" cy="0" rx="42" ry="17" fill="#fff"/><circle cx="-12" cy="-10" r="17" fill="#fff"/><circle cx="16" cy="-6" r="13" fill="#fff"/></g></g>`;
     return `<svg class="kingdom" viewBox="0 0 720 440" role="group" aria-label="${S.title} của bạn">` + (S.claw ? BEV : "") +
-      (S.space ? spaceSky() : `<rect width="720" height="440" fill="#BDE7FF"/>` + `<g class="sun">${c(640, 70, 34, "#FFD93D")}</g>` + cloud(70, 55, 0.2) + cloud(130, 80, 0.7) + cloud(45, 95, 0.45)) +
+      (S.bg ? `<image href="${S.bg}" x="0" y="0" width="720" height="440" preserveAspectRatio="xMidYMid slice"/>` : S.space ? spaceSky() : `<rect width="720" height="440" fill="#BDE7FF"/>` + `<g class="sun">${c(640, 70, 34, "#FFD93D")}</g>` + cloud(70, 55, 0.2) + cloud(130, 80, 0.7) + cloud(45, 95, 0.45)) +
       open.filter(k => k.back).map(wrap).join("") +
-      (S.space ? moonGround(S) : pa("M0 270 Q150 190 310 262 T720 238 V440 H0 Z", S.hills[0]) + pa("M0 345 Q200 285 390 345 T720 330 V440 H0 Z", S.hills[1])) +
+      (S.bg ? "" : S.space ? moonGround(S) : pa("M0 270 Q150 190 310 262 T720 238 V440 H0 Z", S.hills[0]) + pa("M0 345 Q200 285 390 345 T720 330 V440 H0 Z", S.hills[1])) +
       /* Căn cứ ô tô có đường nhựa cho xe đỗ */
       (S.roads || []).map(y => `<rect x="0" y="${y}" width="720" height="34" fill="#A9B4C2"/><path d="M0 ${y + 2} H720 M0 ${y + 32} H720" stroke="#8793A3" stroke-width="3" fill="none"/><path d="M8 ${y + 17} H720" stroke="#fff" stroke-width="3" stroke-dasharray="22 18" fill="none"/>`).join("") +
       /* Căn cứ Cún có bãi cỏ và hàng rào */
@@ -977,7 +995,7 @@
       /* Căn cứ Chiến đấu có biển cho tàu */
       (S.sea ? `<rect x="0" y="${S.sea}" width="720" height="${440 - S.sea}" fill="#4FA8DD"/>` : "") +
       (S.sea ? [14, 44, 74].map((dy, i) => `<path d="M${-i * 17} ${S.sea + dy} ${"q14 -8 28 0 t28 0 ".repeat(14)}" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3"/>`).join("") : "") +
-      (S.space ? open.slice().reverse() : open.filter(k => !k.back)).map(wrap).join("") +
+      (S.bg ? open.slice().sort((a, b) => a.z - b.z) : S.space ? open.slice().reverse() : open.filter(k => !k.back)).map(wrap).join("") +
       (avatar ? `<g transform="translate(${(S.me || [150, 345]).join(" ")})"><g class="thing hop me" tabindex="0" role="img" aria-label="Bạn">${PA.avatarSVG(avatar.animal, avatar.color).replace("<svg ", '<svg width="64" height="64" ')}</g></g>` : "") +
       `</svg>`;
   };
