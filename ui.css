@@ -452,6 +452,10 @@ html.locked body > :not(#gate) { visibility: hidden; }
 :root[data-ban]:not([data-ban="hiepsi"]) .board { --mark: var(--b-mark); }
 :root[data-ban]:not([data-ban="hiepsi"]) .sq.l { background: color-mix(in srgb, var(--b-l), #000 var(--b-dim, 0%)); }
 :root[data-ban]:not([data-ban="hiepsi"]) .sq.d { background: color-mix(in srgb, var(--b-d), #000 var(--b-dim, 0%)) var(--b-img) center / 100% 100% no-repeat; }
+/* Thành Ngọc Lục: ảnh bàn đá trải cả bàn, ô để trong suốt; nền tối thì phủ mờ nhẹ. */
+:root[data-ban="ngoc"] .board { background: linear-gradient(rgb(0 0 0 / var(--b-dim, 0%)) 0 0) 0 0 / 100% 100% padding-box, var(--b-img) 0 0 / 100% 100% no-repeat padding-box, var(--b-f); }
+:root[data-ban="ngoc"]:not([data-ban="hiepsi"]) .sq.l, :root[data-ban="ngoc"]:not([data-ban="hiepsi"]) .sq.d { background: transparent; }
+:root[data-ban="ngoc"] .board .pc { inset: 0; }
 :root[data-ban="rong"] .board .pc.b svg { filter: drop-shadow(0 0 1px rgba(255,255,255,.75)); }
 :root[data-theme="dark"] { --b-dim: 14%; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --b-dim: 14%; } }

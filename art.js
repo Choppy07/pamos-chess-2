@@ -143,19 +143,6 @@
       k: s => P.k(s) + ln("#F0405E", "M46 14 L54 10 M46 21 L54 17 M37 26 L43 20 M57 27 L63 20 M46 34 L54 30", 3) + sprinkle(s.sp)
     };
 
-    /* 4. Giáng sinh: người tuyết và bánh gừng */
-    const hat = (s, x, y, k) => `<g transform="translate(${x} ${y}) scale(${k || 1})">` + sh(s, "M-20 2 C-16 -20 4 -30 24 -14 C14 -14 16 -6 19 2 Z", s.cap) + sh(s, "M-23 0 Q0 -8 22 0 Q25 7 21 9 Q0 2 -21 9 Q-26 6 -23 0 Z", "#FFFFFF", 3) + ci(25, -12, 6, "#FFFFFF", s.line, 3) + "</g>";
-    const icing = s => ln(s.ice, "M26 87 Q30 82 34 87 T42 87 T50 87 T58 87 T66 87 T74 87", 3);
-    const noel = {
-      p: s => s.snow ? `<ellipse cx="50" cy="73" rx="29" ry="20" fill="${s.fill}" stroke="${s.line}" stroke-width="4"/>` + ci(50, 43, 21, s.fill, s.line, 4) + face(s, 50, 42, 8.500) + sh(s, "M50 46 L62 50 L50 51 Z", "#FF9A3D", 2) + sh(s, "M32 58 Q50 67 68 58 L69 66 Q50 75 31 66 Z", s.cap, 3) + ci(50, 80, 2.800, s.line) + hat(s, 49, 26)
-        : sh(s, "M36 60 C20 56 14 66 20 72 C24 76 32 73 34 73 L28 92 H72 L66 73 C68 73 76 76 80 72 C86 66 80 56 64 60 Z") + ci(50, 43, 21, s.fill, s.line, 4) + face(s, 50, 42, 8.500) + ci(50, 72, 3, s.ice) + ci(50, 82, 3, s.ice) + ln(s.ice, "M21 64 L24 71 M79 64 L76 71", 3) + hat(s, 49, 26),
-      r: s => P.r(s) + ln(s.brick, "M36 50 H42 M59 50 H66 M35 70 H43 M57 71 H64", 3) + sh(s, "M21 16 Q29 10 37 16 V26 H43 V16 Q50 10 57 16 V26 H63 V16 Q71 10 79 16 V28 Q74 36 69 30 Q62 26 57 32 Q50 38 44 31 Q37 26 32 32 Q25 36 21 28 Z", s.drip, 3) + (s.snow ? "" : icing(s)),
-      b: s => base(s) + sh(s, "M50 14 L67 36 H61 L75 56 H67 L80 78 H20 L33 56 H25 L39 36 H33 Z") + ln(s.ice, "M41 32 Q50 38 59 32 M33 52 Q38 56 42 53 M58 53 Q62 56 67 52", 3.500) + [[30, 72, "#E4483F"], [70, 72, "#F6B93B"], [58, 40, "#F6B93B"], [42, 42, "#E4483F"]].map(([x, y, f]) => ci(x, y, 3.600, f)).join("") + star(50, 14, 10.500, "#FFD257", s.line) + face(s, 50, 60, 8),
-      n: s => ln(s.line, "M52 20 C48 11 41 12 36 6 M46 13 L35 16 M60 20 C62 11 71 12 76 6 M66 13 L77 16", 7.500) + ln(s.antler, "M52 20 C48 11 41 12 36 6 M46 13 L35 16 M60 20 C62 11 71 12 76 6 M66 13 L77 16", 3.500) + base(s) + sh(s, "M31 77 C33 66 43 60 46 52 C39 55 31 61 22 57 C13 52 17 42 26 36 C32 30 35 22 45 18 C52 14 62 15 68 23 C82 32 84 56 72 77 Z") + sh(s, "M66 24 Q82 14 84 26 Q80 34 70 32 Z") + horseFace(s) + ci(21, 46, 6, "#F0402F", s.line, 3) + sh(s, "M34 68 Q52 78 74 67 L75 75 Q52 86 31 76 Z", s.cap, 3) + (s.snow ? "" : icing(s)),
-      q: s => P.q(s) + [[23, 32, "#E4483F"], [41, 19, "#F6B93B"], [59, 19, "#4FA65A"], [77, 32, "#E4483F"]].map(([x, y, f]) => ci(x, y, 7, f, s.line, 3) + ci(x - 2, y - 2.500, 1.800, "#fff")).join("") + icing(Object.assign({}, s, { ice: s.trim })),
-      k: s => P.k(s) + sh(s, CROSS, "#FFFFFF") + ln("#E4483F", "M46.500 15 L53.500 10 M46.500 22 L53.500 17 M37 26 L42 20 M58 26 L63 20 M46.500 36 L53.500 31", 3.200) + sh(s, "M24 78 Q50 70 76 78 Q80 86 75 89 Q50 81 25 89 Q20 85 24 78 Z", "#FFFFFF", 3)
-    };
-
     /* 5. Vũ trụ: phi hành gia và người ngoài hành tinh */
     const glassFace = (s, x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#2B3468" stroke="${s.line}" stroke-width="3"/>` + ln("#7F8FD8", `M${x + rx * .45} ${y - ry * .62} Q${x + rx * .75} ${y - ry * .35} ${x + rx * .72} ${y}`, 2.4) + face({ eye: "#FFFFFF", shine: "#2B3468", mouth: "#FFFFFF" }, x, y - 2, rx * .42);
     const lights = s => [[29, "#FFD257"], [43, "#FF7F8E"], [57, "#7FE3FF"], [71, "#8BE28B"]].map(([x, f]) => ci(x, 86, 2.800, f)).join("");
@@ -209,14 +196,14 @@
       { id: "keo", name: "Bánh kẹo", mark: "#FFC21A", f2: "#A8456F", l: "#FFF0F4", d: "#F3A9C3", lab: ["#B4577F", "#FFFFFF"], frame: "#D96C98", art: candy,
         pat: [18, 50, 82].map((x, i) => ci(x, [22, 52, 80][i], 4, "#fff")).join("") + ci(80, 20, 3, "#fff") + ci(20, 80, 3, "#fff"), op: .35,
         w: { fill: "#FFFFFF", line: "#A03D68", eye: "#5E1D3A", shine: "#fff", deco: "#FF9CC0", cup: "#FFD9A8", sp: ["#FF7FAA", "#6CC7F2", "#FFC53D"] }, b: { fill: "#7A3B5E", line: "#35102A", eye: "#fff", shine: "#35102A", deco: "#FFB7D2", cup: "#A8623E", sp: ["#FFD257", "#8FE3FF", "#FF9CC0"] } },
-      { id: "noel", name: "Giáng sinh", mark: "#FFC21A", f2: "#7F211C", l: "#F6FAFC", d: "#7FB49A", lab: ["#4E8069", "#FFFFFF"], frame: "#B23A34", art: noel, pat: ln("#fff", "M50 22 V78 M26 36 L74 64 M74 36 L26 64 M43 28 L50 34 L57 28 M43 72 L50 66 L57 72", 4), op: .32,
-        w: { snow: 1, fill: "#FFFFFF", line: "#41607B", eye: "#25384A", shine: "#fff", deco: "#E4483F", cap: "#E4483F", ice: "#BBD6EA", brick: "#BBD6EA", drip: "#D6E8F5", antler: "#C48A52", trim: "#E4483F" }, b: { fill: "#A2602F", line: "#43210D", eye: "#FFFFFF", shine: "#43210D", deco: "#FFFFFF", cap: "#3F9A5A", ice: "#FFFFFF", brick: "#FFFFFF", drip: "#FFFFFF", antler: "#E9C39A", trim: "#FFFFFF" } },
+      /* Thành Ngọc Lục: quân chiến binh tự vẽ (ảnh co-ngoc-*.webp) trên bàn đá nứt (ban-ngoc.webp), phe đá ngà đấu phe ngọc lục. */
+      { id: "ngoc", name: "Thành Ngọc Lục", mark: "#58B868", f2: "#050F0B", l: "#E5E8D1", d: "#899792", lab: ["#4C6A58", "#EEF2E0"], frame: "#12261D", pat: "", op: 0, anh: "co-ngoc-", ban: "ban-ngoc.webp" },
       { id: "vutru", name: "Vũ trụ", mark: "#FFC83D", f2: "#1E1745", l: "#E9E5FB", d: "#8478C9", lab: ["#5D50A8", "#FFFFFF"], frame: "#352C6B", art: space, pat: star(24, 26, 9, "#fff") + star(76, 70, 7, "#fff") + ci(70, 24, 3, "#fff") + ci(30, 74, 3, "#fff") + ci(50, 50, 2.400, "#fff"), op: .4,
         w: { astro: 1, fill: "#FFFFFF", line: "#3A3F66", eye: "#262B4D", shine: "#fff", deco: "#5B8DEF", glass: "#7C9BD6" }, b: { fill: "#1F7A5C", line: "#08271D", eye: "#fff", shine: "#08271D", deco: "#A6F07A", glass: "#BFE6FF" } },
       { id: "tra", name: "Trà sữa", mark: "#2FA79B", f2: "#5E3B22", l: "#FBF1E3", d: "#CFA782", lab: ["#96693F", "#FFFFFF"], frame: "#8B5E3C", art: tea, pat: "", op: 0,
         w: { fill: "#FFFAF0", line: "#80573A", eye: "#4E311D", shine: "#fff", deco: "#F4C58B", boba: "#5A3A28", straw: "#FF9C8A", lid: "#FFFFFF" }, b: { fill: "#6B432E", line: "#28150B", eye: "#fff", shine: "#28150B", deco: "#D9A877", boba: "#28150B", straw: "#8FD6B4", lid: "#C99B73" } }
     ];
-    list.forEach(t => [t.w, t.b].forEach(s => { s.mouth = s.eye; }));
+    list.filter(t => t.w).forEach(t => [t.w, t.b].forEach(s => { s.mouth = s.eye; }));
     return list;
   })();
   const BOARDS = [
@@ -224,12 +211,13 @@
     { id: "hiepsi", name: "Hiệp sĩ", l: "#E3E6EA", d: "#2B2A2E", draw: code => PA.knightSVG(code) }
   ].concat(THEMES.slice(1));
   const BAN_KEY = "pamos-ban-co", boardCache = {};
-  const readBoard = () => { let id = null; try { id = localStorage.getItem(BAN_KEY); } catch (err) { /* dùng mặc định */ } return BOARDS.find(b => b.id === id) || BOARDS[0]; };
+  const readBoard = () => { let id = null; try { id = localStorage.getItem(BAN_KEY); } catch (err) { /* dùng mặc định */ } if (id === "noel") id = "ngoc"; /* mẫu Giáng sinh đã thay bằng Thành Ngọc Lục */ return BOARDS.find(b => b.id === id) || BOARDS[0]; };
   let ban = readBoard();
   PA.boardName = () => ban.name;
   PA.boardPiece = (code, t) => {
     t = t || ban;
     if (t.draw) return t.draw(code);
+    if (t.anh) return `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><image href="${t.anh}${code === code.toUpperCase() ? "w" : "b"}${code.toLowerCase()}.webp" width="100" height="100"/></svg>`;
     const key = t.id + code;
     return boardCache[key] || (boardCache[key] = `<svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">${t.art[code.toLowerCase()](code === code.toUpperCase() ? t.w : t.b)}</svg>`);
   };
@@ -245,12 +233,15 @@
   };
   PA.repaintPieces = host => (host || document).querySelectorAll(".board .pc.on").forEach(p => PA.setPiece(p, p.dataset.code));
   const svgUrl = s => "url(\"data:image/svg+xml," + encodeURIComponent(s) + "\")";
+  const giuAnh = [];
   function applyBoard() {
+    /* tải sẵn ảnh quân để lúc đi quân không bị chớp */
+    if (ban.anh && !giuAnh.length) for (const m of "wb") for (const q of "kqbnrp") { const im = new Image(); im.src = ban.anh + m + q + ".webp"; giuAnh.push(im); }
     const root = document.documentElement, t = ban, set = (k, v) => (v ? root.style.setProperty(k, v) : root.style.removeProperty(k)), own = !t.draw;
     root.dataset.ban = t.id;
     set("--b-l", own && t.l); set("--b-d", own && t.d); set("--b-f", own && t.frame); set("--b-f2", own && t.f2); set("--b-mark", own && t.mark);
     set("--b-tl", own && t.lab[0]); set("--b-td", own && t.lab[1]);
-    set("--b-img", t.id === "hiepsi" ? PA.marbleBoard() : own ? (t.pat ? svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g opacity="${t.op}">${t.pat}</g></svg>`) : "none") : "");
+    set("--b-img", t.id === "hiepsi" ? PA.marbleBoard() : t.ban ? `url("${new URL(t.ban, document.baseURI).href}")` : own ? (t.pat ? svgUrl(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g opacity="${t.op}">${t.pat}</g></svg>`) : "none") : "");
     PA.repaintPieces();
     window.dispatchEvent(new Event("pamos:banco"));
   }
