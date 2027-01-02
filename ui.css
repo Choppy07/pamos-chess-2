@@ -571,26 +571,29 @@ html.locked body > :not(#gate) { visibility: hidden; }
   .dang .dau-bar.on .clk { background: var(--accent); } .dang .dau-bar.on .clk.low { background: #C0392B; }
   :root[data-ban="hiepsi"] .dang .dau-bar { background: #1C1B1E; }
   .dang > .dau-side { grid-column: 2; grid-row: 2; height: 0; min-height: 100%; overflow-y: auto; justify-content: safe center; gap: 10px; padding: 2px; }
-  .dang .dau-side > :is(h2, .dau-levels, .dau-opts, .dau-moves), .dang > .dau-note { display: none; }
+  .dang .dau-side > :is(h2, .dau-levels), .dang .dau-opts > .ctl:first-child, .dang > .dau-note { display: none; }
+  .dang .dau-side > .dau-opts { display: block; order: 2; flex: none; } .dang .dau-opts > .ctl { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; border: 0; padding: 0; }
+  .dang .dau-opts > .ctl:last-child .pill { min-height: 44px; font-size: 14px; }
+  .dang .dau-side > .dau-moves { order: 3; text-align: center; flex: 0 1 auto; min-height: 1.6em; max-height: 8em; }
   .dang .dau-status { font-size: 16px; line-height: 1.35; text-align: center; }
   .dang .dau-side > .dau-ctl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .dang .dau-side .dau-ctl .pill { padding: 8px 2px; font-size: 13.5px; line-height: 1.2; min-height: 44px; }
-  .dang .dau-side > .dau-gear { display: block; order: 2; min-height: 44px; flex: none; }
+  .dang .dau-gear { display: block; } .dang .dau-ctl > [hidden] + .dau-gear { grid-column: 1 / -1; } .dang .dau-side > .dau-ctl { flex: none; }
   .dang .dau-side > .dau-promo { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .dang .dau-side > .dau-promo[hidden] { display: none; } .dang .dau-promo span { grid-column: 1 / -1; text-align: center; font-weight: 700; } .dang .dau-side > .dau-promo .pill { padding: 8px 2px; }
   /* lúc chọn quân phong cấp thì cột chỉ hiện 4 lựa chọn đó */
   .dang .dau-side:has(> .dau-promo:not([hidden])) > :not(.dau-status, .dau-promo) { display: none !important; }
   /* mở ⚙️ */
   .dang.mo > .dau-side { justify-content: flex-start; }
-  .dang.mo .dau-side > :is(.dau-ctl, .dau-back) { display: none; }
-  .dang.mo .dau-side > .dau-levels { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; order: 3; }
-  .dang.mo .dau-side > .dau-opts { display: flex; flex-direction: column; align-items: stretch; gap: 8px; order: 4; }
-  .dang.mo .dau-opts .ctl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; } .dang.mo .dau-opts .ctl + .ctl { border: 0; padding: 0; }
+  .dang.mo .dau-side > :is(.dau-back, .dau-moves), .dang.mo .dau-ctl > :not(.dau-gear), .dang.mo .dau-opts > .ctl:last-child { display: none; }
+  .dang.mo .dau-ctl > .dau-gear { grid-column: 1 / -1; }
+  .dang.mo .dau-side > .dau-levels { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; order: 3; flex: none; }
+  .dang.mo .dau-side > .dau-opts { order: 4; } .dang.mo .dau-opts > .ctl:first-child { display: grid; }
   .dang.mo .dau-side .pill.small { padding: 7px 2px; }
-  .dang.mo .dau-side > .dau-moves { display: block; order: 5; max-height: none; overflow: visible; }
 }
-@media (min-width: 720px) and (min-height: 500.1px) and (max-height: 700px) {
+@media (min-width: 720px) and (min-height: 500.1px) and (max-height: 700px), (min-width: 720px) and (max-width: 999.9px) and (min-height: 500.1px) {
+  .dang > .dau-side { gap: 6px; }
   .dang.mo .dau-status { display: none; } .dang.mo > .dau-side { gap: 7px; } .dang.mo .dau-side > .dau-levels { gap: 5px; }
-  .dang.mo .dau-side .pill.small { padding: 4px 2px; } .dang.mo .dau-side > .dau-gear { min-height: 38px; padding: 4px; }
+  .dang.mo .dau-side .pill.small { padding: 4px 2px; }
 }
 /* đủ rộng thì thanh thẻ đứng ở cạnh trái, nhường chiều cao cho bàn cờ */
 @media (min-width: 1000px) and (min-height: 500.1px) {

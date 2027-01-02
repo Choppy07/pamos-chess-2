@@ -232,8 +232,8 @@
   twice(bNew, "✨ Bỏ ván này?", () => reset(START));
   twice(bAgain, "⟲ Bỏ ván này?", () => reset(startFen));
   twice(bResign, "🏳️ Thua thật nhé?", () => { if (over || !me) return; token++; engine.stop(); thinking = false; failed = false; over = true; resigned = true; picked = null; hint = null; promo.hidden = true; run = null; store.write({ elo: LEVELS[level].elo }); draw(); keep("l", "xin"); });
-  /* Nút ⚙️ chỉ hiện trên màn rộng lúc đang đấu (ui.css): bấm thì cột bên đổi sang mức Elo, giờ, giao diện và các nước đã đi. */
-  const gear = button(side, "", () => openSet(!panel.classList.contains("mo")), "dau-gear");
+  /* Nút ⚙️ chỉ hiện trên màn rộng lúc đang đấu (ui.css): bấm thì cột bên đổi sang mức Elo và giờ. */
+  const gear = button(ctl, "", () => openSet(!panel.classList.contains("mo")), "dau-gear");
   function openSet(on) { panel.classList.toggle("mo", on); gear.textContent = on ? "✕ Đóng cài đặt" : "⚙️ Cài đặt"; gear.setAttribute("aria-expanded", String(on)); }
   openSet(false);
   panel.addEventListener("keydown", e => { if (e.key === "Escape" && panel.classList.contains("mo")) { openSet(false); gear.focus(); } });
@@ -297,6 +297,7 @@
     bAgain.hidden = startFen === START;
     const h = game.history(), parts = startFen.split(" "), first = parts[1] === "b", no = Number(parts[5]) || 1;
     list.textContent = h.map((san, i) => { const k = i + (first ? 1 : 0), n = no + Math.floor(k / 2); return (k % 2 === 0 ? n + "." : i === 0 ? n + "..." : "") + san; }).join(" ");
+    requestAnimationFrame(() => { if (gear.offsetParent) list.scrollTop = list.scrollHeight; });   // màn rộng: luôn thấy nước mới nhất
   }
 
   function finishIfOver() {
