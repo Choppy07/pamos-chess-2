@@ -186,6 +186,8 @@
     if (!res && !react.warned) { react.warned = true; PA.toast(PA.cloud && PA.cloud.enabled ? "Chưa đăng nhập nên bài làm không được lưu." : "Chưa chọn học viên nên bài làm không được lưu."); }
   }
 
+  /* Đáp án ngắn (tên nước đi) thì xếp 2 cột cho gọn màn hình. */
+  const optBox = list => el("div", "opts" + (list.every(t => String(t).length <= 11) ? " ngan" : ""));
   /* ---------- Bài tập chọn nước đi ---------- */
   function mkPositions(b, so) {
     const box = el("div", "stack");
@@ -224,7 +226,7 @@
       tools.appendChild(retry); card.appendChild(tools);
       if (isText && it.marks) it.marks.forEach(n => sqs[n].classList.add("last"));
       card.appendChild(el("p", null, "<strong>" + it.q + "</strong>"));
-      const opts = el("div", "opts");
+      const opts = optBox(it.o);
       const fb = el("p", "fb"); fb.hidden = true; fb.setAttribute("aria-live", "polite");
       const renderOpts = () => {
         opts.textContent = "";
@@ -286,7 +288,7 @@
           } else posn = fenBoard(item.fen);
           paint(sqs, posn, lastMv);
         }
-        const opts = el("div", "opts");
+        const opts = optBox(item.o);
         const fb = el("p", "fb"); fb.hidden = true; fb.setAttribute("aria-live", "polite");
         shuffled(item.o.length).forEach(oi => {
           const x = el("button", "opt"); x.type = "button"; x.textContent = item.o[oi]; x.dataset.i = String(oi);

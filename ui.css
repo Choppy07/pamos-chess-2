@@ -489,3 +489,21 @@ html.locked body > :not(#gate) { visibility: hidden; }
 .ban-chip { border: 0; cursor: pointer; font-family: var(--font); }
 @media (max-width: 359px) { .dau-opts .em { display: none; } }
 @media (min-width: 900px) { .ban-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+
+/* ---------- Bài tập và quiz vừa một màn hình: thấy cả bàn cờ lẫn 4 đáp án ---------- */
+.opts.ngan { display: grid; grid-template-columns: 1fr 1fr; }
+.opts.ngan .opt { text-align: center; font-size: 17px; }
+.exercise:has(> .board) > .ctl { order: 1; } .exercise:has(> .board) > .fb { order: 2; }
+@media (max-width: 719.9px) {
+  .exercise > .board { width: min(100%, 440px, max(240px, calc(100svh - 320px))); }
+}
+@media (min-width: 720px) {
+  .exercise:has(> .board) { --o: clamp(240px, calc(100svh - 130px), 440px); display: grid; grid-template-columns: var(--o) minmax(0, 1fr); grid-template-rows: repeat(5, auto) 1fr; column-gap: 22px; row-gap: 12px; align-items: start; }
+  .exercise:has(> .board) > * { grid-column: 2; }
+  .exercise > .board { grid-column: 1; grid-row: 1 / span 6; width: 100%; align-self: start; }
+  .exercise:has(> .board) > .ex-top, .exercise:has(> .board) > legend { grid-row: 1; }
+  .exercise:has(> .board) > p:not(.fb), .exercise:has(> .board) > .saved { grid-row: 2; justify-self: start; }
+  .exercise:has(> .board) > .opts { grid-row: 3; } .exercise:has(> .board) > .ctl { grid-row: 4; } .exercise:has(> .board) > .fb { grid-row: 5; }
+  .exercise:has(> .board) .ex-top { flex-wrap: wrap; }
+}
+@media (min-width: 1120px) { .exercise:has(> .board) { --o: clamp(240px, calc(100svh - 130px), 480px); margin-inline: -70px; } }
