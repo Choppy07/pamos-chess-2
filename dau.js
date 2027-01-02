@@ -132,12 +132,12 @@
 
   /* ---------- Giao diện ---------- */
   const back = params.get("tu");
-  box.appendChild(el("h2", null, "⚔️ Đấu với máy"));
-  box.appendChild(el("p", null, "Chạm vào quân của bạn rồi chạm ô muốn đi. Ván này không tính sao."));
-  if (back && /^buoi-\d+\.html$/.test(back)) box.appendChild(el("p")).appendChild(el("a", "back", "← Về bài đang học")).setAttribute("href", back);
-
-  const panel = el("div", "panel"); box.appendChild(panel);
-  const row = (label) => { const r = el("div", "ctl center"); r.setAttribute("role", "group"); r.setAttribute("aria-label", label); panel.appendChild(r); return r; };
+  /* Bàn cờ (kèm hai thanh tên) một bên, mọi thứ còn lại nằm trong side. Màn rộng xếp 2 cột, điện thoại xếp dọc theo order trong ui.css. */
+  const panel = el("div", "panel dau-panel"), table = el("div", "dau-table"), side = el("div", "dau-side"); box.appendChild(panel); panel.append(table, side);
+  side.appendChild(el("h2", null, "⚔️ Đấu với máy"));
+  side.appendChild(el("p", "dau-intro", "Chạm vào quân của bạn rồi chạm ô muốn đi. Ván này không tính sao."));
+  if (back && /^buoi-\d+\.html$/.test(back)) { const p = el("p", "dau-back"); side.appendChild(p).appendChild(el("a", "back", "← Về bài đang học")).setAttribute("href", back); }
+  const row = (label) => { const r = el("div", "ctl center"); r.setAttribute("role", "group"); r.setAttribute("aria-label", label); side.appendChild(r); return r; };
   const button = (host, text, fn, cls) => { const b = el("button", "pill" + (cls ? " " + cls : ""), text); b.type = "button"; b.addEventListener("click", fn); host.appendChild(b); return b; };
 
   const levelRow = row("Chọn độ khó"); levelRow.classList.add("dau-levels");
@@ -145,7 +145,7 @@
   const paintLevels = () => levelButtons.forEach((b, i) => { b.classList.toggle("primary", i === level); b.setAttribute("aria-pressed", String(i === level)); });
 
   /* Giờ và giao diện nằm chung một dòng, kể cả trên điện thoại. */
-  const opts = el("div", "dau-opts"); panel.appendChild(opts);
+  const opts = el("div", "dau-opts"); side.appendChild(opts);
   const timeRow = row("Chọn thời gian"), skinRow = row("Chọn giao diện bàn cờ"); opts.append(timeRow, skinRow);
   const timeButtons = TIMES.map(([sec, name]) => button(timeRow, name, () => {
     pref = sec; try { localStorage.setItem("pamos-dau-gio", String(sec)); } catch (err) { /* không lưu được thì thôi */ }
@@ -158,17 +158,17 @@
   function paintSkin() { skinButton.innerHTML = '<span class="em">🎨 </span>' + PA.boardName() + " ▾"; skinButton.setAttribute("aria-label", "Giao diện cờ: " + PA.boardName() + ". Bấm để đổi"); paintBars(); }
   window.addEventListener("pamos:banco", paintSkin);
 
-  const status = el("p", "dau-status"); status.setAttribute("aria-live", "polite"); panel.appendChild(status);
+  const status = el("p", "dau-status"); status.setAttribute("aria-live", "polite"); side.appendChild(status);
   status.addEventListener("click", () => { if (failed) reply(); });
-  const card = el("div", "dau-card"); card.hidden = true; panel.appendChild(card);
-  const pick = row("Chọn màu quân");
+  const card = el("div", "dau-card"); card.hidden = true; side.appendChild(card);
+  const pick = row("Chọn màu quân"); pick.classList.add("dau-pick");
   button(pick, "⚪ Tôi cầm Trắng", () => begin("w"), "big primary");
   button(pick, "⚫ Tôi cầm Đen", () => begin("b"), "big primary");
   button(pick, "🎲 Ngẫu nhiên", () => begin(Math.random() < 0.5 ? "w" : "b"), "big");
 
   /* Hai thanh tên người chơi, kèm đồng hồ nếu ván có tính giờ. */
-  const table = el("div", "dau-table"), barTop = el("div", "dau-bar"), boardEl = el("div", "board dau-board"), barBot = el("div", "dau-bar");
-  table.append(barTop, boardEl, barBot); panel.appendChild(table);
+  const barTop = el("div", "dau-bar"), boardEl = el("div", "board dau-board"), barBot = el("div", "dau-bar");
+  table.append(barTop, boardEl, barBot);
   function paintBars() {
     const s = PA.db().students[sid] || {}, mine = me || "w", dot = c => '<i class="' + c + '" title="' + (c === "w" ? "Trắng" : "Đen") + '"></i>' + ((me ? tc : pref) ? '<span class="clk" role="timer" data-side="' + c + '"></span>' : "");
     const bot = '<span class="ava">' + PA.boardPiece(mine === "w" ? "n" : "N") + "</span><b>Máy cờ</b><small>(" + (LEVELS[level].elo || LEVELS[level].name) + ")</small>" + dot(mine === "w" ? "b" : "w");
@@ -217,8 +217,8 @@
     token++; engine.stop(); thinking = false; over = true; run = null; flag = side; left[side] = 0; picked = null; hint = null; promo.hidden = true;
     persist(); finish(!canMate(side === "w" ? "b" : "w") ? "d" : side === me ? "l" : "w", "gio"); draw();
   }
-  const promo = row("Chọn quân phong cấp"); promo.hidden = true;
-  const ctl = row("Điều khiển ván đấu");
+  const promo = row("Chọn quân phong cấp"); promo.hidden = true; promo.classList.add("dau-promo");
+  const ctl = row("Điều khiển ván đấu"); ctl.classList.add("dau-ctl");
   const bHint = button(ctl, "💡 Gợi ý", askHint);
   button(ctl, "🔄 Xoay bàn", () => { flipped = !flipped; buildBoard(); draw(); });
   /* Đang đánh dở thì phải bấm hai lần, để bấm nhầm không mất ván. */
@@ -232,7 +232,7 @@
   twice(bNew, "✨ Bỏ ván này?", () => reset(START));
   twice(bAgain, "⟲ Bỏ ván này?", () => reset(startFen));
   twice(bResign, "🏳️ Thua thật nhé?", () => { if (over || !me) return; token++; engine.stop(); thinking = false; failed = false; over = true; resigned = true; picked = null; hint = null; promo.hidden = true; run = null; store.write({ elo: LEVELS[level].elo }); draw(); keep("l", "xin"); });
-  const list = el("p", "dau-moves"); panel.appendChild(list);
+  const list = el("p", "dau-moves"); side.appendChild(list);
   panel.appendChild(el("p", "src dau-note", "Đồng hồ bắt đầu chạy khi mỗi bên đã đi một nước; rời thẻ Đấu thì tạm dừng. 6 nước đầu máy đi khai cuộc bài bản, sau đó chơi theo mức bạn chọn. Elo do máy cờ Stockfish tự ước lượng, có thể lệch so với Elo thi đấu thật."));
 
   let sqs = {};
@@ -275,7 +275,7 @@
       s.setAttribute("aria-label", name + (p ? " " + NAMES[p.type] + (p.color === "w" ? " trắng" : " đen") : " trống"));
     });
     paintBars();
-    pick.hidden = !!me;
+    pick.hidden = !!me; panel.classList.toggle("choi", !!me);
     if (!me) status.textContent = "Chọn màu quân của bạn để bắt đầu.";
     else if (over) status.textContent = result();
     else if (failed) status.textContent = "⚠️ Không tải được máy cờ. Kiểm tra mạng rồi bấm vào đây để thử lại.";
@@ -367,7 +367,7 @@
   function begin(color) {
     me = color; flipped = color === "b"; over = false; resigned = false; gid = newId(); low = LEVELS[level].elo; help = 0; setClock();
     buildBoard(); persist(); draw(); reply();
-    table.scrollIntoView({ block: "center", behavior: PA.calm() ? "auto" : "smooth" });
+    panel.scrollIntoView({ block: "start", behavior: PA.calm() ? "auto" : "smooth" });
   }
 
   function reset(fen) {
@@ -395,7 +395,7 @@
     if (!gid || !mine) return;           // chưa đi nước nào thì không tính là một ván
     PA.saveDuel(sid, gid, { t: Date.now(), f: startFen === START ? "" : startFen, me, lo: low, r, h, n: mine, tc: tc / 60, hp: help, mv: mv.join(" ") });
     showCard(); paintLog();
-    card.scrollIntoView({ block: "center", behavior: PA.calm() ? "auto" : "smooth" });
+    card.scrollIntoView({ block: "nearest", behavior: PA.calm() ? "auto" : "smooth" });
     if (r !== "w") analyse(gid);
   }
   function showCard() {

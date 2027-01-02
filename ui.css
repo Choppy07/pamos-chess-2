@@ -495,7 +495,7 @@ html.locked body > :not(#gate) { visibility: hidden; }
 .opts.ngan .opt { text-align: center; font-size: 17px; }
 .exercise:has(> .board) > .ctl { order: 1; } .exercise:has(> .board) > .fb { order: 2; }
 @media (max-width: 719.9px) {
-  .exercise > .board { width: min(100%, 440px, max(240px, calc(100svh - 320px))); }
+  .exercise > .board { width: min(100%, 440px, max(240px, calc(100svh - 368px))); }
 }
 @media (min-width: 720px) {
   .exercise:has(> .board) { --o: clamp(240px, calc(100svh - 130px), 440px); display: grid; grid-template-columns: var(--o) minmax(0, 1fr); grid-template-rows: repeat(5, auto) 1fr; column-gap: 22px; row-gap: 12px; align-items: start; }
@@ -506,4 +506,51 @@ html.locked body > :not(#gate) { visibility: hidden; }
   .exercise:has(> .board) > .opts { grid-row: 3; } .exercise:has(> .board) > .ctl { grid-row: 4; } .exercise:has(> .board) > .fb { grid-row: 5; }
   .exercise:has(> .board) .ex-top { flex-wrap: wrap; }
 }
-@media (min-width: 1120px) { .exercise:has(> .board) { --o: clamp(240px, calc(100svh - 130px), 480px); margin-inline: -70px; } }
+@media (min-width: 1120px) { .exercise:has(> .board) { --o: clamp(240px, calc(100svh - 122px), 560px); margin-inline: -70px; } }
+
+/* ---------- Thẻ Đấu vừa một màn hình ---------- */
+.dau-panel { scroll-margin-top: 68px; }
+.dau-side h2 { margin: 0; } .dau-side p { max-width: none; }
+.dau-panel .dau-note { margin-top: 0; }
+.dau-panel .dau-bar { padding: 5px 2px; }
+@media (max-width: 719.9px) {
+  .dau-panel { padding: 14px 14px 16px; gap: 10px; }
+  .dau-side { display: contents; }
+  .dau-side > * { order: 1; } .dau-table { order: 2; } .dau-side > .dau-promo { order: 2; } .dau-side > .dau-ctl { order: 3; } .dau-side > .dau-moves { order: 4; } .dau-panel > .dau-note { order: 7; }
+  /* vào ván rồi thì phần chọn mức, giờ, giao diện lùi xuống dưới */
+  .choi .dau-side > :is(h2, .dau-intro) { display: none; }
+  .choi .dau-side > .dau-levels { order: 5; } .choi .dau-side > .dau-opts { order: 6; }
+  .choi .dau-status { font-size: 16px; }
+  .dau-table { width: min(100%, 520px, max(236px, calc(100svh - 330px))); } .dau-board { width: 100%; }
+  .dau-ctl { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .dau-ctl .pill { padding: 8px 2px; font-size: 12.5px; line-height: 1.2; white-space: normal; min-height: 44px; border-radius: 14px; }
+  main:has(.dau-panel.choi) { padding-top: 8px; }
+}
+@media (min-width: 720px) {
+  .dau-panel { --b: clamp(240px, calc(100svh - 268px), 560px); display: grid; grid-template-columns: minmax(0, var(--b)) minmax(240px, 1fr); column-gap: 22px; row-gap: 14px; align-items: start; padding: 12px 20px 16px; }
+  .dau-table, .dau-board { width: 100%; }
+  .dau-table { align-self: start; } .dau-table > .dau-board + .dau-bar { padding-top: 10px; }
+  .dau-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding-top: 6px; }
+  .dau-side h2 { font-size: 22px; } .dau-side .ctl.center, .dau-side .dau-opts { justify-content: flex-start; }
+  .dau-side .dau-opts { flex-wrap: wrap; } .dau-side .dau-status { text-align: left; }
+  .dau-side .pill.small { padding: 7px 10px; }
+  .dau-side .dau-ctl .pill { padding: 8px 12px; font-size: 14px; }
+  .choi .dau-side > .dau-intro { display: none; }
+  .choi .dau-side > * { order: 1; } .choi .dau-side > .dau-levels { order: 2; } .choi .dau-side > .dau-opts { order: 3; }
+  .dau-side .dau-moves { max-height: 4.8em; }
+  .dau-card { width: 100%; }
+  .dau-panel > .dau-note { grid-column: 1 / -1; }
+}
+@media (min-width: 1120px) { .dau-panel { margin-inline: -70px; } }
+/* điện thoại xoay ngang: thanh trên và thanh thẻ không đè lên bàn cờ nữa */
+@media (min-width: 720px) and (max-height: 500px) {
+  .dau-panel { --b: clamp(220px, calc(100svh - 108px), 560px); scroll-margin-top: 6px; }
+  body:has(.dau-panel) .bar { position: static; } body:has(.dau-panel) #tabbar { position: static; transform: none; margin: 14px auto; }
+}
+
+/* ---------- Mỗi màn hình một câu: kéo là dừng đúng câu kế tiếp, không thấy câu trên hay câu dưới ---------- */
+.stack:has(> .exercise) { gap: 84px; }
+.exercise { min-height: calc(100svh - 76px); scroll-margin-top: 68px; }
+.exercise:not(:has(> .board)) { justify-content: center; }
+.sec > :is(h2, h3, p) + .stack:has(.exercise) { margin-top: 56px; } .sec > .stack:has(.exercise) + * { margin-top: 24px; }
+@media (min-width: 720px) { .exercise:has(> .board) { align-content: start; grid-template-rows: repeat(5, auto) auto; padding-top: max(18px, calc((100svh - 76px - var(--o)) / 2)); } }

@@ -186,6 +186,113 @@
     if (!res && !react.warned) { react.warned = true; PA.toast(PA.cloud && PA.cloud.enabled ? "Chưa đăng nhập nên bài làm không được lưu." : "Chưa chọn học viên nên bài làm không được lưu."); }
   }
 
+  /* ---------- Kéo từng câu ----------
+     Trong vùng câu hỏi, một lần kéo (chuột, bàn di, ngón tay) sang đúng một câu và dừng khít màn hình.
+     Ở phần đọc bài thì cuộn tự do. Câu đầu kéo lên, câu cuối kéo xuống thì ra khỏi vùng này.
+     Câu dài hơn màn hình (sau khi hiện lời giải) thì kéo hết câu rồi mới sang câu khác. */
+  (() => {
+    const TOP = 68, END = 4, NUDGE = 40;
+    let anim = 0, lastY = scrollY, dir = 1, settle = 0, touch = null;
+    let acc = 0, lastWheel = -1e4, tail = [], firedAt = -1e4, locked = false;
+    const jump = y => window.scrollTo({ top: y, behavior: "instant" });
+    /* Các câu nằm gần nhau là một nhóm, kể cả khi ở giữa có tiêu đề (thế mẫu → puzzle → quiz). */
+    const groups = () => {
+      const all = [...document.querySelectorAll(".exercise")], out = [];
+      all.forEach((x, k) => {
+        if (k && x.getBoundingClientRect().top - all[k - 1].getBoundingClientRect().bottom < innerHeight * .8) out[out.length - 1].push(x); else out.push([x]);
+      });
+      return out;
+    };
+    /* Câu đang nằm giữa màn hình: { q: cả nhóm, i, top, bottom } */
+    function here() {
+      const mid = innerHeight / 2;
+      for (const q of groups()) {
+        if (q[0].getBoundingClientRect().top > mid || q[q.length - 1].getBoundingClientRect().bottom < mid) continue;
+        let i = 0; q.forEach((x, k) => { if (x.getBoundingClientRect().top <= mid) i = k; });
+        const r = q[i].getBoundingClientRect();
+        return { q, i, top: r.top, bottom: r.bottom };
+      }
+      return null;
+    }
+    const more = (h, d) => d > 0 ? h.bottom > innerHeight - END + 2 && h.top <= TOP + 2 : h.top < TOP - 2;   // câu còn phần chưa xem theo hướng kéo
+    const leaving = (h, d) => d > 0 ? h.i === h.q.length - 1 && h.top <= TOP + 2 && !more(h, 1) : h.i === 0 && h.top >= TOP - 2;
+    function glide(el) {
+      cancelAnimationFrame(anim);
+      const from = scrollY, t0 = performance.now(), ms = PA.calm() ? 1 : 380;
+      const step = t => {
+        const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3), to = scrollY + el.getBoundingClientRect().top - TOP;
+        jump(from + (to - from) * e);
+        anim = k < 1 ? requestAnimationFrame(step) : 0; lastY = scrollY;
+      };
+      anim = requestAnimationFrame(step);
+    }
+    /* Câu sẽ dừng lại nếu đang đi theo hướng d */
+    function aim(h, d) {
+      if (d > 0) return h.top > TOP + 2 ? h.q[h.i] : h.q[h.i + 1];
+      return h.top < TOP - 2 ? h.q[h.i] : h.q[h.i - 1];
+    }
+
+    addEventListener("wheel", e => {
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const d = e.deltaY > 0 ? 1 : -1, abs = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1), now = e.timeStamp;
+      /* Một lần kéo mới là: đã ngừng tay một nhịp, hoặc đang trôi theo quán tính mà lực bỗng tăng lại, hoặc quay đều con lăn chuột. */
+      const rest = now - firedAt, gap = now - lastWheel, soft = Math.min(...tail), even = tail.length === 4 && abs >= 80 && tail.every(v => v === abs);
+      const fresh = gap > 220 ? rest > 450 : rest > 700 && (even || (abs >= 24 && abs > soft * 1.6 + 8));
+      lastWheel = now; tail = gap > 220 ? [abs] : [...tail, abs].slice(-4); dir = d;
+      const h = here();
+      if (!h) { locked = true; firedAt = now; return; }
+      if (fresh) { locked = false; acc = 0; }
+      if (anim) { e.preventDefault(); return; }
+      if (leaving(h, d)) { if (locked) e.preventDefault(); return; }
+      e.preventDefault();
+      if (more(h, d) && !(d < 0 && h.bottom < innerHeight - END - 2 && h.bottom - h.top <= innerHeight - TOP)) {   // xem nốt phần còn lại của câu dài
+        jump(scrollY + (d > 0 ? Math.min(abs, h.bottom - innerHeight + END) : -Math.min(abs, TOP - h.top)));
+        locked = true; firedAt = now; return;
+      }
+      if (locked && Math.abs(h.top - TOP) <= 2) return;
+      acc += abs * d;
+      if (Math.abs(acc) < 24 && Math.abs(h.top - TOP) <= 2) return;
+      const to = aim(h, d); acc = 0;
+      if (to) { locked = true; firedAt = now; glide(to); }
+    }, { passive: false });
+
+    addEventListener("touchstart", e => { touch = e.touches.length === 1 ? { y: e.touches[0].clientY, x: e.touches[0].clientX, at: scrollY, on: null } : null; if (anim && touch) { cancelAnimationFrame(anim); anim = 0; } }, { passive: true });
+    addEventListener("touchmove", e => {
+      if (!touch || e.touches.length !== 1) return;
+      const dy = touch.y - e.touches[0].clientY, dx = touch.x - e.touches[0].clientX;
+      if (touch.on === null) {
+        if (Math.abs(dy) < 3 && Math.abs(dx) < 3) return;
+        const h = here(), d = dy > 0 ? 1 : -1;
+        touch.on = !!h && Math.abs(dy) >= Math.abs(dx) && !leaving(h, d); touch.h = h;
+      }
+      if (!touch.on) return;
+      if (e.cancelable) e.preventDefault();
+      dir = dy > 0 ? 1 : -1; touch.dy = dy; jump(touch.at + dy);
+    }, { passive: false });
+    const lift = () => {
+      const t = touch; touch = null; if (!t || !t.on) return;
+      const el = t.h.q[t.h.i], r = el.getBoundingClientRect(), d = t.dy > 0 ? 1 : -1;
+      if (r.top <= TOP + 2 && r.bottom >= innerHeight - END - 2) return;   // vẫn đang xem trong một câu dài
+      const far = d > 0 ? Math.min(t.dy, innerHeight - END - r.bottom) : Math.min(-t.dy, r.top - TOP);
+      const to = far > NUDGE ? t.h.q[t.h.i + d] || el : el;
+      if (to === el && r.bottom - r.top > innerHeight - TOP && d > 0) { jump(scrollY + r.bottom - innerHeight + END); return; }
+      glide(to);
+    };
+    addEventListener("touchend", lift, { passive: true }); addEventListener("touchcancel", lift, { passive: true });
+
+    /* Kéo thanh cuộn, bấm phím hoặc quán tính từ phần đọc bài: dừng lại thì chỉnh cho khít. */
+    addEventListener("scroll", () => {
+      if (scrollY !== lastY) dir = scrollY > lastY ? 1 : -1; lastY = scrollY;
+      clearTimeout(settle);
+      settle = setTimeout(() => {
+        if (anim || touch) return;
+        const h = here(); if (!h || Math.abs(h.top - TOP) <= 2 || leaving(h, dir) || (h.top <= TOP + 2 && h.bottom >= innerHeight - END - 2)) return;
+        if (h.i === 0 && h.top > TOP && dir < 0) return;
+        if (h.i === h.q.length - 1 && h.top < TOP && dir > 0) return;
+        const off = h.top - TOP; glide(Math.abs(off) < NUDGE ? h.q[h.i] : aim(h, dir) || h.q[h.i]);
+      }, 150);
+    }, { passive: true });
+  })();
   /* Đáp án ngắn (tên nước đi) thì xếp 2 cột cho gọn màn hình. */
   const optBox = list => el("div", "opts" + (list.every(t => String(t).length <= 11) ? " ngan" : ""));
   /* ---------- Bài tập chọn nước đi ---------- */
