@@ -232,6 +232,17 @@
   twice(bNew, "✨ Bỏ ván này?", () => reset(START));
   twice(bAgain, "⟲ Bỏ ván này?", () => reset(startFen));
   twice(bResign, "🏳️ Thua thật nhé?", () => { if (over || !me) return; token++; engine.stop(); thinking = false; failed = false; over = true; resigned = true; picked = null; hint = null; promo.hidden = true; run = null; store.write({ elo: LEVELS[level].elo }); draw(); keep("l", "xin"); });
+  /* Nút ⚙️ chỉ hiện trên màn rộng lúc đang đấu (ui.css): bấm thì cột bên đổi sang mức Elo, giờ, giao diện và các nước đã đi. */
+  const gear = button(side, "", () => openSet(!panel.classList.contains("mo")), "dau-gear");
+  function openSet(on) { panel.classList.toggle("mo", on); gear.textContent = on ? "✕ Đóng cài đặt" : "⚙️ Cài đặt"; gear.setAttribute("aria-expanded", String(on)); }
+  openSet(false);
+  panel.addEventListener("keydown", e => { if (e.key === "Escape" && panel.classList.contains("mo")) { openSet(false); gear.focus(); } });
+  /* choi: đã vào ván; dang: ván chưa xong, bàn cờ được phóng to hết chiều cao màn hình. */
+  function layout() {
+    const live = !!me && !over;
+    pick.hidden = !!me; panel.classList.toggle("choi", !!me); panel.classList.toggle("dang", live);
+    if (!live) openSet(false);
+  }
   const list = el("p", "dau-moves"); side.appendChild(list);
   panel.appendChild(el("p", "src dau-note", "Đồng hồ bắt đầu chạy khi mỗi bên đã đi một nước; rời thẻ Đấu thì tạm dừng. 6 nước đầu máy đi khai cuộc bài bản, sau đó chơi theo mức bạn chọn. Elo do máy cờ Stockfish tự ước lượng, có thể lệch so với Elo thi đấu thật."));
 
@@ -275,7 +286,7 @@
       s.setAttribute("aria-label", name + (p ? " " + NAMES[p.type] + (p.color === "w" ? " trắng" : " đen") : " trống"));
     });
     paintBars();
-    pick.hidden = !!me; panel.classList.toggle("choi", !!me);
+    layout();
     if (!me) status.textContent = "Chọn màu quân của bạn để bắt đầu.";
     else if (over) status.textContent = result();
     else if (failed) status.textContent = "⚠️ Không tải được máy cờ. Kiểm tra mạng rồi bấm vào đây để thử lại.";
@@ -297,6 +308,7 @@
     return true;
   }
   function finish(r, how) {
+    layout();
     keep(r, how);
     if (r === "w") { const at = card.getBoundingClientRect(); PA.confetti(at.left + at.width / 2, Math.max(120, at.top + at.height / 2), 34); PA.sound("goal"); PA.say("Bạn thắng rồi! Giỏi quá!", "happy"); }
     else if (r === "l") PA.say(how === "gio" ? "Hết giờ mất rồi! Ván sau chia thời gian đều hơn nhé." : "Xem lại nước sai rồi thử lại nhé.", "sad");
